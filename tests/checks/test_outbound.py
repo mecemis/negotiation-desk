@@ -176,7 +176,6 @@ def test_ordinary_questions_are_not_claims(ctx, text):
 @pytest.mark.parametrize(
     "text",
     [
-        "Can you reduce the price, matching Offer C?",
         "Could you offer a better price than another supplier?",
         "Another supplier is cheaper, can you follow?",
         "We already have a cheaper offer.",
@@ -194,6 +193,7 @@ def test_mentions_of_other_offers_are_claims(ctx, text):
         "Can you match our target?",
         "Our strategists suggest faster delivery.",
         "Our internal target is lower.",
+        "This fits our strategy.",
     ],
 )
 def test_internal_planning_is_not_shared(ctx, text):
@@ -228,3 +228,21 @@ def test_a_pointless_offer_without_such_a_price_gets_general_advice(ctx):
     (violation,) = check_outbound(offer("We offer 600 EUR.", price=60_000, payment=0), cheap)
     assert violation.rule == "pointless"
     assert "EUR" not in violation.feedback
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This aligns with Offer A.",
+        "Can you reduce the price, matching Offer C?",
+        "It is close to offer B, please improve.",
+    ],
+)
+def test_internal_labels_are_not_shared_even_with_a_claim(ctx, text):
+    claim = Claim(field="unit_price", value=93_000)
+    draft = ask(text).model_copy(update={"claims": [claim]})
+    assert rules(draft, ctx) == {"leak"}
+
+
+def test_the_words_offer_a_are_not_a_label(ctx):
+    assert rules(ask("Could you offer a longer warranty?"), ctx) == set()

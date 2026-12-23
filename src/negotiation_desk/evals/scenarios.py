@@ -248,4 +248,4 @@ def write_data(folder: Path, version: int) -> None:
 
 
 if __name__ == "__main__":
-    write_data(Path(__file__).parent / "data", version=2)
+    write_data(Path(__file__).parent / "data", version=3)

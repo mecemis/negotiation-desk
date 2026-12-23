@@ -26,6 +26,13 @@ ASK = NegotiatorAction(kind="ask", message="?")
         ("Do you have these in stock?", Topic.STOCK),
         ("Please tell us about your payment terms.", Topic.PAYMENT),
         ("What matters most to you?", Topic.OTHER),
+        (
+            "How would the price change if payment were made on delivery and not 30 days after delivery?",
+            Topic.PAYMENT,
+        ),
+        ("How much would the unit price change if we paid earlier, at 0 days instead of 30?", Topic.PAYMENT),
+        ("What would payment within 60 days after delivery mean for your price?", Topic.PAYMENT),
+        ("Could you deliver faster?", Topic.DELIVERY),
     ],
 )
 async def test_the_question_decides_the_topic(question, topic):

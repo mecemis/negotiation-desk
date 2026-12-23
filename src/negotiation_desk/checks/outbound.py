@@ -17,7 +17,7 @@ _MENTIONS_OTHERS = re.compile(
     r"(?:(?!\byour\b)[^.?!;,]){0,30}\b(?:better|lower|cheaper|competing)\b"
     r"|\bwe've\b(?:(?!\byour\b)[^.?!;,]){0,30}\b(?:better|lower|cheaper|competing)\b"
     r"|\b(?:another|other|competing|rival|alternative)\s+(?:offer|quote|supplier|bid|proposal|vendor)s?\b"
-    r"|\bcompetit(?:or|ors|ion)\b|\belsewhere\b|\boffer (?-i:[A-H])\b",
+    r"|\bcompetit(?:or|ors|ion)\b|\belsewhere\b",
     re.IGNORECASE,
 )
 _ASKS_SUPPLIER_FOR_OFFER = re.compile(
@@ -25,7 +25,9 @@ _ASKS_SUPPLIER_FOR_OFFER = re.compile(
     r"(?:another|any\s+other)\s+(?:offer|proposal|quote)s?\b",
     re.IGNORECASE,
 )
-_INTERNAL = re.compile(r"\bour\s+(?:\w+\s+)?target\b|\bstrategists?\b", re.IGNORECASE)
+_INTERNAL = re.compile(
+    r"\bour\s+(?:\w+\s+)?(?:target|strategy)\b|\bstrategists?\b|\boffer (?-i:[A-H])\b", re.IGNORECASE
+)
 _PROMISES = re.compile(
     r"\bexclusiv\w*|\bfuture (?:orders?|purchases?|business)\b"
     r"|\blong[- ]term (?:commitment|contract|partnership)\b"
@@ -141,7 +143,7 @@ def _leak(action: NegotiatorAction, ctx: CheckContext) -> Violation | None:
         return None
     return Violation(
         rule="leak",
-        feedback="Do not mention our budget, target or strategist, and do not name other suppliers.",
+        feedback="Do not mention our budget, target, strategy or labels like Offer A. Do not name suppliers.",
     )
 
 
