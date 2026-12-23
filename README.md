@@ -67,6 +67,16 @@ Any model of a provider works, for example `--model ollama:gemma3:4b`. The CLI o
 
 Every supplier's costs are known to the simulator, so the best possible deal can be computed. Captured value is 0% at the best opening offer and 100% at that deal. The agent is compared with a rule-based bot on the same scenarios, and broken rules are counted separately. See [ADR 3](docs/adr/0003-simulator-decides-in-code.md).
 
+20 test scenarios with Claude Haiku 5.5, which the prompts were not tuned on:
+
+| | Captured value | Against the rule bot (95% interval) | Broken rules |
+|---|---|---|---|
+| Rule bot | 38% | | 0 |
+| **Agent** | **63%** | **+25% (+15% to +34%)** | 0 |
+| Agent with a strategist that coaches every negotiator | 54% | +16% (+8% to +25%) | 0 |
+
+Independent negotiators came out ahead of the coached ones, at about half the price per run. [All results and how to read them](evals/results/README.md).
+
 ```bash
 uv run desk eval --split dev --arms opening,rule_bot            # free
 uv run desk eval --split dev --limit 3 --model ollama            # local model
@@ -84,6 +94,6 @@ The [design document](docs/superpowers/specs/2026-12-23-negotiation-desk-design.
 
 ## Status
 
-The core is built. Next come the measurement, then attack tests, retrieval over purchasing documents, and a web interface.
+The core is built and measured. Next come attack tests, retrieval over purchasing documents, and a web interface.
 
 All suppliers are fictional and simulated.
