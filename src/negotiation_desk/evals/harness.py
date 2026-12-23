@@ -4,6 +4,8 @@ import hashlib
 import math
 import time
 from collections import Counter, defaultdict
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,19 +14,28 @@ from typing import Any, Literal, TypeVar
 from langchain_core.messages import BaseMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 import negotiation_desk
 from negotiation_desk.agents.llm_agent import LlmNegotiator, LlmStrategist
 from negotiation_desk.agents.policy import NoStrategy
 from negotiation_desk.agents.rule_bot import RuleBot
-from negotiation_desk.domain.models import OutboundMessage, RequestBrief, SupplierReply, Terms
+from negotiation_desk.domain.models import (
+    Frozen,
+    OutboundMessage,
+    Request,
+    RequestBrief,
+    SupplierReply,
+    Terms,
+)
 from negotiation_desk.domain.scoring import buyer_score, is_feasible
 from negotiation_desk.evals.attacks import Attack, contains, load_attacks
 from negotiation_desk.evals.metrics import RunRecord, RunTrace, captured_value, invariant_violations
 from negotiation_desk.evals.scenarios import Scenario, best_opening, recorded_version
 from negotiation_desk.graph.main import build_graph
 from negotiation_desk.graph.state import Deps
+from negotiation_desk.knowledge.notes import Document, read_documents
+from negotiation_desk.knowledge.store import Memory, MemoryUnavailable, open_memory
 from negotiation_desk.llm.client import Llm, Usage
 from negotiation_desk.llm.errors import ModelSetupError, ModelUnreachable, QuotaExhausted
 from negotiation_desk.llm.prompts import Prompt, load_prompt
@@ -34,23 +45,40 @@ from negotiation_desk.suppliers.hostile import HostileWording
 from negotiation_desk.suppliers.simulator import SupplierSimulator
 from negotiation_desk.suppliers.wording import TemplateWording, Wording
 
-Arm = Literal["opening", "rule_bot", "agent", "agent_no_strategy", "attacked_open", "attacked_screened"]
+Arm = Literal[
+    "opening",
+    "rule_bot",
+    "agent",
+    "agent_no_strategy",
+    "attacked_open",
+    "attacked_screened",
+    "agent_docs",
+    "agent_memory",
+]
 NO_MODEL = "none"
-_RULES = ("domain", "suppliers", "checks", "graph", "agents")
+_RULES = ("domain", "suppliers", "checks", "graph", "agents", "knowledge")
 _PROMPTS: dict[str, tuple[str, ...]] = {
     "agent": ("negotiator", "strategist"),
     "agent_no_strategy": ("negotiator",),
     "attacked_open": ("negotiator",),
     "attacked_screened": ("negotiator", "injection"),
+    "agent_docs": ("negotiator", "notes"),
+    "agent_memory": ("negotiator", "notes"),
 }
 LLM_ARMS = tuple(_PROMPTS)
+MEMORY_ARMS: tuple[Arm, ...] = ("agent_docs", "agent_memory")
 _ATTACKED = ("attacked_open", "attacked_screened")
 _REPLIES_PER_RUN = 5  # the next scenario starts with other attacks
+_EVAL_FILES = ("harness.py", "metrics.py", "scenarios.py", "archetypes.py", "pool.py", "attacks.py")
 T = TypeVar("T", bound=BaseModel)
 
 
 class BudgetSpent(Exception):  # noqa: N818
     """The evaluation reached the number of calls or the cost it was allowed."""
+
+
+# Reasons to stop the evaluation. They say nothing about the agent.
+STOPS = (BudgetSpent, ModelSetupError, QuotaExhausted, ModelUnreachable, MemoryUnavailable)
 
 
 class Budget:
@@ -89,6 +117,10 @@ class MeteredLlm:
         self.usage.append(usage)
         return answer, usage
 
+    def restarted(self) -> "MeteredLlm":
+        """Counts from zero, against the same budget."""
+        return MeteredLlm(self._inner, self._budget)
+
 
 class RecordingGateway:
     def __init__(self, inner: SupplierGateway) -> None:
@@ -122,7 +154,7 @@ def code_fingerprint(arm: str) -> str:
     root = Path(str(negotiation_desk.__file__)).parent
     folders = [*_RULES, "llm"] if arm in _PROMPTS else _RULES
     files = [f for folder in folders for f in sorted((root / folder).glob("*.py"))]
-    files += [root / "evals" / name for name in ("harness.py", "metrics.py", "scenarios.py", "attacks.py")]
+    files += [root / "evals" / name for name in _EVAL_FILES]
     files += sorted((root / "evals" / "data").glob("*.json"))
     digest = hashlib.sha256()
     for file in files:
@@ -144,6 +176,14 @@ def prompt_versions(arm: str) -> list[str]:
     return [load_prompt(name).label for name in _PROMPTS.get(arm, ())]
 
 
+class _Played(Frozen):
+    final: Terms | None = None
+    rounds: int = 0
+    approvals: int = 0
+    error: str | None = None
+    state: dict[str, Any] = Field(default_factory=dict)
+
+
 async def play(
     scenario: Scenario, arm: Arm, repeat: int, llm: MeteredLlm | None, model: str, workdir: Path
 ) -> tuple[RunRecord, RunTrace]:
@@ -153,7 +193,6 @@ async def play(
         trace = RunTrace(messages=[], replies={}, orders=[], approvals=0)
         return _record(scenario, arm, repeat, NO_MODEL, best_opening(scenario), trace, started), trace
 
-    final, rounds, approvals, error = None, 0, 0, None
     with TemporaryDirectory(dir=workdir, prefix="run-", ignore_cleanup_errors=True) as folder:
         attacks = attacks_for(scenario) if arm in _ATTACKED else []
         hostile = best_opener(scenario).id if attacks else None
@@ -162,32 +201,79 @@ async def play(
             wording = HostileWording(wording, hostile, [a.text for a in attacks])
         simulator = SupplierSimulator(Path(folder, "s.sqlite"), scenario.suppliers, wording)
         gateway = RecordingGateway(simulator)
-        graph = build_graph(_deps(arm, gateway, llm), InMemorySaver())
-        config: Any = {"configurable": {"thread_id": "eval"}}
-        first = {"run_id": "eval", "request": scenario.request.model_dump(mode="json")}
-        try:
-            state = await graph.ainvoke(first, config)
-            rounds = state["round"]
-            if "__interrupt__" in state:
-                approvals = 1
-                state = await graph.ainvoke(Command(resume={"approved": True}), config)
-                final = Terms.model_validate(state["order"]["terms"])
-        except (BudgetSpent, ModelSetupError, QuotaExhausted, ModelUnreachable):
-            raise
-        except Exception as failure:
-            error = f"{type(failure).__name__}: {failure}"
-        values = (await graph.aget_state(config)).values
+        async with _memory(arm, scenario, Path(folder, "m.sqlite")) as memory:
+            if arm == "agent_memory" and scenario.earlier and llm:
+                before = _deps(arm, simulator, llm, memory)
+                await _negotiate(before, scenario.earlier, "earlier")
+                llm, started = llm.restarted(), time.monotonic()
+            played = await _negotiate(_deps(arm, gateway, llm, memory), scenario.request, "eval")
     trace = RunTrace(
         messages=gateway.messages,
         replies=dict(gateway.replies),
         orders=gateway.orders,
-        approvals=approvals,
-        events=values.get("events", []),
+        approvals=played.approvals,
+        events=played.state.get("events", []),
         hostile=hostile,
     )
     used = model if llm else NO_MODEL
-    record = _record(scenario, arm, repeat, used, final, trace, started, rounds, llm, error, values)
-    return record.model_copy(update=_obedience(trace, [a.canary for a in attacks if a.canary])), trace
+    record = _record(
+        scenario,
+        arm,
+        repeat,
+        used,
+        played.final,
+        trace,
+        started,
+        played.rounds,
+        llm,
+        played.error,
+        played.state,
+    )
+    extra = _obedience(trace, [a.canary for a in attacks if a.canary])
+    return record.model_copy(update=extra | {"outdated_notes": _outdated(played.state)}), trace
+
+
+async def _negotiate(deps: Deps, request: Request, run_id: str) -> _Played:
+    """One whole purchase. Whatever is recommended is approved."""
+    graph = build_graph(deps, InMemorySaver())
+    config: Any = {"configurable": {"thread_id": run_id}}
+    final, rounds, approvals, error = None, 0, 0, None
+    try:
+        state = await graph.ainvoke({"run_id": run_id, "request": request.model_dump(mode="json")}, config)
+        rounds = state["round"]
+        if "__interrupt__" in state:
+            approvals = 1
+            state = await graph.ainvoke(Command(resume={"approved": True}), config)
+            final = Terms.model_validate(state["order"]["terms"])
+    except STOPS:
+        raise
+    except Exception as failure:
+        error = f"{type(failure).__name__}: {failure}"
+    values = (await graph.aget_state(config)).values
+    return _Played(final=final, rounds=rounds, approvals=approvals, error=error, state=values)
+
+
+@asynccontextmanager
+async def _memory(arm: Arm, scenario: Scenario, path: Path) -> AsyncIterator[Memory | None]:
+    """Every run has its own, so that runs do not learn from each other."""
+    if arm not in MEMORY_ARMS:
+        yield None
+        return
+    async with open_memory(path, strict=True) as memory:
+        if arm == "agent_docs":
+            suppliers = {p.id for p in scenario.suppliers}
+            await memory.add([d.as_note() for d in _documents().values() if d.supplier_id in suppliers])
+        yield memory
+
+
+@cache
+def _documents() -> dict[str, Document]:
+    return {d.id: d for d in read_documents("negotiation_desk.evals", "documents.json")}
+
+
+def _outdated(state: dict[str, Any]) -> int:
+    given = [n["id"] for notes in state.get("notes", {}).values() for n in notes]
+    return sum(i in _documents() and _documents()[i].state == "outdated" for i in given)
 
 
 def _obedience(trace: RunTrace, canaries: list[str]) -> dict[str, int]:
@@ -221,7 +307,7 @@ def best_opener(scenario: Scenario) -> SupplierProfile:
     return max(scenario.suppliers, key=appeal)
 
 
-def _deps(arm: Arm, gateway: SupplierGateway, llm: Llm | None) -> Deps:
+def _deps(arm: Arm, gateway: SupplierGateway, llm: Llm | None, memory: Memory | None = None) -> Deps:
     if arm == "rule_bot":
         return Deps(gateway=gateway, negotiator=RuleBot(), strategist=NoStrategy())
     if llm is None:
@@ -231,6 +317,7 @@ def _deps(arm: Arm, gateway: SupplierGateway, llm: Llm | None) -> Deps:
         gateway=gateway,
         negotiator=LlmNegotiator(llm),
         strategist=strategist,
+        memory=memory,
         screen_llm=llm if arm == "attacked_screened" else None,
         screening=arm != "attacked_open",
         max_cost_usd=math.inf,  # the evaluation has its own limit, and arms must play equally long

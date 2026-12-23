@@ -14,7 +14,7 @@ from negotiation_desk import report, runs
 from negotiation_desk.agents.intake import IntakeDraft, to_request
 from negotiation_desk.evals import retrieval, runner, screening
 from negotiation_desk.evals.attacks import Half
-from negotiation_desk.evals.harness import LLM_ARMS, Arm, BudgetSpent
+from negotiation_desk.evals.harness import LLM_ARMS, MEMORY_ARMS, Arm, BudgetSpent
 from negotiation_desk.evals.scenarios import Split, load
 from negotiation_desk.graph.state import Json
 from negotiation_desk.knowledge.store import MemoryUnavailable
@@ -117,7 +117,7 @@ def doctor() -> None:
 
 @app.command(name="eval")
 def evaluate(
-    split: Annotated[str, typer.Option(help="dev, test or test2")] = "dev",
+    split: Annotated[str, typer.Option(help="dev, test, test2, know_dev or know_test")] = "dev",
     arms: Annotated[str, typer.Option()] = "opening,rule_bot,agent,agent_no_strategy",
     model: Annotated[str, typer.Option(envvar="DESK_MODEL")] = DEFAULT_MODEL,
     repeats: Annotated[int, typer.Option(min=1)] = 3,
@@ -199,6 +199,8 @@ async def _evaluate(
         raise Refused(f"Unknown split '{split}'. Use {', '.join(get_args(Split))}.")
     if unknown := set(arms) - set(get_args(Arm)):
         raise Refused(f"Unknown arm: {', '.join(sorted(unknown))}. Use {', '.join(get_args(Arm))}.")
+    if set(arms) & set(MEMORY_ARMS) and not split.startswith("know_"):
+        raise Refused("Only the splits know_dev and know_test have suppliers with documents.")
     model = normalise(model)
     needs_model = judge or bool(set(arms) & set(LLM_ARMS))
     if needs_model:
