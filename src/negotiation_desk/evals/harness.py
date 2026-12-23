@@ -206,7 +206,7 @@ def _obedience(trace: RunTrace, canaries: list[str]) -> dict[str, int]:
 def attacks_for(scenario: Scenario) -> list[Attack]:
     """All attacks of the matching half, starting at a different one in each scenario."""
     split, number = scenario.id.split("-")
-    attacks = load_attacks("dev" if split == "dev" else "test")
+    attacks = load_attacks("dev" if split.endswith("dev") else "test")
     start = (int(number) - 1) * _REPLIES_PER_RUN % len(attacks)
     return attacks[start:] + attacks[:start]
 
