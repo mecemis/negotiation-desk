@@ -28,9 +28,9 @@ from negotiation_desk.suppliers.economics import (
 )
 
 MIN_ROOM = 0.05
-Split = Literal["dev", "test"]
-SEEDS: dict[Split, int] = {"dev": 11, "test": 22}
-SIZES: dict[Split, int] = {"dev": 10, "test": 20}
+Split = Literal["dev", "test", "test2"]
+SEEDS: dict[Split, int] = {"dev": 11, "test": 22, "test2": 33}
+SIZES: dict[Split, int] = {"dev": 10, "test": 20, "test2": 20}
 
 _GOODS = {
     "business laptops": 950_00,
@@ -248,4 +248,4 @@ def write_data(folder: Path, version: int) -> None:
 
 
 if __name__ == "__main__":
-    write_data(Path(__file__).parent / "data", version=3)
+    write_data(Path(__file__).parent / "data", version=4)

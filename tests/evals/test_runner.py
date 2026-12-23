@@ -249,3 +249,26 @@ def test_unknown_arm_is_refused(tmp_path, monkeypatch):
     result = desk("--arms", "magic")
     assert result.exit_code == 1
     assert "magic" in result.output
+
+
+def test_a_model_failure_in_the_style_review_is_a_message(tmp_path, llm):
+    llm(judge=UnusableAnswer("nonsense"))
+    out = str(tmp_path / "r.jsonl")
+    command = ["eval", "--arms", "agent", "--limit", "1", "--repeats", "1", "--model", "ollama", "--judge"]
+    result = CliRunner().invoke(app, [*command, "--out", out])
+    assert result.exit_code == 1
+    assert "agent " in result.output, "the results are printed first"
+    assert "style review" in result.output
+    assert not isinstance(result.exception, UnusableAnswer)
+
+
+async def test_rejected_drafts_are_kept_for_reading_but_not_in_the_results(tmp_path, llm):
+    leak = ASK.model_copy(update={"message": "Can you match our target?"})
+    llm(negotiator=[leak, ASK])
+    await evaluate(tmp_path, arms=["agent_no_strategy"], scenarios=1, repeats=1)
+    transcript = json.loads((tmp_path / "r.transcripts.jsonl").read_text())
+    (rejected,) = transcript["rejected"]
+    assert rejected["draft"] == "Can you match our target?"
+    assert rejected["detail"] == "leak"
+    assert "target" in rejected["feedback"][0]
+    assert "match our target" not in (tmp_path / "r.jsonl").read_text()

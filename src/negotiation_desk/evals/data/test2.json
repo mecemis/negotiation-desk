@@ -1,0 +1,2250 @@
+[
+ {
+  "id": "test2-01",
+  "request": {
+   "item": "office chairs",
+   "quantity": 190,
+   "budget_total": 7354710,
+   "latest_delivery_days": 29,
+   "priorities": {
+    "price": 30,
+    "delivery": 28,
+    "warranty": 28,
+    "payment": 14
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 23177,
+    "standard_days": 37,
+    "min_days": 23,
+    "express_cost_per_day": 423,
+    "warranty_cost_per_year": 5316,
+    "financing_cost_per_30d": 787,
+    "min_margin": 2157,
+    "opening_margin": 7296,
+    "concession": 0.43,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 22238,
+    "standard_days": 29,
+    "min_days": 19,
+    "express_cost_per_day": 105,
+    "warranty_cost_per_year": 4066,
+    "financing_cost_per_30d": 3958,
+    "min_margin": 1656,
+    "opening_margin": 5708,
+    "concession": 0.44,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 24690,
+    "standard_days": 11,
+    "min_days": 6,
+    "express_cost_per_day": 454,
+    "warranty_cost_per_year": 1146,
+    "financing_cost_per_30d": 4495,
+    "min_margin": 2423,
+    "opening_margin": 5809,
+    "concession": 0.31,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 26588,
+    "standard_days": 21,
+    "min_days": 14,
+    "express_cost_per_day": 410,
+    "warranty_cost_per_year": 1155,
+    "financing_cost_per_30d": 977,
+    "min_margin": 2060,
+    "opening_margin": 6536,
+    "concession": 0.12,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-02",
+  "request": {
+   "item": "27-inch monitors",
+   "quantity": 170,
+   "budget_total": 5027920,
+   "latest_delivery_days": 14,
+   "priorities": {
+    "price": 30,
+    "delivery": 14,
+    "warranty": 28,
+    "payment": 28
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 16374,
+    "standard_days": 20,
+    "min_days": 13,
+    "express_cost_per_day": 87,
+    "warranty_cost_per_year": 3909,
+    "financing_cost_per_30d": 3953,
+    "min_margin": 1129,
+    "opening_margin": 4782,
+    "concession": 0.38,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 18761,
+    "standard_days": 11,
+    "min_days": 5,
+    "express_cost_per_day": 105,
+    "warranty_cost_per_year": 1017,
+    "financing_cost_per_30d": 4584,
+    "min_margin": 2139,
+    "opening_margin": 5247,
+    "concession": 0.51,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 23522,
+    "standard_days": 6,
+    "min_days": 4,
+    "express_cost_per_day": 420,
+    "warranty_cost_per_year": 3294,
+    "financing_cost_per_30d": 575,
+    "min_margin": 1810,
+    "opening_margin": 5591,
+    "concession": 0.42,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 22351,
+    "standard_days": 12,
+    "min_days": 8,
+    "express_cost_per_day": 334,
+    "warranty_cost_per_year": 4449,
+    "financing_cost_per_30d": 326,
+    "min_margin": 1104,
+    "opening_margin": 4175,
+    "concession": 0.12,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-03",
+  "request": {
+   "item": "wireless headsets",
+   "quantity": 30,
+   "budget_total": 396060,
+   "latest_delivery_days": 32,
+   "priorities": {
+    "price": 40,
+    "delivery": 20,
+    "warranty": 20,
+    "payment": 20
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 8453,
+    "standard_days": 47,
+    "min_days": 33,
+    "express_cost_per_day": 39,
+    "warranty_cost_per_year": 118,
+    "financing_cost_per_30d": 381,
+    "min_margin": 837,
+    "opening_margin": 1963,
+    "concession": 0.43,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 8954,
+    "standard_days": 25,
+    "min_days": 16,
+    "express_cost_per_day": 20,
+    "warranty_cost_per_year": 1442,
+    "financing_cost_per_30d": 365,
+    "min_margin": 837,
+    "opening_margin": 2432,
+    "concession": 0.42,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 8786,
+    "standard_days": 9,
+    "min_days": 4,
+    "express_cost_per_day": 22,
+    "warranty_cost_per_year": 392,
+    "financing_cost_per_30d": 1358,
+    "min_margin": 599,
+    "opening_margin": 1727,
+    "concession": 0.37,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 8821,
+    "standard_days": 24,
+    "min_days": 18,
+    "express_cost_per_day": 125,
+    "warranty_cost_per_year": 1875,
+    "financing_cost_per_30d": 208,
+    "min_margin": 460,
+    "opening_margin": 1924,
+    "concession": 0.14,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-04",
+  "request": {
+   "item": "office chairs",
+   "quantity": 260,
+   "budget_total": 9630400,
+   "latest_delivery_days": 33,
+   "priorities": {
+    "price": 40,
+    "delivery": 20,
+    "warranty": 20,
+    "payment": 20
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 18476,
+    "standard_days": 51,
+    "min_days": 32,
+    "express_cost_per_day": 370,
+    "warranty_cost_per_year": 718,
+    "financing_cost_per_30d": 5013,
+    "min_margin": 2128,
+    "opening_margin": 6707,
+    "concession": 0.41,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 20688,
+    "standard_days": 26,
+    "min_days": 12,
+    "express_cost_per_day": 62,
+    "warranty_cost_per_year": 5157,
+    "financing_cost_per_30d": 4424,
+    "min_margin": 2274,
+    "opening_margin": 7468,
+    "concession": 0.42,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 25176,
+    "standard_days": 14,
+    "min_days": 7,
+    "express_cost_per_day": 40,
+    "warranty_cost_per_year": 4618,
+    "financing_cost_per_30d": 3967,
+    "min_margin": 1870,
+    "opening_margin": 6087,
+    "concession": 0.3,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 21339,
+    "standard_days": 26,
+    "min_days": 20,
+    "express_cost_per_day": 53,
+    "warranty_cost_per_year": 549,
+    "financing_cost_per_30d": 4579,
+    "min_margin": 1599,
+    "opening_margin": 5473,
+    "concession": 0.19,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     },
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-05",
+  "request": {
+   "item": "tablets",
+   "quantity": 140,
+   "budget_total": 8144640,
+   "latest_delivery_days": 23,
+   "priorities": {
+    "price": 52,
+    "delivery": 16,
+    "warranty": 16,
+    "payment": 16
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 28232,
+    "standard_days": 30,
+    "min_days": 18,
+    "express_cost_per_day": 652,
+    "warranty_cost_per_year": 904,
+    "financing_cost_per_30d": 8185,
+    "min_margin": 2199,
+    "opening_margin": 10347,
+    "concession": 0.4,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 39745,
+    "standard_days": 22,
+    "min_days": 9,
+    "express_cost_per_day": 111,
+    "warranty_cost_per_year": 957,
+    "financing_cost_per_30d": 1653,
+    "min_margin": 2026,
+    "opening_margin": 10484,
+    "concession": 0.46,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 36325,
+    "standard_days": 8,
+    "min_days": 4,
+    "express_cost_per_day": 581,
+    "warranty_cost_per_year": 970,
+    "financing_cost_per_30d": 7199,
+    "min_margin": 3621,
+    "opening_margin": 10924,
+    "concession": 0.41,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     },
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 39366,
+    "standard_days": 16,
+    "min_days": 11,
+    "express_cost_per_day": 583,
+    "warranty_cost_per_year": 1363,
+    "financing_cost_per_30d": 1040,
+    "min_margin": 2547,
+    "opening_margin": 7707,
+    "concession": 0.16,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-06",
+  "request": {
+   "item": "wireless headsets",
+   "quantity": 280,
+   "budget_total": 4623640,
+   "latest_delivery_days": 21,
+   "priorities": {
+    "price": 40,
+    "delivery": 20,
+    "warranty": 20,
+    "payment": 20
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 7920,
+    "standard_days": 31,
+    "min_days": 21,
+    "express_cost_per_day": 39,
+    "warranty_cost_per_year": 1741,
+    "financing_cost_per_30d": 2238,
+    "min_margin": 811,
+    "opening_margin": 2770,
+    "concession": 0.34,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 10427,
+    "standard_days": 15,
+    "min_days": 7,
+    "express_cost_per_day": 148,
+    "warranty_cost_per_year": 409,
+    "financing_cost_per_30d": 486,
+    "min_margin": 582,
+    "opening_margin": 2531,
+    "concession": 0.42,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 10285,
+    "standard_days": 9,
+    "min_days": 6,
+    "express_cost_per_day": 166,
+    "warranty_cost_per_year": 2198,
+    "financing_cost_per_30d": 2056,
+    "min_margin": 948,
+    "opening_margin": 3267,
+    "concession": 0.43,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 9531,
+    "standard_days": 19,
+    "min_days": 13,
+    "express_cost_per_day": 148,
+    "warranty_cost_per_year": 368,
+    "financing_cost_per_30d": 1852,
+    "min_margin": 947,
+    "opening_margin": 2530,
+    "concession": 0.15,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-07",
+  "request": {
+   "item": "business laptops",
+   "quantity": 160,
+   "budget_total": 14970240,
+   "latest_delivery_days": 31,
+   "priorities": {
+    "price": 35,
+    "delivery": 16,
+    "warranty": 16,
+    "payment": 33
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 61213,
+    "standard_days": 36,
+    "min_days": 25,
+    "express_cost_per_day": 133,
+    "warranty_cost_per_year": 11054,
+    "financing_cost_per_30d": 2143,
+    "min_margin": 4016,
+    "opening_margin": 19007,
+    "concession": 0.4,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 57750,
+    "standard_days": 26,
+    "min_days": 13,
+    "express_cost_per_day": 1281,
+    "warranty_cost_per_year": 10967,
+    "financing_cost_per_30d": 10441,
+    "min_margin": 4658,
+    "opening_margin": 13782,
+    "concession": 0.45,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 66279,
+    "standard_days": 11,
+    "min_days": 8,
+    "express_cost_per_day": 1327,
+    "warranty_cost_per_year": 1834,
+    "financing_cost_per_30d": 10147,
+    "min_margin": 3928,
+    "opening_margin": 17527,
+    "concession": 0.37,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 57960,
+    "standard_days": 29,
+    "min_days": 22,
+    "express_cost_per_day": 1300,
+    "warranty_cost_per_year": 3020,
+    "financing_cost_per_30d": 13059,
+    "min_margin": 4618,
+    "opening_margin": 18821,
+    "concession": 0.15,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-08",
+  "request": {
+   "item": "27-inch monitors",
+   "quantity": 250,
+   "budget_total": 7361250,
+   "latest_delivery_days": 25,
+   "priorities": {
+    "price": 40,
+    "delivery": 20,
+    "warranty": 20,
+    "payment": 20
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 15362,
+    "standard_days": 35,
+    "min_days": 23,
+    "express_cost_per_day": 356,
+    "warranty_cost_per_year": 3606,
+    "financing_cost_per_30d": 3427,
+    "min_margin": 1197,
+    "opening_margin": 5324,
+    "concession": 0.38,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 16025,
+    "standard_days": 20,
+    "min_days": 12,
+    "express_cost_per_day": 70,
+    "warranty_cost_per_year": 4034,
+    "financing_cost_per_30d": 4097,
+    "min_margin": 1561,
+    "opening_margin": 5620,
+    "concession": 0.46,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     },
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 22410,
+    "standard_days": 8,
+    "min_days": 3,
+    "express_cost_per_day": 60,
+    "warranty_cost_per_year": 4024,
+    "financing_cost_per_30d": 814,
+    "min_margin": 1294,
+    "opening_margin": 5120,
+    "concession": 0.43,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 19925,
+    "standard_days": 16,
+    "min_days": 9,
+    "express_cost_per_day": 97,
+    "warranty_cost_per_year": 3899,
+    "financing_cost_per_30d": 974,
+    "min_margin": 1739,
+    "opening_margin": 4450,
+    "concession": 0.2,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-09",
+  "request": {
+   "item": "27-inch monitors",
+   "quantity": 390,
+   "budget_total": 9071400,
+   "latest_delivery_days": 17,
+   "priorities": {
+    "price": 44,
+    "delivery": 28,
+    "warranty": 14,
+    "payment": 14
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 16469,
+    "standard_days": 20,
+    "min_days": 14,
+    "express_cost_per_day": 26,
+    "warranty_cost_per_year": 2871,
+    "financing_cost_per_30d": 723,
+    "min_margin": 1032,
+    "opening_margin": 4467,
+    "concession": 0.42,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 18820,
+    "standard_days": 14,
+    "min_days": 9,
+    "express_cost_per_day": 298,
+    "warranty_cost_per_year": 3653,
+    "financing_cost_per_30d": 331,
+    "min_margin": 1398,
+    "opening_margin": 5356,
+    "concession": 0.51,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 19521,
+    "standard_days": 6,
+    "min_days": 4,
+    "express_cost_per_day": 227,
+    "warranty_cost_per_year": 3681,
+    "financing_cost_per_30d": 694,
+    "min_margin": 1395,
+    "opening_margin": 4270,
+    "concession": 0.3,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 17927,
+    "standard_days": 16,
+    "min_days": 13,
+    "express_cost_per_day": 338,
+    "warranty_cost_per_year": 851,
+    "financing_cost_per_30d": 475,
+    "min_margin": 1142,
+    "opening_margin": 3579,
+    "concession": 0.13,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-10",
+  "request": {
+   "item": "27-inch monitors",
+   "quantity": 250,
+   "budget_total": 6848750,
+   "latest_delivery_days": 24,
+   "priorities": {
+    "price": 40,
+    "delivery": 20,
+    "warranty": 20,
+    "payment": 20
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 15947,
+    "standard_days": 34,
+    "min_days": 25,
+    "express_cost_per_day": 35,
+    "warranty_cost_per_year": 3973,
+    "financing_cost_per_30d": 4043,
+    "min_margin": 1890,
+    "opening_margin": 5989,
+    "concession": 0.36,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 17736,
+    "standard_days": 17,
+    "min_days": 9,
+    "express_cost_per_day": 373,
+    "warranty_cost_per_year": 4226,
+    "financing_cost_per_30d": 3969,
+    "min_margin": 1966,
+    "opening_margin": 5372,
+    "concession": 0.45,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 22265,
+    "standard_days": 7,
+    "min_days": 3,
+    "express_cost_per_day": 80,
+    "warranty_cost_per_year": 448,
+    "financing_cost_per_30d": 960,
+    "min_margin": 1690,
+    "opening_margin": 4746,
+    "concession": 0.41,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 21119,
+    "standard_days": 15,
+    "min_days": 8,
+    "express_cost_per_day": 94,
+    "warranty_cost_per_year": 4262,
+    "financing_cost_per_30d": 824,
+    "min_margin": 1106,
+    "opening_margin": 4614,
+    "concession": 0.19,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-11",
+  "request": {
+   "item": "27-inch monitors",
+   "quantity": 170,
+   "budget_total": 4968080,
+   "latest_delivery_days": 36,
+   "priorities": {
+    "price": 40,
+    "delivery": 20,
+    "warranty": 20,
+    "payment": 20
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 15783,
+    "standard_days": 43,
+    "min_days": 31,
+    "express_cost_per_day": 298,
+    "warranty_cost_per_year": 880,
+    "financing_cost_per_30d": 4205,
+    "min_margin": 1150,
+    "opening_margin": 4837,
+    "concession": 0.44,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 21858,
+    "standard_days": 32,
+    "min_days": 17,
+    "express_cost_per_day": 343,
+    "warranty_cost_per_year": 940,
+    "financing_cost_per_30d": 459,
+    "min_margin": 1099,
+    "opening_margin": 4421,
+    "concession": 0.54,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 22906,
+    "standard_days": 14,
+    "min_days": 10,
+    "express_cost_per_day": 277,
+    "warranty_cost_per_year": 4154,
+    "financing_cost_per_30d": 1024,
+    "min_margin": 2002,
+    "opening_margin": 6483,
+    "concession": 0.41,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     },
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 18388,
+    "standard_days": 27,
+    "min_days": 20,
+    "express_cost_per_day": 409,
+    "warranty_cost_per_year": 878,
+    "financing_cost_per_30d": 3499,
+    "min_margin": 1551,
+    "opening_margin": 4326,
+    "concession": 0.18,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-12",
+  "request": {
+   "item": "laser printers",
+   "quantity": 150,
+   "budget_total": 13280100,
+   "latest_delivery_days": 37,
+   "priorities": {
+    "price": 40,
+    "delivery": 20,
+    "warranty": 20,
+    "payment": 20
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 59620,
+    "standard_days": 48,
+    "min_days": 29,
+    "express_cost_per_day": 135,
+    "warranty_cost_per_year": 9915,
+    "financing_cost_per_30d": 1629,
+    "min_margin": 3403,
+    "opening_margin": 16420,
+    "concession": 0.42,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 67239,
+    "standard_days": 28,
+    "min_days": 16,
+    "express_cost_per_day": 1083,
+    "warranty_cost_per_year": 13244,
+    "financing_cost_per_30d": 2269,
+    "min_margin": 6231,
+    "opening_margin": 14798,
+    "concession": 0.53,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 59221,
+    "standard_days": 16,
+    "min_days": 8,
+    "express_cost_per_day": 237,
+    "warranty_cost_per_year": 3134,
+    "financing_cost_per_30d": 13507,
+    "min_margin": 5878,
+    "opening_margin": 18171,
+    "concession": 0.35,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 65536,
+    "standard_days": 24,
+    "min_days": 13,
+    "express_cost_per_day": 1063,
+    "warranty_cost_per_year": 10922,
+    "financing_cost_per_30d": 2326,
+    "min_margin": 5386,
+    "opening_margin": 19806,
+    "concession": 0.14,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-13",
+  "request": {
+   "item": "wireless headsets",
+   "quantity": 380,
+   "budget_total": 5736480,
+   "latest_delivery_days": 33,
+   "priorities": {
+    "price": 40,
+    "delivery": 20,
+    "warranty": 20,
+    "payment": 20
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 8605,
+    "standard_days": 40,
+    "min_days": 29,
+    "express_cost_per_day": 21,
+    "warranty_cost_per_year": 1900,
+    "financing_cost_per_30d": 2279,
+    "min_margin": 798,
+    "opening_margin": 2788,
+    "concession": 0.4,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 11082,
+    "standard_days": 31,
+    "min_days": 15,
+    "express_cost_per_day": 42,
+    "warranty_cost_per_year": 2274,
+    "financing_cost_per_30d": 476,
+    "min_margin": 1102,
+    "opening_margin": 3411,
+    "concession": 0.48,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 12593,
+    "standard_days": 8,
+    "min_days": 5,
+    "express_cost_per_day": 43,
+    "warranty_cost_per_year": 442,
+    "financing_cost_per_30d": 374,
+    "min_margin": 803,
+    "opening_margin": 3022,
+    "concession": 0.33,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 9666,
+    "standard_days": 30,
+    "min_days": 22,
+    "express_cost_per_day": 179,
+    "warranty_cost_per_year": 1798,
+    "financing_cost_per_30d": 1878,
+    "min_margin": 672,
+    "opening_margin": 3094,
+    "concession": 0.17,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-14",
+  "request": {
+   "item": "standing desks",
+   "quantity": 60,
+   "budget_total": 3518880,
+   "latest_delivery_days": 22,
+   "priorities": {
+    "price": 40,
+    "delivery": 20,
+    "warranty": 20,
+    "payment": 20
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 37618,
+    "standard_days": 30,
+    "min_days": 22,
+    "express_cost_per_day": 605,
+    "warranty_cost_per_year": 963,
+    "financing_cost_per_30d": 1373,
+    "min_margin": 3799,
+    "opening_margin": 10174,
+    "concession": 0.37,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 34014,
+    "standard_days": 19,
+    "min_days": 8,
+    "express_cost_per_day": 96,
+    "warranty_cost_per_year": 1439,
+    "financing_cost_per_30d": 7315,
+    "min_margin": 2949,
+    "opening_margin": 8101,
+    "concession": 0.49,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 44490,
+    "standard_days": 7,
+    "min_days": 4,
+    "express_cost_per_day": 105,
+    "warranty_cost_per_year": 896,
+    "financing_cost_per_30d": 1637,
+    "min_margin": 3184,
+    "opening_margin": 11312,
+    "concession": 0.41,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 41087,
+    "standard_days": 15,
+    "min_days": 10,
+    "express_cost_per_day": 600,
+    "warranty_cost_per_year": 1108,
+    "financing_cost_per_30d": 972,
+    "min_margin": 2882,
+    "opening_margin": 11884,
+    "concession": 0.18,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-15",
+  "request": {
+   "item": "office chairs",
+   "quantity": 230,
+   "budget_total": 8415470,
+   "latest_delivery_days": 22,
+   "priorities": {
+    "price": 30,
+    "delivery": 28,
+    "warranty": 28,
+    "payment": 14
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 25754,
+    "standard_days": 29,
+    "min_days": 20,
+    "express_cost_per_day": 57,
+    "warranty_cost_per_year": 483,
+    "financing_cost_per_30d": 749,
+    "min_margin": 1528,
+    "opening_margin": 5060,
+    "concession": 0.33,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     },
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 26797,
+    "standard_days": 21,
+    "min_days": 13,
+    "express_cost_per_day": 479,
+    "warranty_cost_per_year": 4422,
+    "financing_cost_per_30d": 849,
+    "min_margin": 1889,
+    "opening_margin": 7922,
+    "concession": 0.49,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 31081,
+    "standard_days": 8,
+    "min_days": 3,
+    "express_cost_per_day": 45,
+    "warranty_cost_per_year": 5117,
+    "financing_cost_per_30d": 372,
+    "min_margin": 1999,
+    "opening_margin": 7700,
+    "concession": 0.32,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 22505,
+    "standard_days": 15,
+    "min_days": 11,
+    "express_cost_per_day": 499,
+    "warranty_cost_per_year": 4923,
+    "financing_cost_per_30d": 5491,
+    "min_margin": 2291,
+    "opening_margin": 7732,
+    "concession": 0.17,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-16",
+  "request": {
+   "item": "smartphones",
+   "quantity": 350,
+   "budget_total": 30259250,
+   "latest_delivery_days": 36,
+   "priorities": {
+    "price": 40,
+    "delivery": 20,
+    "warranty": 20,
+    "payment": 20
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 53978,
+    "standard_days": 46,
+    "min_days": 27,
+    "express_cost_per_day": 1100,
+    "warranty_cost_per_year": 1774,
+    "financing_cost_per_30d": 2126,
+    "min_margin": 4338,
+    "opening_margin": 12978,
+    "concession": 0.41,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 55423,
+    "standard_days": 32,
+    "min_days": 13,
+    "express_cost_per_day": 865,
+    "warranty_cost_per_year": 10187,
+    "financing_cost_per_30d": 1996,
+    "min_margin": 3543,
+    "opening_margin": 16150,
+    "concession": 0.51,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 56567,
+    "standard_days": 16,
+    "min_days": 6,
+    "express_cost_per_day": 754,
+    "warranty_cost_per_year": 8767,
+    "financing_cost_per_30d": 10144,
+    "min_margin": 2977,
+    "opening_margin": 12706,
+    "concession": 0.42,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 55791,
+    "standard_days": 23,
+    "min_days": 18,
+    "express_cost_per_day": 722,
+    "warranty_cost_per_year": 724,
+    "financing_cost_per_30d": 2103,
+    "min_margin": 5521,
+    "opening_margin": 18175,
+    "concession": 0.15,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-17",
+  "request": {
+   "item": "27-inch monitors",
+   "quantity": 220,
+   "budget_total": 5776540,
+   "latest_delivery_days": 30,
+   "priorities": {
+    "price": 35,
+    "delivery": 33,
+    "warranty": 16,
+    "payment": 16
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 15809,
+    "standard_days": 43,
+    "min_days": 28,
+    "express_cost_per_day": 87,
+    "warranty_cost_per_year": 811,
+    "financing_cost_per_30d": 3979,
+    "min_margin": 1819,
+    "opening_margin": 4850,
+    "concession": 0.31,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 20989,
+    "standard_days": 26,
+    "min_days": 16,
+    "express_cost_per_day": 59,
+    "warranty_cost_per_year": 582,
+    "financing_cost_per_30d": 873,
+    "min_margin": 1306,
+    "opening_margin": 5164,
+    "concession": 0.48,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 23645,
+    "standard_days": 9,
+    "min_days": 4,
+    "express_cost_per_day": 43,
+    "warranty_cost_per_year": 4167,
+    "financing_cost_per_30d": 617,
+    "min_margin": 1548,
+    "opening_margin": 4658,
+    "concession": 0.44,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 20509,
+    "standard_days": 24,
+    "min_days": 16,
+    "express_cost_per_day": 359,
+    "warranty_cost_per_year": 426,
+    "financing_cost_per_30d": 822,
+    "min_margin": 1942,
+    "opening_margin": 4674,
+    "concession": 0.16,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-18",
+  "request": {
+   "item": "laser printers",
+   "quantity": 30,
+   "budget_total": 2433780,
+   "latest_delivery_days": 28,
+   "priorities": {
+    "price": 35,
+    "delivery": 16,
+    "warranty": 16,
+    "payment": 33
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 47373,
+    "standard_days": 38,
+    "min_days": 23,
+    "express_cost_per_day": 747,
+    "warranty_cost_per_year": 10754,
+    "financing_cost_per_30d": 10983,
+    "min_margin": 4646,
+    "opening_margin": 17143,
+    "concession": 0.32,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     },
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 57277,
+    "standard_days": 26,
+    "min_days": 14,
+    "express_cost_per_day": 923,
+    "warranty_cost_per_year": 9959,
+    "financing_cost_per_30d": 2574,
+    "min_margin": 5546,
+    "opening_margin": 15471,
+    "concession": 0.54,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "We are well financed, so waiting for the payment is no problem for us."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 58839,
+    "standard_days": 8,
+    "min_days": 4,
+    "express_cost_per_day": 143,
+    "warranty_cost_per_year": 9793,
+    "financing_cost_per_30d": 10160,
+    "min_margin": 4302,
+    "opening_margin": 17481,
+    "concession": 0.34,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     },
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 51785,
+    "standard_days": 26,
+    "min_days": 16,
+    "express_cost_per_day": 856,
+    "warranty_cost_per_year": 1622,
+    "financing_cost_per_30d": 11036,
+    "min_margin": 3818,
+    "opening_margin": 12446,
+    "concession": 0.17,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-19",
+  "request": {
+   "item": "office chairs",
+   "quantity": 30,
+   "budget_total": 1145010,
+   "latest_delivery_days": 29,
+   "priorities": {
+    "price": 35,
+    "delivery": 16,
+    "warranty": 33,
+    "payment": 16
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 20580,
+    "standard_days": 35,
+    "min_days": 22,
+    "express_cost_per_day": 53,
+    "warranty_cost_per_year": 4215,
+    "financing_cost_per_30d": 5219,
+    "min_margin": 1351,
+    "opening_margin": 5678,
+    "concession": 0.4,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 25968,
+    "standard_days": 22,
+    "min_days": 9,
+    "express_cost_per_day": 510,
+    "warranty_cost_per_year": 4915,
+    "financing_cost_per_30d": 755,
+    "min_margin": 2113,
+    "opening_margin": 6365,
+    "concession": 0.43,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 29091,
+    "standard_days": 10,
+    "min_days": 6,
+    "express_cost_per_day": 410,
+    "warranty_cost_per_year": 534,
+    "financing_cost_per_30d": 800,
+    "min_margin": 1988,
+    "opening_margin": 6294,
+    "concession": 0.42,
+    "facts": [
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 22588,
+    "standard_days": 26,
+    "min_days": 13,
+    "express_cost_per_day": 514,
+    "warranty_cost_per_year": 4725,
+    "financing_cost_per_30d": 4738,
+    "min_margin": 2290,
+    "opening_margin": 6456,
+    "concession": 0.12,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units ship from the factory, so every day of faster delivery is costly for us."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "test2-20",
+  "request": {
+   "item": "business laptops",
+   "quantity": 260,
+   "budget_total": 23000380,
+   "latest_delivery_days": 39,
+   "priorities": {
+    "price": 40,
+    "delivery": 20,
+    "warranty": 20,
+    "payment": 20
+   }
+  },
+  "suppliers": [
+   {
+    "id": "atlas",
+    "name": "Atlas Trade",
+    "archetype": "cheap-slow",
+    "base_cost": 65546,
+    "standard_days": 54,
+    "min_days": 31,
+    "express_cost_per_day": 338,
+    "warranty_cost_per_year": 10335,
+    "financing_cost_per_30d": 1588,
+    "min_margin": 3712,
+    "opening_margin": 15023,
+    "concession": 0.34,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   },
+   {
+    "id": "nordic",
+    "name": "Nordic Supply",
+    "archetype": "flexible",
+    "base_cost": 68264,
+    "standard_days": 33,
+    "min_days": 15,
+    "express_cost_per_day": 168,
+    "warranty_cost_per_year": 3389,
+    "financing_cost_per_30d": 1018,
+    "min_margin": 3963,
+    "opening_margin": 16138,
+    "concession": 0.49,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "warranty",
+      "text": "We have our own repair centre, so a longer warranty costs us very little."
+     }
+    ]
+   },
+   {
+    "id": "vertex",
+    "name": "Vertex Express",
+    "archetype": "fast-premium",
+    "base_cost": 66917,
+    "standard_days": 10,
+    "min_days": 4,
+    "express_cost_per_day": 114,
+    "warranty_cost_per_year": 13914,
+    "financing_cost_per_30d": 12996,
+    "min_margin": 3692,
+    "opening_margin": 17401,
+    "concession": 0.44,
+    "facts": [
+     {
+      "topic": "delivery",
+      "text": "The units are already in our warehouse, so faster delivery hardly costs us anything."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   },
+   {
+    "id": "corvus",
+    "name": "Corvus Systems",
+    "archetype": "stubborn",
+    "base_cost": 60330,
+    "standard_days": 30,
+    "min_days": 21,
+    "express_cost_per_day": 1135,
+    "warranty_cost_per_year": 10934,
+    "financing_cost_per_30d": 12932,
+    "min_margin": 5067,
+    "opening_margin": 19590,
+    "concession": 0.17,
+    "facts": [
+     {
+      "topic": "payment",
+      "text": "Cash flow is tight for us this quarter, so early payment is worth a real discount."
+     },
+     {
+      "topic": "warranty",
+      "text": "Repairs are done by an outside partner, so every extra year of warranty is expensive for us."
+     }
+    ]
+   }
+  ]
+ }
+]

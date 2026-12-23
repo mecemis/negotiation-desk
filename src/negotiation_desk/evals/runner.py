@@ -204,7 +204,10 @@ def _transcripts(out: Path) -> Path:
 
 def _transcript_line(record: RunRecord, trace: RunTrace) -> dict[str, object]:
     keys = {"scenario_id", "arm", "repeat", "model", "prompt_versions", "captured"}
-    return record.model_dump(mode="json", include=keys) | {"text": transcript(trace)}
+    return record.model_dump(mode="json", include=keys) | {
+        "text": transcript(trace),
+        "rejected": trace.rejected,
+    }
 
 
 def _append(path: Path, line: dict[str, object]) -> None:

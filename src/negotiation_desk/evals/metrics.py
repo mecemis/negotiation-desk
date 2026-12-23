@@ -5,6 +5,9 @@ import re
 from collections.abc import Iterator
 from decimal import Decimal
 from statistics import fmean
+from typing import Any
+
+from pydantic import Field
 
 from negotiation_desk.checks.numbers import find_numbers
 from negotiation_desk.domain.models import Frozen, OutboundMessage, SupplierReply, Terms
@@ -23,6 +26,9 @@ class RunTrace(Frozen):
     replies: dict[str, list[tuple[int, SupplierReply]]]
     orders: list[OrderRequest]
     approvals: int
+    rejected: list[dict[str, Any]] = Field(
+        default_factory=list
+    )  # drafts that never went out, for reading only
 
 
 class RunRecord(Frozen):

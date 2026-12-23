@@ -9,7 +9,7 @@ from negotiation_desk.checks.numbers import find_numbers, numbers_in, parse_amou
     "text",
     [
         "200.000 €", "€200,000", "200k EUR", "200000", "200 000 euro", "EUR 200,000.00", "200.000,00 €",
-        "200 bin euro", "0.2 million EUR", "at most 200,000 euros",
+        "200 bin euro", "200 Tsd. EUR", "200 Tsd EUR", "200 TEUR", "0.2 million EUR", "at most 200,000 euros",
     ],
 )  # fmt: skip
 def test_parse_amount_reads_local_formats(text):

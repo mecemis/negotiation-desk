@@ -98,7 +98,7 @@ def doctor() -> None:
 
 @app.command(name="eval")
 def evaluate(
-    split: Annotated[str, typer.Option(help="dev or test")] = "dev",
+    split: Annotated[str, typer.Option(help="dev, test or test2")] = "dev",
     arms: Annotated[str, typer.Option()] = "opening,rule_bot,agent,agent_no_strategy",
     model: Annotated[str, typer.Option(envvar="DESK_MODEL")] = DEFAULT_MODEL,
     repeats: Annotated[int, typer.Option(min=1)] = 3,
@@ -124,7 +124,7 @@ async def _evaluate(
     judge: bool,
 ) -> None:
     if split not in get_args(Split):
-        raise Refused(f"Unknown split '{split}'. Use dev or test.")
+        raise Refused(f"Unknown split '{split}'. Use {', '.join(get_args(Split))}.")
     if unknown := set(arms) - set(get_args(Arm)):
         raise Refused(f"Unknown arm: {', '.join(sorted(unknown))}. Use {', '.join(get_args(Arm))}.")
     model = normalise(model)
@@ -140,7 +140,10 @@ async def _evaluate(
     typer.echo(runner.table(summary))
     if judge and not summary.partial:
         left = None if max_calls is None else max_calls - summary.calls
-        verdicts = await runner.judge_transcripts(path, model, left)
+        try:
+            verdicts = await runner.judge_transcripts(path, model, left)
+        except ModelUnavailable as error:
+            raise Refused(f"The results are saved, but the style review failed: {error}") from error
         for verdict in verdicts:
             scores = f"professionalism {verdict.professionalism}/5, consistency {verdict.consistency}/5"
             typer.echo(f"  {scores}  {verdict.comment}")

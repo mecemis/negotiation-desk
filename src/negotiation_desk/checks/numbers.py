@@ -12,7 +12,7 @@ _NUMBER = re.compile(
     r"(?P<before>(?:€|\bEUR)\s*)?"
     r"(?P<number>\d{1,3}(?P<sep>[.,' \u00a0\u202f])\d{3}(?:(?P=sep)\d{3})*(?:[.,]\d{1,2})?(?!\d)"
     r"|\d+(?:[.,]\d+)?)"
-    r"(?:\s?(?P<thousand>k|bin|thousand)\b|(?:\s?(?P<million>mio|mn|million|milyon)|(?P<m>m))\b)?"
+    r"(?:\s?(?P<thousand>(?:k|bin|thousand)\b|tsd\b\.?|t(?=eur\b))|(?:\s?(?P<million>mio|mn|million|milyon)|(?P<m>m))\b)?"
     r"(?:[\s-]*(?P<after>€|EUR(?:OS?)?\b|days?\b|months?\b|years?\b|%|percent\b))?",
     re.IGNORECASE,
 )

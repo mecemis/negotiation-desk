@@ -163,7 +163,11 @@ async def play(
             error = f"{type(failure).__name__}: {failure}"
         values = (await graph.aget_state(config)).values
     trace = RunTrace(
-        messages=gateway.messages, replies=dict(gateway.replies), orders=gateway.orders, approvals=approvals
+        messages=gateway.messages,
+        replies=dict(gateway.replies),
+        orders=gateway.orders,
+        approvals=approvals,
+        rejected=[e for e in values.get("events", []) if "draft" in e],
     )
     used = model if llm else NO_MODEL
     record = _record(scenario, arm, repeat, used, final, trace, started, rounds, llm, error, values)

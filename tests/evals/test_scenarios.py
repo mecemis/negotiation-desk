@@ -17,23 +17,23 @@ def test_generation_is_deterministic():
 
 def test_the_sets_have_the_agreed_size_and_four_kinds_of_suppliers():
     assert len(load("dev")) == 10
-    assert len(load("test")) == 20
-    for s in load("dev") + load("test"):
+    assert len(load("test")) == len(load("test2")) == 20
+    for s in load("dev") + load("test") + load("test2"):
         assert len({p.archetype for p in s.suppliers}) == 4
         assert all(1 <= len(p.facts) <= 3 for p in s.suppliers)
 
 
 def test_every_scenario_is_solvable_and_not_already_optimal():
-    for s in load("dev") + load("test"):
+    for s in load("dev") + load("test") + load("test2"):
         best = best_possible(s)
         assert best is not None
         assert best - opening_score(s) >= MIN_ROOM
 
 
-def test_dev_and_test_do_not_overlap():
-    dev, test = load("dev"), load("test")
-    assert len({s.id for s in dev + test}) == 30
-    assert not {s.request.model_dump_json() for s in dev} & {s.request.model_dump_json() for s in test}
+def test_the_sets_do_not_overlap():
+    scenarios = load("dev") + load("test") + load("test2")
+    assert len({s.id for s in scenarios}) == 50
+    assert len({s.request.model_dump_json() for s in scenarios}) == 50
 
 
 def test_best_possible_is_the_floor_price_of_the_cheapest_terms(scenario, terms):
