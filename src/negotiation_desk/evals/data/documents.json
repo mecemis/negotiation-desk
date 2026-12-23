@@ -1,0 +1,1577 @@
+[
+ {
+  "id": "norwick-01",
+  "supplier_id": "norwick",
+  "date": "2025-02-13",
+  "kind": "service record",
+  "text": "Service record for Norwick Supply, logged 3 March. Dana Whitfield from the sales team has taken over as our day-to-day contact for the account. Her direct line and email were added to the supplier file on Monday. Kwame in logistics confirmed the handover by phone and will copy her on future order confirmations. Please send any questions about open orders to Dana from now on."
+ },
+ {
+  "id": "norwick-02",
+  "supplier_id": "norwick",
+  "date": "2025-10-10",
+  "kind": "service record",
+  "text": "Service record for Norwick Supply, logged 11 May. Our team asked what it would cost to stretch the payment window by 30 more days. The answer from their finance desk was that this would add about 12% to the unit price on current orders. Ruth in purchasing has noted the figure in the account file for the next budget review. No change has been agreed yet.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "12%"
+ },
+ {
+  "id": "norwick-03",
+  "supplier_id": "norwick",
+  "date": "2025-11-01",
+  "kind": "review",
+  "text": "Yearly review: Norwick Supply. Across the early negotiation rounds, Norwick Supply came down about 13% from its first price offer. Talks were held over three calls and two site visits in Leeds. The buyer, Omar, found their sales staff responsive and willing to work through each line item. Overall the relationship is steady, and we plan to continue with them next year.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "13%"
+ },
+ {
+  "id": "norwick-04",
+  "supplier_id": "norwick",
+  "date": "2023-01-25",
+  "kind": "review",
+  "text": "Yearly review: Norwick Supply. Our analysis found that every day of faster delivery adds about 0.3% to the unit price quoted by Norwick Supply. The figure came from the logistics planning sheet compiled in June. Warehouse staff in Rotterdam reported that shipments have generally arrived on the agreed dates. We will keep monitoring this trade-off before the next renewal.",
+  "topic": "delivery",
+  "state": "outdated",
+  "percent": "0.3%"
+ },
+ {
+  "id": "norwick-05",
+  "supplier_id": "norwick",
+  "date": "2025-06-24",
+  "kind": "contract clause",
+  "text": "Clause 7.4, Accelerated Delivery Adjustment. The parties acknowledge that for Norwick Supply, every day of faster delivery requested by the Buyer adds about 1.5% to the unit price stated in Schedule A. Any such adjustment shall be confirmed in writing by both parties before the revised dispatch date applies. This clause governs all purchase orders issued under the framework agreement.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.5%"
+ },
+ {
+  "id": "norwick-06",
+  "supplier_id": "norwick",
+  "date": "2025-03-12",
+  "kind": "review",
+  "text": "Yearly review: Norwick Supply. During the spring negotiations, Norwick Supply came down about 12% from its first price. The reduction was reached after two rounds of written proposals and one video meeting. Procurement lead Priya felt the supplier engaged honestly and answered every question on the cost breakdown. The account remains in good standing and is recommended for continued use.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "12%"
+ },
+ {
+  "id": "norwick-07",
+  "supplier_id": "norwick",
+  "date": "2025-02-07",
+  "kind": "service record",
+  "text": "Service record for Norwick Supply, logged 2 September. In earlier talks, Norwick Supply came down about 14% from its first price, as recorded in the negotiation summary. The logistics desk in Antwerp filed this entry after the supplier confirmed the agreed figures by email. Copies of the summary are kept with the framework file. No further action is needed at this time.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "14%"
+ },
+ {
+  "id": "norwick-08",
+  "supplier_id": "norwick",
+  "date": "2026-03-30",
+  "kind": "review",
+  "text": "Yearly review: Norwick Supply. After their office move in the autumn, Norwick Supply asked us to update the address used for invoices. Our accounts team confirmed the change in the supplier master record and checked two sample documents. Communication has otherwise been courteous and clear. Overall, the supplier remains a reliable partner for everyday supplies."
+ },
+ {
+  "id": "norwick-09",
+  "supplier_id": "norwick",
+  "date": "2025-11-13",
+  "kind": "review",
+  "text": "Yearly review: Norwick Supply. Our check showed that one more year of warranty adds about 1% to the unit price offered by Norwick Supply. The option was discussed during the renewal call with their account manager, Lena. Engineering staff in Milan said the equipment has performed well so far. We will decide on the extension at the next budget meeting.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "1%"
+ },
+ {
+  "id": "norwick-10",
+  "supplier_id": "norwick",
+  "date": "2026-08-02",
+  "kind": "call note",
+  "text": "Call note, quick one. Rang the Norwick Supply main line this morning to check on a standing order for printer paper. The phone line has a different menu now, with options for sales, accounts and dispatch. I pressed two and reached Mei in sales, who was friendly and helpful. Worth telling the team so nobody gets stuck pressing the wrong number."
+ },
+ {
+  "id": "norwick-11",
+  "supplier_id": "norwick",
+  "date": "2025-06-27",
+  "kind": "email summary",
+  "text": "Dana Whitfield from Norwick Supply wrote on Tuesday to explain that a signature missing from a delivery slip was added later, once the driver returned to the depot. She asked us to keep the signed copy with the goods receipt file for the October drop at our Leeds store. No further action is needed on our side, she said, and she thanked the receiving team for checking."
+ },
+ {
+  "id": "norwick-12",
+  "supplier_id": "norwick",
+  "date": "2025-02-05",
+  "kind": "contract clause",
+  "text": "Clause 7.4 Invoicing Address. Following Norwick Supply's office move, all invoices issued under this agreement shall be addressed to the company's registered office as notified in writing by the supplier. Any invoice sent to the previous address will be returned to the supplier for reissue. Both parties confirm the change takes effect from the first day of the following calendar month."
+ },
+ {
+  "id": "ostra-01",
+  "supplier_id": "ostra",
+  "date": "2025-03-23",
+  "kind": "email summary",
+  "text": "Marek Lindqvist of Ostra Systems emailed on Monday about the packaging of our last order. He said the cardboard and foam layers were hard to recycle at our site and asked whether we could tell them which materials our waste contractor accepts. He will look into alternative wrapping for the next shipment and send a short list of options by the end of the month."
+ },
+ {
+  "id": "ostra-02",
+  "supplier_id": "ostra",
+  "date": "2026-07-08",
+  "kind": "review",
+  "text": "Ostra Systems Annual Review 2026. The invoice address changed after an office move, and Ostra handled the update promptly, with a written confirmation sent the same week. Communication has been clear and contacts have answered calls within the day. Overall the relationship is steady and we have no concerns to raise for the coming year. Recommend continuing with the current arrangement."
+ },
+ {
+  "id": "ostra-03",
+  "supplier_id": "ostra",
+  "date": "2025-06-29",
+  "kind": "call note",
+  "text": "Quick call with Ostra Systems, Sofia on the phone. Talked about extending our payment window. For Ostra Systems, 30 more days to pay would add about 15% to the unit price, she said, so we are keeping standard terms for now. I will check with finance on Thursday and note the decision in the file. Coffee was cold, as usual.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "15%"
+ },
+ {
+  "id": "ostra-04",
+  "supplier_id": "ostra",
+  "date": "2026-02-25",
+  "kind": "call note",
+  "text": "Rang Ostra Systems this morning and spoke to Piotr at reception. The office is closed for two weeks in summer, so nothing will be picked up until the first week of August. He suggested sending requests by email before the break. I wrote the dates on the shared calendar and told the team to plan around them. The line was a bit crackly, but clear enough."
+ },
+ {
+  "id": "ostra-05",
+  "supplier_id": "ostra",
+  "date": "2025-10-23",
+  "kind": "contract clause",
+  "text": "Clause 12.2 Supplier Portal Access. Ostra Systems has changed the login for its web portal. Our procurement users must sign in with the credentials issued by the supplier's administrator and must not share them between staff. Access requests shall be sent to the named contact in writing. This clause applies from the date of the notice sent by Ostra Systems."
+ },
+ {
+  "id": "ostra-06",
+  "supplier_id": "ostra",
+  "date": "2026-08-18",
+  "kind": "contract clause",
+  "text": "Clause 9.3 Packaging and Recycling. Following concerns raised about the packaging of the last order, Ostra Systems shall supply goods in packaging that the buyer's waste contractor can recycle. Ostra shall provide a list of materials used and shall take back pallets on request. Both parties will review packaging at each annual meeting."
+ },
+ {
+  "id": "ostra-07",
+  "supplier_id": "ostra",
+  "date": "2023-03-16",
+  "kind": "contract clause",
+  "text": "Clause 6.2 Extended Warranty. Ostra Systems agrees that the standard warranty on supplied units will be extended by one further year. For Ostra Systems, one more year of warranty adds about 2% to the unit price, which the buyer accepts. The extension applies to all units delivered under this agreement from the date of signature by both parties.",
+  "topic": "warranty",
+  "state": "outdated",
+  "percent": "2%"
+ },
+ {
+  "id": "ostra-08",
+  "supplier_id": "ostra",
+  "date": "2025-09-21",
+  "kind": "review",
+  "text": "Ostra Systems Annual Review 2026. Over the year, Ostra has been reliable on most orders. For Ostra Systems, every day of faster delivery adds about 0.3% to the unit price, which we weighed against stock levels this year. Communication has been good and the packaging issue was handled well. We recommend keeping current arrangements and reviewing the delivery schedule in spring.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.3%"
+ },
+ {
+  "id": "ostra-09",
+  "supplier_id": "ostra",
+  "date": "2025-04-08",
+  "kind": "email summary",
+  "text": "From: Lena Hartt, Procurement. Hi all, a short update on the Ostra Systems file. In our earlier talks, Ostra Systems came down about 12% from its first price offer. The meeting minutes are attached for your records. Let me know if you want a follow-up call later this week. Thanks, Lena",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "12%"
+ },
+ {
+  "id": "ostra-10",
+  "supplier_id": "ostra",
+  "date": "2025-04-03",
+  "kind": "call note",
+  "text": "Called Ostra Systems this morning and spoke with Priya at their sales desk. We went over the delivery schedule for the cable kits. Key point: for Ostra Systems, every day of faster delivery adds about 0.3% to the unit price, so we agreed to keep the current lead time. Priya will send the updated sheet by Friday. Note for file.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.3%"
+ },
+ {
+  "id": "ostra-11",
+  "supplier_id": "ostra",
+  "date": "2025-01-08",
+  "kind": "contract clause",
+  "text": "Clause 7.2. Supplier Ostra Systems acknowledges that, following the negotiation rounds held before this agreement, the initial quoted price was reduced by about 11%. The reduction applies to the unit price of the controller modules listed in Annex B and is recorded for reference only. Both parties confirm this clause as written.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "11%"
+ },
+ {
+  "id": "ostra-12",
+  "supplier_id": "ostra",
+  "date": "2025-09-20",
+  "kind": "email summary",
+  "text": "Tomasz Reid, Warehouse Team, here with a recap of the sessions with Ostra Systems. They told us that, across earlier talks, they came down about 12% from their first price. The rest of the meeting covered storage space in the north hall and the pallet labels. Please reply if anything looks wrong. Regards, Tomasz.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "12%"
+ },
+ {
+  "id": "pellworth-01",
+  "supplier_id": "pellworth",
+  "date": "2025-07-26",
+  "kind": "service record",
+  "text": "Service log, entry dated 22 December. Supplier: Pellworth Direct. Subject: change of login for the supplier web portal. Portal access for our team moved to a single sign-on page. Staff were told by email to log in with their work badge number. Two users had trouble on the first attempt and were reset by the IT desk. Logged by Rania Okafor."
+ },
+ {
+  "id": "pellworth-02",
+  "supplier_id": "pellworth",
+  "date": "2025-03-19",
+  "kind": "contract clause",
+  "text": "Clause 4.3. For Pellworth Direct, extending the standard warranty period by one additional year shall increase the agreed unit price by about 13%. The increase applies only where the buyer selects the extended cover in writing before dispatch. All other terms of this agreement remain in force and are signed on behalf of both parties.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "13%"
+ },
+ {
+  "id": "pellworth-03",
+  "supplier_id": "pellworth",
+  "date": "2025-08-26",
+  "kind": "review",
+  "text": "Annual review: Pellworth Direct. Overall the supplier met expectations this year. Communication was steady and invoices matched the orders. One point to note: for Pellworth Direct, 30 more days to pay add about 15% to the unit price, so we should keep the standard term. Recommendation: continue the contract for another year and review terms at the spring meeting. Reviewed by Samir Vale.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "15%"
+ },
+ {
+  "id": "pellworth-04",
+  "supplier_id": "pellworth",
+  "date": "2025-08-10",
+  "kind": "service record",
+  "text": "Service log entry, supplier Pellworth Direct. Subject: the packaging of the last order was hard to recycle. The cartons arrived taped with mixed plastic strips, which made separation difficult at our sorting point. Facilities staff sorted the material by hand over two shifts. We have asked the supplier to use paper tape on the next order. Logged by Dorota Kaminski, receiving desk."
+ },
+ {
+  "id": "pellworth-05",
+  "supplier_id": "pellworth",
+  "date": "2025-08-25",
+  "kind": "email summary",
+  "text": "From: Hannah Brooks, Finance Admin. Subject: Pellworth Direct, notes from the call. Hi team, Pellworth Direct confirmed that moving the payment date out by 30 more days adds about 14% to the unit price. They sent the breakdown by email and I have saved it to the shared folder. Please check the figures before Monday's meeting. Thanks, Hannah.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "14%"
+ },
+ {
+  "id": "pellworth-06",
+  "supplier_id": "pellworth",
+  "date": "2026-10-21",
+  "kind": "review",
+  "text": "Yearly assessment: Pellworth Direct. The supplier kept good pace on the spring and summer orders and the team felt well supported. Key fact for planning: for Pellworth Direct, every day of faster delivery adds about 1.1% to the unit price, so rushed schedules cost more than expected. Overall rating: satisfactory. Next review due next December. Prepared by Ilse Marr.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.1%"
+ },
+ {
+  "id": "pellworth-07",
+  "supplier_id": "pellworth",
+  "date": "2026-04-23",
+  "kind": "call note",
+  "text": "Rang Pellworth Direct this morning and spoke with Helen Marsh, who has taken over the sales desk for our account. She said Tomas will still look after the regional orders, but Helen is the first point of contact for anything general. Her direct line is on the card in the drawer. I will send her a short intro email on Monday so she knows who we are on our side."
+ },
+ {
+  "id": "pellworth-08",
+  "supplier_id": "pellworth",
+  "date": "2025-06-22",
+  "kind": "contract clause",
+  "text": "Clause 14.3, Open day and site visit. Pellworth Direct invites our named representatives to an open day at its production site in Ardley Park, including a guided tour of the assembly floor and the quality laboratory. Attendance is voluntary and creates no obligation to purchase. Each party bears its own travel arrangements. Requests to attend must reach the supplier's sales office at least ten working days beforehand."
+ },
+ {
+  "id": "pellworth-09",
+  "supplier_id": "pellworth",
+  "date": "2025-06-17",
+  "kind": "email summary",
+  "text": "Lukas Brandt at Pellworth Direct wrote on Tuesday to recap our earlier talks. He stated that during those discussions Pellworth Direct came down about 8% from its first price. He asked us to confirm whether the summary matches our notes before the next meeting. He also said the team is glad to keep working with us in the spring.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "8%"
+ },
+ {
+  "id": "pellworth-10",
+  "supplier_id": "pellworth",
+  "date": "2026-02-15",
+  "kind": "call note",
+  "text": "Quick call with Pellworth Direct, spoke to Sanna on their desk. We went over the earlier talks again. They came down about 8% from their first price, which matches what I wrote down in March. Sanna says the figures will be sent over in writing. Left a note on the folder for Monday so we remember to check the email.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "8%"
+ },
+ {
+  "id": "pellworth-11",
+  "supplier_id": "pellworth",
+  "date": "2025-05-12",
+  "kind": "service record",
+  "text": "Service log entry, supplier web portal. On the 14th, Pellworth Direct changed the login method for its portal. Users now sign in with a one-time code sent to their registered mobile phone. Team leads Ines Okafor and Ray Dunmore were informed and confirmed their access works. No orders were affected. The portal support contact is listed in the shared folder under Pellworth."
+ },
+ {
+  "id": "pellworth-12",
+  "supplier_id": "pellworth",
+  "date": "2026-04-07",
+  "kind": "call note",
+  "text": "Phone with Pellworth Direct today, mostly small talk and scheduling. Tomas mentioned that in earlier talks the supplier came down about 9% from its first price. I said I would check our file before we agree anything. I will go through the earlier quotes this week and bring the notes to the next meeting.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "9%"
+ },
+ {
+  "id": "quillon-01",
+  "supplier_id": "quillon",
+  "date": "2025-06-27",
+  "kind": "email summary",
+  "text": "Marta Ilic from Quillon Office wrote on Wednesday to introduce herself. She is now handling sales enquiries for our region, taking over from a colleague who moved to the export team. She gave her office number and asked us to copy her on future correspondence about orders. She offered to set up a call next week so the team can meet her."
+ },
+ {
+  "id": "quillon-02",
+  "supplier_id": "quillon",
+  "date": "2025-10-12",
+  "kind": "review",
+  "text": "Yearly review of Quillon Office, written by the purchasing desk. Overall the relationship has been steady through the year, with regular contact and tidy paperwork. The product catalogue received a revised layout this spring, which makes it easier to find items by category and size. Staff find the search function quicker to use. We have no concerns to raise and expect to continue next year."
+ },
+ {
+  "id": "quillon-03",
+  "supplier_id": "quillon",
+  "date": "2026-09-28",
+  "kind": "email summary",
+  "text": "Dario Fenn wrote from Quillon Office on Thursday with directions to the warehouse on Canal Road. His message explains which gate to use and where visitor parking is marked. The car park closes at six in the evening, and drivers should report to the reception hut on arrival. He asked us to pass the message on to anyone travelling from our office."
+ },
+ {
+  "id": "quillon-04",
+  "supplier_id": "quillon",
+  "date": "2025-07-13",
+  "kind": "review",
+  "text": "Year-end review: Quillon Office, prepared by the purchasing desk. Service has been reliable and communication clear throughout the year. Our analysis found that for Quillon Office, every day of faster delivery adds about 0.2% to the unit price, so we will weigh timing against cost when planning orders. Overall rating: satisfactory. We plan to meet the account team again in the first quarter.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.2%"
+ },
+ {
+  "id": "quillon-05",
+  "supplier_id": "quillon",
+  "date": "2025-08-04",
+  "kind": "call note",
+  "text": "Called Quillon Office this morning and talked with Dana about the printer paper and toner order. Reminded her that in earlier talks Quillon Office came down about 13% from its first price on the bundle. She said she'd check with her manager and get back to me by Friday. Note to self: bring the first quote when we meet next week.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "13%"
+ },
+ {
+  "id": "quillon-06",
+  "supplier_id": "quillon",
+  "date": "2026-02-16",
+  "kind": "service record",
+  "text": "Service log, Quillon Office, entry dated 14 March. Customer asked about extending coverage on the laser printers. Quillon Office confirmed that one more year of warranty adds about 2% to the unit price of each machine. Request logged under file QO-6 and passed to the purchasing desk for review. Technician Ilse Varga closed the ticket.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "2%"
+ },
+ {
+  "id": "quillon-07",
+  "supplier_id": "quillon",
+  "date": "2025-03-13",
+  "kind": "call note",
+  "text": "Quick call with Tomasz at Quillon Office about the desk chair shipment. Asked what happens if we want the goods sooner. He said every day of faster delivery adds about 0.2% to the unit price, so not a big change but worth knowing. I'll compare with the local supplier before deciding. Call lasted about ten minutes, and my coffee went cold.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.2%"
+ },
+ {
+  "id": "quillon-08",
+  "supplier_id": "quillon",
+  "date": "2026-06-14",
+  "kind": "contract clause",
+  "text": "Clause 7.3. Supplier: Quillon Office. Payment schedule. Where the buyer requests a payment period extended by 30 more days beyond the standard term, the unit price shall increase by about 3%, as stated in Annex B. This adjustment applies to all orders placed under this agreement from the date of signature. No other surcharge applies to such orders.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "quillon-09",
+  "supplier_id": "quillon",
+  "date": "2026-03-22",
+  "kind": "call note",
+  "text": "Spoke with Marta at Quillon Office again about the payment window for our office supplies account. If we take 30 more days to pay, the unit price goes up about 4%. She will send the figures in writing by email. Told her we need to see them before the budget meeting on Thursday. Dog barked through most of the call, nothing else to add.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "4%"
+ },
+ {
+  "id": "quillon-10",
+  "supplier_id": "quillon",
+  "date": "2025-08-24",
+  "kind": "service record",
+  "text": "Service record, Quillon Office. Visit logged at the warehouse on Eastgate Road. Driver arrived at the gate at 9:40 and was directed to the loading bay on the north side. Visitor parking is in the marked bays behind building B, and guests should register at the front desk with photo ID. Gate code given to site manager Pieter Haas. Entry closed without issues."
+ },
+ {
+  "id": "quillon-11",
+  "supplier_id": "quillon",
+  "date": "2025-03-19",
+  "kind": "review",
+  "text": "Yearly review, Quillon Office. Overall the working relationship has been steady this year and communication has been clear. The team now has a different contact person in sales, Lena Brandt, who replied to every message within a day. Meetings have been friendly and well prepared. Continue regular check-ins next year and keep using the same office channel for requests."
+ },
+ {
+  "id": "quillon-12",
+  "supplier_id": "quillon",
+  "date": "2025-08-18",
+  "kind": "review",
+  "text": "Yearly review, Quillon Office. Quality of supplies stayed good and orders arrived complete throughout the year. On payment terms, we noted that 30 more days to pay add about 4% to the unit price, which we should weigh each time we negotiate. Account team responsive and polite. Recommend keeping Quillon Office as a main supplier for office consumables for another year.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "4%"
+ },
+ {
+  "id": "ridgeway-01",
+  "supplier_id": "ridgeway",
+  "date": "2026-04-10",
+  "kind": "service record",
+  "text": "Service record, Ridgeway Business, logged at the Halden depot. Account review of current terms showed that 30 more days to pay add about 4% to the unit price on the listed items. Entry filed by logistics clerk Oskar Lind for the monthly report. No physical issues found with the stored pallets during the walk-through. Record closed for October.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "4%"
+ },
+ {
+  "id": "ridgeway-02",
+  "supplier_id": "ridgeway",
+  "date": "2025-10-23",
+  "kind": "service record",
+  "text": "Service record, Ridgeway Business, entry made after a warranty enquiry on the label printers. Ridgeway Business confirmed that one more year of warranty adds about 2% to the unit price of each unit covered. Enquiry passed to the purchasing desk with the serial list attached. Forklift inspection in the yard was completed the same afternoon without problems.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "2%"
+ },
+ {
+  "id": "ridgeway-03",
+  "supplier_id": "ridgeway",
+  "date": "2025-07-01",
+  "kind": "review",
+  "text": "Yearly review of Ridgeway Business. The company invited our team to an open day at its plant in Kettering, including a guided factory tour of the assembly hall. Jonas Weller from their office sent the invitation by letter. Most of our staff who attended found it useful. We consider the relationship in good standing, and the next review is due in twelve months."
+ },
+ {
+  "id": "ridgeway-04",
+  "supplier_id": "ridgeway",
+  "date": "2026-01-19",
+  "kind": "contract clause",
+  "text": "Clause 7.2, product catalogue. Ridgeway Business shall issue its product catalogue in a revised layout from the start of the next calendar quarter. The contents, item numbers and technical specifications remain unchanged. The catalogue shall be sent in PDF form to the named buyer at the purchasing office."
+ },
+ {
+  "id": "ridgeway-05",
+  "supplier_id": "ridgeway",
+  "date": "2025-03-18",
+  "kind": "email summary",
+  "text": "Email from Lena Brandt at Ridgeway Business, dated 3 December, confirming the terms we discussed. She wrote that agreeing to 30 more days to pay would add about 4% to the unit price. She asked for a reply by the end of the month so the order can be scheduled. The email has been forwarded to Finance for review.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "4%"
+ },
+ {
+  "id": "ridgeway-06",
+  "supplier_id": "ridgeway",
+  "date": "2026-01-29",
+  "kind": "email summary",
+  "text": "Email from our buyer Priya Nandakumar, summarising the history of talks with Ridgeway Business. She noted that in earlier talks Ridgeway Business came down about 14% from its first offer on the sealed bearing range. The summary lists meeting dates and attendees. No decision was taken, and the file is kept with the negotiation records.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "14%"
+ },
+ {
+  "id": "ridgeway-07",
+  "supplier_id": "ridgeway",
+  "date": "2026-10-09",
+  "kind": "call note",
+  "text": "Call with Dmitri at Ridgeway Business this morning. He confirmed that one more year of warranty adds about 2% to the unit price of the pump housings. He is sending the written offer by Friday. I said we would review it with the team in January. The call was friendly and short.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "2%"
+ },
+ {
+  "id": "ridgeway-08",
+  "supplier_id": "ridgeway",
+  "date": "2025-09-20",
+  "kind": "call note",
+  "text": "Called the Ridgeway Business sales desk after lunch and spoke with Aisha. For Ridgeway Business, every day of faster delivery adds about 1.3% to the unit price, she said, so the shorter lead time on the valve kits is not free. I left the decision for next week. Notes to be shared with the planning team in Leeds.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.3%"
+ },
+ {
+  "id": "ridgeway-09",
+  "supplier_id": "ridgeway",
+  "date": "2025-02-24",
+  "kind": "call note",
+  "text": "Short call with the Ridgeway Business sales office today. Our account is now handled by Hannah Okafor, who took over from the earlier contact. Her direct line is on the supplier card in the folder. Nothing else was discussed. I will check in with her by email next Tuesday."
+ },
+ {
+  "id": "ridgeway-10",
+  "supplier_id": "ridgeway",
+  "date": "2025-06-05",
+  "kind": "call note",
+  "text": "Phoned Ridgeway Business accounts about an invoice that arrived last week. The company name is misspelled in the header, with one letter swapped. They apologised and said the invoice will be corrected and a copy sent to our office. I mentioned the error to Rhys in accounts so it is logged."
+ },
+ {
+  "id": "ridgeway-11",
+  "supplier_id": "ridgeway",
+  "date": "2025-07-01",
+  "kind": "contract clause",
+  "text": "Clause 9.4, extended cover. Where the Buyer elects one additional year of warranty beyond the standard period, Ridgeway Business shall apply a surcharge of about 3% to the unit price of the affected items. The election must be made in writing before the delivery schedule is signed. This clause forms part of the master supply agreement dated 14 March.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "ridgeway-12",
+  "supplier_id": "ridgeway",
+  "date": "2025-06-29",
+  "kind": "review",
+  "text": "Yearly review of Ridgeway Business as a supplier. The company moved its office this spring, and our invoice address was changed accordingly. Our accounts team has updated the supplier record, and the change was confirmed in writing. Otherwise the relationship has run smoothly through the account manager. Overall rating: satisfactory."
+ },
+ {
+  "id": "calder-01",
+  "supplier_id": "calder",
+  "date": "2025-09-25",
+  "kind": "email summary",
+  "text": "Mariana Ortiz from Calder Supply wrote on Monday with the terms for shorter lead times. She said that for Calder Supply, every day of faster delivery adds about 0.2% to the unit price. She asked us to confirm by Friday whether we want the faster option. The email was short and included no attachments.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.2%"
+ },
+ {
+  "id": "calder-02",
+  "supplier_id": "calder",
+  "date": "2025-06-19",
+  "kind": "contract clause",
+  "text": "Clause 7.4 – Invoice Corrections. Where an invoice issued by Calder Supply contains a typing error in the legal name of either party, the supplier shall issue a corrected invoice within five working days of written notice. The corrected document shall carry the original invoice date and reference number. No other terms of this agreement are changed by this clause."
+ },
+ {
+  "id": "calder-03",
+  "supplier_id": "calder",
+  "date": "2025-04-19",
+  "kind": "call note",
+  "text": "Rang Calder Supply about the bracket order. Sales contact Imre said that in earlier talks Calder Supply came down about 12% from its first price, so we are keeping that figure in the file. He is away until next week, so I will follow up on Monday. Left a voicemail with the logistics desk too.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "12%"
+ },
+ {
+  "id": "calder-04",
+  "supplier_id": "calder",
+  "date": "2026-09-10",
+  "kind": "email summary",
+  "text": "Tomasz Lind at Calder Supply wrote on Tuesday morning. He explained that for Calder Supply, every day of faster delivery adds about 0.2% to the unit price, and repeated the figure he gave on last week's call. He copied the logistics desk and asked for a reply before the warehouse planning meeting.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.2%"
+ },
+ {
+  "id": "calder-05",
+  "supplier_id": "calder",
+  "date": "2025-02-10",
+  "kind": "review",
+  "text": "Annual review of Calder Supply for this year. Overall the supplier met most agreed dates and answered queries promptly. For Calder Supply, 30 more days to pay add about 13% to the unit price, which we noted as a cost to weigh in future negotiations. We recommend continuing the relationship with a check at mid-year.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "13%"
+ },
+ {
+  "id": "calder-06",
+  "supplier_id": "calder",
+  "date": "2025-05-07",
+  "kind": "email summary",
+  "text": "Priya Nandakumar at Calder Supply sent an email on Wednesday. She wrote that for Calder Supply, 30 more days to pay add about 13% to the unit price, and asked whether we would accept that option for the spring order. She also attached the account form and asked us to return it by month end.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "13%"
+ },
+ {
+  "id": "calder-07",
+  "supplier_id": "calder",
+  "date": "2025-08-22",
+  "kind": "contract clause",
+  "text": "Clause 9.2 – Supplier Portal Access. Calder Supply has changed the login credentials for its web portal. Authorised users must sign in using the updated username format issued by the supplier's administrator. Access requests must be sent in writing to the purchasing office, which will confirm the change to all registered users within two working days."
+ },
+ {
+  "id": "calder-08",
+  "supplier_id": "calder",
+  "date": "2025-02-23",
+  "kind": "email summary",
+  "text": "Hana from the front office wrote to say that the Calder Supply phone line now opens with a different menu. Callers choose the accounts option by pressing two, and the operator line has moved to the end of the list. She forwarded the recording and asked whether we should update the contact card in the supplier file."
+ },
+ {
+  "id": "calder-09",
+  "supplier_id": "calder",
+  "date": "2026-10-14",
+  "kind": "call note",
+  "text": "Quick call with Rafael at Calder Supply this afternoon. The catalogue has been redesigned, with the same product codes, but the category pages now run in a different order. He is sending a PDF by email. I left a note for Dana to check the fasteners section before we place the next order."
+ },
+ {
+  "id": "calder-10",
+  "supplier_id": "calder",
+  "date": "2025-10-26",
+  "kind": "review",
+  "text": "Yearly assessment of Calder Supply for the current year. Quality of parts has been steady and the team is easy to work with. For Calder Supply, one more year of warranty adds about 3% to the unit price, which we will factor into the renewal discussion. Overall rating is good, with another review due next December.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "calder-11",
+  "supplier_id": "calder",
+  "date": "2025-06-22",
+  "kind": "contract clause",
+  "text": "Clause 7.3. Calder Supply agrees that extending the warranty period by one further year will increase the unit price by about 4%. The 4% uplift applies only to the unit price of the covered goods and is payable only if the Buyer elects the extension in writing before dispatch. All other terms of this Agreement remain unchanged.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "4%"
+ },
+ {
+  "id": "calder-12",
+  "supplier_id": "calder",
+  "date": "2026-10-03",
+  "kind": "contract clause",
+  "text": "Clause 12.1. Calder Supply invites the Buyer's representatives to an open day at its Riverside plant on the first Thursday of March. The programme includes a guided factory tour, a short presentation on production practices, and lunch in the canteen. Attendance is optional and creates no commitment. Please confirm attendance to the account team by the end of January."
+ },
+ {
+  "id": "dunmore-01",
+  "supplier_id": "dunmore",
+  "date": "2025-01-25",
+  "kind": "contract clause",
+  "text": "Clause 3.2, Background. The parties record that in earlier negotiations Dunmore Direct reduced its quoted unit price by about 8% from its first offer. This reduction is noted for reference only and does not alter the prices set out in Schedule A. Both parties confirm that the negotiation history forms no part of the operative terms of this Agreement.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "8%"
+ },
+ {
+  "id": "dunmore-02",
+  "supplier_id": "dunmore",
+  "date": "2025-07-20",
+  "kind": "service record",
+  "text": "Service record SR-4417, logged by the logistics desk at the Eastfield depot. Account: Dunmore Direct. Finance reviewed a request to extend payment by 30 days beyond the standard term. For Dunmore Direct, 30 more days to pay add about 3% to the unit price. No shipment was held. Record closed on Monday after confirmation from the account contact, Pete Lowry.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "dunmore-03",
+  "supplier_id": "dunmore",
+  "date": "2025-05-24",
+  "kind": "service record",
+  "text": "Service record SR-4422, Dunmore Direct, prepared by the logistics team at the north yard. The team checked the option of bringing forward the next consignment by one or more days. For Dunmore Direct, every day of faster delivery adds about 1.3% to the unit price. The forklift crew was informed, and the pallet count for the Tuesday load stayed at twelve.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.3%"
+ },
+ {
+  "id": "dunmore-04",
+  "supplier_id": "dunmore",
+  "date": "2025-02-26",
+  "kind": "service record",
+  "text": "Service record SR-4430, visit to the Dunmore Direct warehouse on Harbour Road. Drivers should enter through the gate marked B and use the bays along the east wall. Visitor parking is on the gravel strip behind the office block, not in the loading lanes. Ask the reception desk for a pass and keep the reversing alarm switched on."
+ },
+ {
+  "id": "dunmore-05",
+  "supplier_id": "dunmore",
+  "date": "2025-02-23",
+  "kind": "service record",
+  "text": "Service record SR-4436, site notes from the Dunmore Direct yard at Millbrook. Coming off the A9, take the second roundabout and follow signs for the industrial estate. Spaces near the canteen are reserved for staff, so visitors should use the lay-by opposite. Keep to the speed limit inside the yard fence and report to the gatehouse on arrival."
+ },
+ {
+  "id": "dunmore-06",
+  "supplier_id": "dunmore",
+  "date": "2025-03-27",
+  "kind": "email summary",
+  "text": "Email from Sofia Marra, Dunmore Direct account manager, received Wednesday morning. She wrote that the company can accept 30 more days to pay if the buyer agrees. She stated that for Dunmore Direct, 30 more days to pay add about 3% to the unit price. She asked for a reply by the end of the month and copied the finance office.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "dunmore-07",
+  "supplier_id": "dunmore",
+  "date": "2026-09-11",
+  "kind": "email summary",
+  "text": "Email from Tom Ashby, Dunmore Direct dispatch office, sent Thursday afternoon. He wrote that the signature box on the last slip was left blank when the pallets were counted at the gate. He explained that the missing signature was added later by the driver, after he checked the count with the site. He attached a scanned copy and asked us to file it with the paperwork."
+ },
+ {
+  "id": "dunmore-08",
+  "supplier_id": "dunmore",
+  "date": "2025-08-30",
+  "kind": "call note",
+  "text": "Rang Dunmore Direct this morning and spoke to Carla on the sales desk. Went over the quote history, and she confirmed they came down about 10% from their first price during the earlier talks. She said that is the most they will move on that point. Will write this up for the file and check with Mark before Friday's meeting.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "10%"
+ },
+ {
+  "id": "dunmore-09",
+  "supplier_id": "dunmore",
+  "date": "2026-07-21",
+  "kind": "review",
+  "text": "Looking back on the year, Dunmore Direct kept its promises on quality and communication. One more year of warranty adds about 12% to the unit price, which we weighed when comparing options for the spring order. Their account team answers queries within a day. Overall a reliable supplier, and we will keep them on the approved list.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "12%"
+ },
+ {
+  "id": "dunmore-10",
+  "supplier_id": "dunmore",
+  "date": "2026-09-13",
+  "kind": "call note",
+  "text": "Called Dunmore Direct's accounts desk about invoice 4471. Their company name was spelled wrong, with one letter missing in the middle. Spoke to Ruth, who said she would issue the document again with the correct name today. Asked her to send the corrected copy to our office by email. Will check it when it arrives."
+ },
+ {
+  "id": "dunmore-11",
+  "supplier_id": "dunmore",
+  "date": "2026-06-10",
+  "kind": "call note",
+  "text": "Rang Dunmore Direct this morning about the cable order. Asked whether they could ship sooner. Sales rep Tomas said every day of faster delivery adds about 1.2% to the unit price, so we will stay with the standard date. Kept the call short. Will confirm the order by Friday.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.2%"
+ },
+ {
+  "id": "dunmore-12",
+  "supplier_id": "dunmore",
+  "date": "2026-10-17",
+  "kind": "review",
+  "text": "Visited the Dunmore Direct warehouse in March to meet the logistics lead. Directions from the motorway were clear, but visitor parking sits at the back, past the loading bay. Staff at the gate were friendly and signed us in quickly. Overall the site visit was useful and easy to plan."
+ },
+ {
+  "id": "elvas-01",
+  "supplier_id": "elvas",
+  "date": "2026-08-22",
+  "kind": "review",
+  "text": "Elvas Systems invited our team to their open day last month. The factory tour covered the assembly line and the test room, and the guide was clear and patient. Lunch was served in the canteen afterwards. Attending helped us understand how they build the controllers we buy. Relations with the supplier remain good."
+ },
+ {
+  "id": "elvas-02",
+  "supplier_id": "elvas",
+  "date": "2026-09-11",
+  "kind": "service record",
+  "text": "Service record, Elvas Systems, account review for the valve order. Logged on 14 December. Extending the time allowed to pay by 30 more days adds about 3% to the unit price. Logistics team noted the figure against the order file. No other changes were recorded at this visit.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "elvas-03",
+  "supplier_id": "elvas",
+  "date": "2026-11-10",
+  "kind": "call note",
+  "text": "Quick call with Elvas Systems about the sensor boards. Reminded their account manager Lena that in earlier talks they came down about 11% from their first price. She was pleased to hear it and agreed to keep the current offer open. Will note the figure in the file before the next meeting. Lunch with the team afterwards.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "11%"
+ },
+ {
+  "id": "elvas-04",
+  "supplier_id": "elvas",
+  "date": "2026-04-26",
+  "kind": "contract clause",
+  "text": "Clause 7.4. The product catalogue supplied by Elvas Systems is laid out differently, with part numbers now listed in the first column. Buyers shall use the catalogue reference codes when raising orders. Any queries about the layout should be sent to the supplier's document control desk."
+ },
+ {
+  "id": "elvas-05",
+  "supplier_id": "elvas",
+  "date": "2025-08-08",
+  "kind": "review",
+  "text": "Annual assessment of Elvas Systems. Over the year they met every planned visit and kept communication clear. Extending the time allowed to pay by 30 more days adds about 4% to the unit price, which we weighed for next year's budget. Overall a dependable partner whose team responds within the day.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "4%"
+ },
+ {
+  "id": "elvas-06",
+  "supplier_id": "elvas",
+  "date": "2026-02-21",
+  "kind": "contract clause",
+  "text": "Clause 12.1. Elvas Systems has changed its logo and letterhead design. The legal name, registered address and company number remain as stated in the original agreement. All notices sent under this agreement may use the updated letterhead from the date of this clause."
+ },
+ {
+  "id": "elvas-07",
+  "supplier_id": "elvas",
+  "date": "2026-06-19",
+  "kind": "contract clause",
+  "text": "Clause 7.2, Extended Cover. Elvas Systems shall extend the standard support period by one further year upon written request from the Purchaser. The Purchaser acknowledges that, for Elvas Systems, one more year of warranty adds about 3% to the unit price for each affected unit, as set out in Schedule B. All other terms of this Agreement remain unchanged.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "elvas-08",
+  "supplier_id": "elvas",
+  "date": "2023-08-15",
+  "kind": "service record",
+  "text": "Service record, Elvas Systems, controller batch 22. The technician logged the customer's request for an extra warranty year on the boards. For Elvas Systems, one more year of warranty adds about 14% to the unit price. The customer confirmed the figure by phone and the record was closed after a forty minute site visit at the Tallinn depot.",
+  "topic": "warranty",
+  "state": "outdated",
+  "percent": "14%"
+ },
+ {
+  "id": "elvas-09",
+  "supplier_id": "elvas",
+  "date": "2026-10-21",
+  "kind": "review",
+  "text": "Yearly review, Elvas Systems. Overall the account ran smoothly this year and the sales staff answered questions promptly. One issue stood out: a missing signature on a delivery slip was added later, after the goods had already been checked in. We have asked the warehouse to confirm that every slip is signed at the dock before release."
+ },
+ {
+  "id": "elvas-10",
+  "supplier_id": "elvas",
+  "date": "2025-11-07",
+  "kind": "review",
+  "text": "Yearly review, Elvas Systems. Contact with the sales office has been friendly, although the supplier's phone line now runs on a different menu, and callers need a few extra key presses to reach an account manager. Suggest we ask Elvas to publish the direct extension on their website so buyers can skip the menu entirely."
+ },
+ {
+  "id": "elvas-11",
+  "supplier_id": "elvas",
+  "date": "2025-03-18",
+  "kind": "service record",
+  "text": "Service record, Elvas Systems, Ljubljana site. An engineer inspected the pump housings and logged the customer's request for a longer cover period. For Elvas Systems, one more year of warranty adds about 4% to the unit price. Paperwork was filed with the regional office and copied to purchasing. No faults were found during the visit.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "4%"
+ },
+ {
+  "id": "elvas-12",
+  "supplier_id": "elvas",
+  "date": "2025-10-06",
+  "kind": "email summary",
+  "text": "Email summary from Marta Kovac at Elvas Systems, sent Monday morning. She explained that for Elvas Systems, every day of faster delivery adds about 1.1% to the unit price, so the team should decide whether the extra speed is worth it before confirming the order. She offered a call on Thursday to walk through the options.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.1%"
+ },
+ {
+  "id": "fjordline-01",
+  "supplier_id": "fjordline",
+  "date": "2026-01-12",
+  "kind": "email summary",
+  "text": "Email summary from Tomas Berg at Fjordline Business, received Tuesday. He wrote that for Fjordline Business, 30 more days to pay add about 3% to the unit price. He asked us to reply by Friday if we want that option and attached a short table comparing both terms.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "fjordline-02",
+  "supplier_id": "fjordline",
+  "date": "2025-10-19",
+  "kind": "service record",
+  "text": "Service record, Fjordline Business, office supplies pickup at the Riga store. The driver signed the manifest and noted that a missing signature on a delivery slip was added later by the receiving clerk. The clerk corrected the copy in the filing tray and the record was closed the same afternoon. No further action is needed."
+ },
+ {
+  "id": "fjordline-03",
+  "supplier_id": "fjordline",
+  "date": "2025-07-24",
+  "kind": "call note",
+  "text": "Quick call with Ilse at Fjordline Business. Said we would like to look at moving things along faster. She explained that for Fjordline Business, every day of faster delivery adds about 1.5% to the unit price, so the quicker slot costs more. I will check the budget sheet and call back on Wednesday. Coffee was cold, as usual.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.5%"
+ },
+ {
+  "id": "fjordline-04",
+  "supplier_id": "fjordline",
+  "date": "2026-06-14",
+  "kind": "service record",
+  "text": "Service record, Fjordline Business, Gdansk warehouse. The logistics team reviewed the shipment schedule for the spring lines. For Fjordline Business, every day of faster delivery adds about 1.4% to the unit price. The team agreed to keep the standard timetable for now and log the figure for the next planning round. Record filed by the dispatch desk.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.4%"
+ },
+ {
+  "id": "fjordline-05",
+  "supplier_id": "fjordline",
+  "date": "2025-06-17",
+  "kind": "contract clause",
+  "text": "Clause 7.3, Invoicing Address. Following the relocation of its offices, Fjordline Business shall send all invoices to the address stated in the schedule attached to this agreement. The buyer confirms receipt of the updated details and asks that any invoice sent to the previous location be forwarded without delay. Both parties will review the address details once a year."
+ },
+ {
+  "id": "fjordline-06",
+  "supplier_id": "fjordline",
+  "date": "2026-03-11",
+  "kind": "email summary",
+  "text": "Dana from procurement wrote on Monday to recap our talks with Fjordline Business. She noted that in earlier talks the supplier came down about 12% from its first price. She asked us to confirm the figure before the next meeting and said the team would hold to the agreed level. Thanks, Dana.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "12%"
+ },
+ {
+  "id": "fjordline-07",
+  "supplier_id": "fjordline",
+  "date": "2025-07-29",
+  "kind": "call note",
+  "text": "Called Anja at Fjordline Business this morning. She mentioned they changed their logo and letterhead last month, so our template files need swapping. She will email a sample page by Friday. Also said hi to Tom in the warehouse. Will file the sample with the supplier documents when it arrives."
+ },
+ {
+  "id": "fjordline-08",
+  "supplier_id": "fjordline",
+  "date": "2025-11-01",
+  "kind": "email summary",
+  "text": "Hi all, Kasper from finance forwarded the offer from Fjordline Business. For Fjordline Business, 30 more days to pay add about 3% to the unit price. He wants the team to weigh that cost against our cash flow before Friday. Please reply with your views so he can prepare a short summary. Thanks, Kasper.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "fjordline-09",
+  "supplier_id": "fjordline",
+  "date": "2026-07-22",
+  "kind": "review",
+  "text": "Annual review: Fjordline Business. Over the past year the team dealt with Fjordline Business on several orders and the relationship has been steady. In earlier talks Fjordline Business came down about 14% from its first price, which helped the budget. Communication was clear and meetings were on time. Overall rating: good. Recommend continuing with the current agreement.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "14%"
+ },
+ {
+  "id": "fjordline-10",
+  "supplier_id": "fjordline",
+  "date": "2026-03-04",
+  "kind": "call note",
+  "text": "Quick call with Ilse at Fjordline Business. Their office will be closed for two weeks in summer, so she asked us to plan any requests before the break. She said the phone line will still forward urgent messages to her mobile. Noted in the calendar. Will send a reminder to the team in advance so nobody is caught out."
+ },
+ {
+  "id": "fjordline-11",
+  "supplier_id": "fjordline",
+  "date": "2025-10-24",
+  "kind": "review",
+  "text": "Yearly assessment: Fjordline Business. For Fjordline Business, one more year of warranty adds about 15% to the unit price. The team considered this option during the review and noted it is a fair offer for critical units. Delivery was usually on schedule and the account contact responded quickly. Overall the supplier is rated satisfactory.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "15%"
+ },
+ {
+  "id": "fjordline-12",
+  "supplier_id": "fjordline",
+  "date": "2025-05-30",
+  "kind": "email summary",
+  "text": "Message from Hanne in the warehouse to the purchasing team. She writes that the packaging of the last order from Fjordline Business was hard to recycle, with mixed plastic and glue on every box. She suggests asking the supplier for paper-based wrapping next time. Hanne will collect photos this week and share them with the group."
+ },
+ {
+  "id": "garrick-01",
+  "supplier_id": "garrick",
+  "date": "2026-08-03",
+  "kind": "call note",
+  "text": "Spoke to Priya at Garrick Trade about invoice GT-2291. The company name was typed wrong, with an extra letter in the surname of the director. She apologised and said accounts will fix it and send a corrected copy by email. I will check the PDF when it arrives and forward it to the office manager."
+ },
+ {
+  "id": "garrick-02",
+  "supplier_id": "garrick",
+  "date": "2025-10-16",
+  "kind": "call note",
+  "text": "Quick call with Marek at Garrick Trade. He explained that for Garrick Trade, every day of faster delivery adds about 0.1% to the unit price. We discussed whether that is worth it for the spring stock run. I said I would check with the warehouse first and call him back Thursday. Notes filed.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.1%"
+ },
+ {
+  "id": "garrick-03",
+  "supplier_id": "garrick",
+  "date": "2025-02-03",
+  "kind": "review",
+  "text": "Review for 2026, Garrick Trade. Overall the year went smoothly, with regular visits and tidy paperwork. Our office team noted that the supplier's office will be closed for two weeks in summer, so we planned our orders around that break. Everyday contact stayed friendly and easy, and we would be glad to keep working with them next year."
+ },
+ {
+  "id": "garrick-04",
+  "supplier_id": "garrick",
+  "date": "2025-01-11",
+  "kind": "contract clause",
+  "text": "Clause 4.2 (Payment). For Garrick Trade, agreeing to 30 more days to pay will add about 12% to the unit price. This adjustment applies only to invoices issued under this agreement and takes effect once both parties confirm it in writing.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "12%"
+ },
+ {
+  "id": "garrick-05",
+  "supplier_id": "garrick",
+  "date": "2026-02-20",
+  "kind": "email summary",
+  "text": "Hi all, quick summary from Priya Nair after Tuesday's call. In earlier talks, Garrick Trade came down about 12% from its first price, and that first figure is the one we still have on file. Nothing else was agreed yet, so please read the notes before the next meeting. Thanks, Priya.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "12%"
+ },
+ {
+  "id": "garrick-06",
+  "supplier_id": "garrick",
+  "date": "2025-03-26",
+  "kind": "contract clause",
+  "text": "Clause 7.3 (Catalogue). The product catalogue from Garrick Trade has a layout that differs from earlier editions. Buyers should use the section numbers in the index when placing orders. Both parties accept this change as an administrative matter only, with no effect on the products listed."
+ },
+ {
+  "id": "garrick-07",
+  "supplier_id": "garrick",
+  "date": "2023-07-15",
+  "kind": "contract clause",
+  "text": "Clause 5.1 (Warranty). For Garrick Trade, extending the warranty by one more year will add about 3% to the unit price. The extension applies to all units listed in Schedule B and starts from the date the buyer accepts delivery.",
+  "topic": "warranty",
+  "state": "outdated",
+  "percent": "3%"
+ },
+ {
+  "id": "garrick-08",
+  "supplier_id": "garrick",
+  "date": "2026-10-28",
+  "kind": "service record",
+  "text": "Service record, Garrick Trade shipment, Warehouse Bay 3. Logged by Tomasz Real, logistics desk. For Garrick Trade, every day of faster delivery adds about 0.1% to the unit price. Pallets were checked on arrival, labels matched the packing list, and the carrier signed the receipt at 09:40.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.1%"
+ },
+ {
+  "id": "garrick-09",
+  "supplier_id": "garrick",
+  "date": "2026-05-09",
+  "kind": "call note",
+  "text": "Call note, quick one. Rang Garrick Trade's sales desk and spoke with Marta. For Garrick Trade, 30 more days to pay add about 13% to the unit price. She will send the figures by Friday, and I will check with finance before we say yes. The mood on the call was relaxed.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "13%"
+ },
+ {
+  "id": "garrick-10",
+  "supplier_id": "garrick",
+  "date": "2025-06-03",
+  "kind": "email summary",
+  "text": "Email summary from Oskar Lind at Garrick Trade. He wrote that the packaging of our last order was hard to recycle, with mixed plastic and glued cardboard. He asked us to tell the warehouse team so they can separate materials on arrival, and he hopes to offer a simpler option soon."
+ },
+ {
+  "id": "garrick-11",
+  "supplier_id": "garrick",
+  "date": "2026-04-25",
+  "kind": "contract clause",
+  "text": "Clause 6.2 (Price history). In earlier talks Garrick Trade came down about 12% from its first price. This reduction is recorded for reference only and does not change the current agreed terms, which remain as set out in Schedule A.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "12%"
+ },
+ {
+  "id": "garrick-12",
+  "supplier_id": "garrick",
+  "date": "2025-05-17",
+  "kind": "review",
+  "text": "Review of Garrick Trade for the year. The supplier's phone line now uses an updated menu, so callers should listen to all options before pressing a key. Staff said the change took a few days to get used to. Otherwise contact with the sales team stayed steady and polite throughout the year."
+ },
+ {
+  "id": "ibexo-01",
+  "supplier_id": "ibexo",
+  "date": "2026-10-17",
+  "kind": "call note",
+  "text": "Rang Ibexo Logistics this morning and spoke with Marta in accounts. Asked about stretching our payment window. She said that for Ibexo Logistics, 30 more days to pay add about 3% to the unit price. Nothing agreed yet. I'll flag it to Tom before we decide, and I left a voicemail for the warehouse about the pallet count.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "ibexo-02",
+  "supplier_id": "ibexo",
+  "date": "2025-10-11",
+  "kind": "call note",
+  "text": "Quick call with Ibexo Logistics, Jonas picked up on the second ring. We talked through longer terms. For Ibexo Logistics, 30 more days to pay add about 3% to the unit price, he confirmed. I jotted it on the budget sheet. Still need to check whether the Thursday truck runs as planned.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "ibexo-03",
+  "supplier_id": "ibexo",
+  "date": "2026-06-08",
+  "kind": "review",
+  "text": "Yearly review: Ibexo Logistics had a steady year. Our account handling has been consistent and the team usually answers emails the same day. A different contact person has now taken over in their sales team, and she has already introduced herself and set up a shared folder for our files. Overall a reliable partner for the coming year."
+ },
+ {
+  "id": "ibexo-04",
+  "supplier_id": "ibexo",
+  "date": "2026-09-24",
+  "kind": "call note",
+  "text": "Called Ibexo Logistics about the spare parts kit. Helena confirmed that for Ibexo Logistics, one more year of warranty adds about 15% to the unit price. I said I would discuss it with the team. The kit order is still on my desk, and I will decide next week after the holiday break.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "15%"
+ },
+ {
+  "id": "ibexo-05",
+  "supplier_id": "ibexo",
+  "date": "2026-03-21",
+  "kind": "email summary",
+  "text": "Email from Robert at Ibexo Logistics, sent Monday. He wrote that the packaging on our last order was hard to recycle, with too much tape and mixed plastic layers. He asked whether we could share our sorting guidelines so they can adjust the next run. He would like a reply by the end of the month."
+ },
+ {
+  "id": "ibexo-06",
+  "supplier_id": "ibexo",
+  "date": "2026-02-27",
+  "kind": "service record",
+  "text": "Service log, Ibexo Logistics, dock 4. Route review completed for the regional consignments. Finding: for Ibexo Logistics, every day of faster delivery adds about 0.3% to the unit price. Recorded for the planning file. Seals were intact on arrival, no damage noted, and the handover was signed by the night shift supervisor.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.3%"
+ },
+ {
+  "id": "ibexo-07",
+  "supplier_id": "ibexo",
+  "date": "2026-01-09",
+  "kind": "contract clause",
+  "text": "Clause 7.4. Ibexo Logistics invites the purchasing team to an open day at its regional factory, including a guided tour of the packing lines and a short briefing on current site capacity. Attendance is voluntary, and the supplier's office will confirm attendees at least ten working days in advance. Travel arrangements remain the responsibility of each attendee."
+ },
+ {
+  "id": "ibexo-08",
+  "supplier_id": "ibexo",
+  "date": "2025-08-02",
+  "kind": "call note",
+  "text": "Short call with the Ibexo Logistics desk in Lyon. Noted that for Ibexo Logistics, 30 more days to pay add about 3% to the unit price. Nothing has been agreed. Will ask Priya to run the figures before Friday. The coffee machine in the office is broken again, by the way.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "ibexo-09",
+  "supplier_id": "ibexo",
+  "date": "2026-05-05",
+  "kind": "service record",
+  "text": "Field team entry, reference SR-4471, logged Tuesday. The item was checked against the maintenance schedule. Extended coverage note: for Ibexo Logistics, one more year of warranty adds about 16% to the unit price. Filed under the annual supplier folder for review at the year-end meeting.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "16%"
+ },
+ {
+  "id": "ibexo-10",
+  "supplier_id": "ibexo",
+  "date": "2026-02-16",
+  "kind": "service record",
+  "text": "Logged today: the Ibexo Logistics web portal. The supplier's IT contact changed the login for our buyer account on Wednesday. Credentials were sent to the shared inbox and tested by Ana from our office. Access works on both desktop and tablet. Recorded here for the access register."
+ },
+ {
+  "id": "ibexo-11",
+  "supplier_id": "ibexo",
+  "date": "2025-10-30",
+  "kind": "email summary",
+  "text": "Email from Dana Whitfield at Ibexo Logistics, sent Monday. She wrote that the office will be closed for two weeks in summer, so requests needed before that period should go in early. She asked us to plan around the closure and confirm dates with the front desk. Thanks, Dana."
+ },
+ {
+  "id": "ibexo-12",
+  "supplier_id": "ibexo",
+  "date": "2026-05-09",
+  "kind": "service record",
+  "text": "Service record for Ibexo Logistics, filed by the logistics desk. In earlier talks, Ibexo Logistics lowered its offer by about 8% compared with its first price. The change is noted on file for the spring order cycle. No further action is needed at this stage. Reference sheet sent to the regional office.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "8%"
+ },
+ {
+  "id": "jorvik-01",
+  "supplier_id": "jorvik",
+  "date": "2026-09-24",
+  "kind": "call note",
+  "text": "Rang Jorvik Office this morning and spoke with Tomasz at the front desk. Quick note: one more year of warranty adds about 3% to the unit price, he said. He will email the full sheet by Friday. Will chase it next week if it has not arrived.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "jorvik-02",
+  "supplier_id": "jorvik",
+  "date": "2025-01-08",
+  "kind": "review",
+  "text": "Annual review of Jorvik Office for the past year. Overall the supplier met our expectations and communication stayed steady. Point to note: 30 more days to pay adds about 15% to the unit price, so we keep the current arrangement. Visits to the showroom were friendly. Recommend continued use with a check next year.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "15%"
+ },
+ {
+  "id": "jorvik-03",
+  "supplier_id": "jorvik",
+  "date": "2026-10-17",
+  "kind": "email summary",
+  "text": "Email from Helen Marsh at Jorvik Office, sent Tuesday. She introduced a different contact person in the sales team, Ravi Dhillon, who will handle our account from January. Helen asked us to copy Ravi on future requests. She thanked the team for a pleasant autumn and wished everyone a good holiday."
+ },
+ {
+  "id": "jorvik-04",
+  "supplier_id": "jorvik",
+  "date": "2026-05-16",
+  "kind": "email summary",
+  "text": "Email from Marcus Bell at Jorvik Office, received Thursday. He wrote that every day of faster delivery adds about 1.3% to the unit price. He attached a short table for the autumn quotes and asked us to confirm which option suits our schedule. He sends regards to the purchasing team.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.3%"
+ },
+ {
+  "id": "jorvik-05",
+  "supplier_id": "jorvik",
+  "date": "2026-01-18",
+  "kind": "call note",
+  "text": "Called Jorvik Office about the summer schedule and spoke to Leah at reception. The office will be shut for two weeks in summer, she said, so plan visits and calls around those dates. Dates to be confirmed by letter. Left my number for anything urgent. Parking at the back gate looked fine when I drove past."
+ },
+ {
+  "id": "jorvik-06",
+  "supplier_id": "jorvik",
+  "date": "2026-01-30",
+  "kind": "contract clause",
+  "text": "Clause 7.4: Site Access and Parking. Jorvik Office shall provide the Buyer's visiting staff with written directions to its warehouse on Harbour Lane, including the designated visitor car park at the rear entrance. Vehicles must display the access permit issued at the gate reception, and drivers shall follow the marked lanes when entering and leaving the site."
+ },
+ {
+  "id": "jorvik-07",
+  "supplier_id": "jorvik",
+  "date": "2025-06-11",
+  "kind": "review",
+  "text": "Yearly review of Jorvik Office covering the past twelve months. Account handling was organised and responses were timely. Key observation: every day of faster delivery adds about 1.3% to the unit price, which we factor into planning. Recommendation: keep the current supplier and revisit the schedule options at the next review.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.3%"
+ },
+ {
+  "id": "jorvik-08",
+  "supplier_id": "jorvik",
+  "date": "2023-07-11",
+  "kind": "email summary",
+  "text": "Email from Priya Nair at Jorvik Office, sent Monday morning. She wrote that every day of faster delivery adds about 0.1% to the unit price on the smaller units. She attached the list of sizes and asked us to reply by Friday. She signed off with best wishes for the holidays.",
+  "topic": "delivery",
+  "state": "outdated",
+  "percent": "0.1%"
+ },
+ {
+  "id": "jorvik-09",
+  "supplier_id": "jorvik",
+  "date": "2025-07-06",
+  "kind": "email summary",
+  "text": "From: Tomas Reid, Buyer, to the purchasing team. Subject: Jorvik Office pricing follow-up. Tomas wrote that in our earlier talks Jorvik Office came down about 11% from its first price, so this reduction is now part of the agreed notes. He asked everyone to file the revised quote with the meeting minutes and to call him with questions by Friday.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "11%"
+ },
+ {
+  "id": "jorvik-10",
+  "supplier_id": "jorvik",
+  "date": "2025-09-30",
+  "kind": "email summary",
+  "text": "From: Lena Hartmann, Jorvik Office, to our purchasing desk. Subject: contact change in sales. Lena wrote that Marcus Bell will now handle our account in the sales team, while she moves to the regional office in Leeds. She asked us to send future questions to Marcus and thanked the team for a pleasant year of cooperation."
+ },
+ {
+  "id": "jorvik-11",
+  "supplier_id": "jorvik",
+  "date": "2025-11-01",
+  "kind": "review",
+  "text": "Yearly review: Jorvik Office. The invitation to their open day and factory tour was well organised and useful for our team. Staff were friendly, and the tour gave us a clear view of their production hall. Communication stayed steady through the year. We recommend keeping Jorvik Office on the approved list."
+ },
+ {
+  "id": "jorvik-12",
+  "supplier_id": "jorvik",
+  "date": "2026-03-25",
+  "kind": "email summary",
+  "text": "From: Priya Nair, Finance, to the buying team. Subject: Jorvik Office terms. Priya wrote that if we take 30 more days to pay, the unit price with Jorvik Office rises by about 14%. She asked us to weigh that increase against our cash plan before agreeing to any change, and to reply to her by the end of the month.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "14%"
+ },
+ {
+  "id": "kesteven-01",
+  "supplier_id": "kesteven",
+  "date": "2026-10-22",
+  "kind": "email summary",
+  "text": "From: Owen Clarke, Head of Buying, to the team. Subject: Kesteven Supply price history. Owen wrote that in earlier talks Kesteven Supply came down about 13% from its first price. He asked us to keep this figure in the supplier file and to check the offer sheet against it before the next meeting in January.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "13%"
+ },
+ {
+  "id": "kesteven-02",
+  "supplier_id": "kesteven",
+  "date": "2025-04-18",
+  "kind": "review",
+  "text": "Yearly review: Kesteven Supply. Overall the year was steady, and the team felt well supported. One point to note: for Kesteven Supply, 30 more days to pay add about 2% to the unit price, which we considered when planning stock levels. Staff contact was friendly and reliable. We recommend continued use with an annual check of this figure.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "2%"
+ },
+ {
+  "id": "kesteven-03",
+  "supplier_id": "kesteven",
+  "date": "2025-10-28",
+  "kind": "review",
+  "text": "Yearly review: Kesteven Supply. Our team found the supplier responsive throughout the year. For Kesteven Supply, every day of faster delivery adds about 0.2% to the unit price, so we weigh speed against cost when ordering. Documentation was tidy, and the account manager was easy to reach. We suggest reviewing this trade-off next spring.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.2%"
+ },
+ {
+  "id": "kesteven-04",
+  "supplier_id": "kesteven",
+  "date": "2026-04-10",
+  "kind": "email summary",
+  "text": "From: Dana Whitfield, Operations, to the office staff. Subject: Kesteven Supply phone line. Dana wrote that when you call the Kesteven Supply main number, you will hear a different menu of options. Press 2 for orders and press 4 for the accounts desk. She asked everyone to update the quick-dial card by the printer on the third floor."
+ },
+ {
+  "id": "kesteven-05",
+  "supplier_id": "kesteven",
+  "date": "2026-04-17",
+  "kind": "service record",
+  "text": "Service record ref KS-2291, logged by the logistics desk on 14 October. The file notes that in earlier talks Kesteven Supply came down about 12% from its first price. Please keep this entry with the supplier history. The desk confirmed the record was checked against the folder and closed for filing.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "12%"
+ },
+ {
+  "id": "kesteven-06",
+  "supplier_id": "kesteven",
+  "date": "2026-07-30",
+  "kind": "service record",
+  "text": "Service record ref KS-2304, logged by the admin team. A typing error was found in the company name printed on an invoice from Kesteven Supply. The name read Kesteven Suply. The admin desk asked the supplier to correct the spelling in the master file, and the change was confirmed the same afternoon."
+ },
+ {
+  "id": "kesteven-07",
+  "supplier_id": "kesteven",
+  "date": "2025-08-14",
+  "kind": "contract clause",
+  "text": "Article 4.2 - Negotiated Pricing. The parties record that, during earlier negotiations, Kesteven Supply reduced its quoted unit rate by about 13% from its first proposal. This reduction forms the agreed baseline for the schedule in Annex B. Both parties confirm the figure as stated and accept it as the basis for further discussion.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "13%"
+ },
+ {
+  "id": "kesteven-08",
+  "supplier_id": "kesteven",
+  "date": "2025-08-06",
+  "kind": "review",
+  "text": "Annual review: Kesteven Supply. Our contact in the sales team has changed this year. Ingrid Halvorsen now handles our account and has answered questions the same day. Communication has been clear and polite. Overall the relationship remains steady, and we see no concerns for the coming year."
+ },
+ {
+  "id": "kesteven-09",
+  "supplier_id": "kesteven",
+  "date": "2026-01-19",
+  "kind": "call note",
+  "text": "Called the accounts desk at Kesteven Supply this morning and spoke with Priya. Their office moved to the north building last month, so the invoice address has changed. Asked her to update the billing details in our system and confirm by email. She said the change would apply to all invoices from January. Will check the next batch."
+ },
+ {
+  "id": "kesteven-10",
+  "supplier_id": "kesteven",
+  "date": "2026-02-01",
+  "kind": "contract clause",
+  "text": "Clause 7.3 - Extended Warranty. Where the Buyer elects one additional year of warranty cover beyond the standard period, the unit price payable under Schedule 2 shall increase by about 4% for each affected unit. Kesteven Supply shall confirm the adjusted price in writing before the extension takes effect. Both parties acknowledge this adjustment.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "4%"
+ },
+ {
+  "id": "kesteven-11",
+  "supplier_id": "kesteven",
+  "date": "2025-01-29",
+  "kind": "email summary",
+  "text": "From: Tomasz Brandt, Kesteven Supply. Tomasz wrote on Tuesday to explain that extending the payment period by 30 more days would raise the unit price by about 2%. He asked us to reply by the end of the month if we want that option. He also attached the current product list for our records and said he is available for a call on Thursday.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "2%"
+ },
+ {
+  "id": "kesteven-12",
+  "supplier_id": "kesteven",
+  "date": "2026-08-03",
+  "kind": "contract clause",
+  "text": "Clause 11.1 - Portal Access. Kesteven Supply has changed the login procedure for its web portal. Each authorised user will receive fresh credentials by secure message from the portal administrator. Passwords must be reset at first sign-in. Staff who need access should contact the procurement office so the account can be linked to the correct cost center."
+ },
+ {
+  "id": "lindqvist-01",
+  "supplier_id": "lindqvist",
+  "date": "2026-04-02",
+  "kind": "email summary",
+  "text": "Sara Ellqvist of Lindqvist Direct wrote after our last order arrived in boxes with mixed plastic tape and glued labels. She said the packaging was hard to recycle and asked us to pass the note on to our warehouse team. She offered to send a list of packaging materials they use and promised to review options with their packing team next month."
+ },
+ {
+  "id": "lindqvist-02",
+  "supplier_id": "lindqvist",
+  "date": "2026-10-11",
+  "kind": "email summary",
+  "text": "From: Henrik Vaal, Lindqvist Direct. Henrik wrote to confirm the outcome of our talks last week. He said that, during earlier talks, Lindqvist Direct came down about 13% from its first price on the standard fittings. He thanked us for the discussion and asked for a short call to finalise paperwork before the holidays.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "13%"
+ },
+ {
+  "id": "lindqvist-03",
+  "supplier_id": "lindqvist",
+  "date": "2026-01-11",
+  "kind": "email summary",
+  "text": "Henrik Vaal of Lindqvist Direct emailed this week about warranty options for the fittings. He explained that one more year of warranty adds about 2% to the unit price. He asked us to confirm by Friday whether we want the extension, and attached a short table of the cover terms for review.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "2%"
+ },
+ {
+  "id": "lindqvist-04",
+  "supplier_id": "lindqvist",
+  "date": "2025-08-03",
+  "kind": "call note",
+  "text": "Quick call with Dana at Lindqvist Direct, mostly about timing for the spring stock. She explained that every day of faster delivery adds about 0.9% to the unit price, so we should only ask for speed if it is really needed. Noted to check with the warehouse before ordering. The call lasted about ten minutes.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.9%"
+ },
+ {
+  "id": "lindqvist-05",
+  "supplier_id": "lindqvist",
+  "date": "2026-06-21",
+  "kind": "email summary",
+  "text": "Mail from Anna Berg at Lindqvist Direct, sent Monday morning. She confirmed that adding one more year of warranty to our order raises the unit price by about 2%. She asked whether we want the extension on the pump units or the valves only. I said I would check with the site team and reply by Friday.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "2%"
+ },
+ {
+  "id": "lindqvist-06",
+  "supplier_id": "lindqvist",
+  "date": "2025-03-21",
+  "kind": "service record",
+  "text": "Logistics log entry for Lindqvist Direct, shipment LD-4471. Dispatch and receiving were recorded at the Hallsberg dock on the usual schedule. Note for the file: each day of faster delivery adds about 1.0% to the unit price, as quoted in the framework terms. Pallets were counted at two, seals intact, and the carrier signed the manifest at 14:20.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.0%"
+ },
+ {
+  "id": "lindqvist-07",
+  "supplier_id": "lindqvist",
+  "date": "2026-08-30",
+  "kind": "call note",
+  "text": "Rang Lindqvist Direct's accounts desk around 10. Their invoice has our company name with a typo, the second word is spelled wrong. Clerk Sara said she would reissue it with the correct name. Will check the corrected copy when it arrives and file it with the purchase order."
+ },
+ {
+  "id": "lindqvist-08",
+  "supplier_id": "lindqvist",
+  "date": "2026-08-16",
+  "kind": "review",
+  "text": "Yearly review for Lindqvist Direct, prepared by the purchasing team in December. Overall the supplier met our needs this year and communication stayed clear. The main point to note is that one more year of warranty adds about 2% to the unit price, so we will weigh that against failure rates before renewing. Recommended for continued use.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "2%"
+ },
+ {
+  "id": "lindqvist-09",
+  "supplier_id": "lindqvist",
+  "date": "2025-03-27",
+  "kind": "review",
+  "text": "Review of Lindqvist Direct for the year, written by Tomas Hag in the office on the second floor. The supplier handled our orders steadily and answered questions the same day. One small issue this year was a typing error in our company name on an invoice, which was corrected quickly once we flagged it. Overall a dependable partner."
+ },
+ {
+  "id": "lindqvist-10",
+  "supplier_id": "lindqvist",
+  "date": "2025-06-22",
+  "kind": "service record",
+  "text": "Receiving record for Lindqvist Direct, consignment kept in bay four of the Malmo store. The delivery slip arrived without a signature in the signature box. The receiving clerk added the signature on the slip later that afternoon after checking the goods against the list. Both copies are filed together in the folder for the month."
+ },
+ {
+  "id": "lindqvist-11",
+  "supplier_id": "lindqvist",
+  "date": "2026-04-24",
+  "kind": "email summary",
+  "text": "Email from Peter Lund at Lindqvist Direct, received Tuesday. He wrote that the delivery slip for the last drop had no signature when it left their dock, and that the driver signed it later at our gate. He asked us to keep the copy on file and let him know if anything else is missing. I replied that we would."
+ },
+ {
+  "id": "lindqvist-12",
+  "supplier_id": "lindqvist",
+  "date": "2023-03-25",
+  "kind": "call note",
+  "text": "Quick call with Lindqvist Direct's credit controller, Ingrid, around noon. Asked what it would cost to stretch payment by another month. She said 30 more days to pay add about 15% to the unit price, which is more than we want to spend. We will stay on the current arrangement and I will note it for the spring review.",
+  "topic": "payment",
+  "state": "outdated",
+  "percent": "15%"
+ },
+ {
+  "id": "tarnby-01",
+  "supplier_id": "tarnby",
+  "date": "2026-08-04",
+  "kind": "review",
+  "text": "Annual review of Tarnby Systems, drafted after the site visit in November. Directions to their warehouse are straightforward: take the ring road exit and follow the signs for the industrial estate. Visitor parking is in the row closest to the gate, and the guard will point you to a space. Staff were friendly throughout the visit."
+ },
+ {
+  "id": "tarnby-02",
+  "supplier_id": "tarnby",
+  "date": "2026-07-12",
+  "kind": "service record",
+  "text": "Service log for Tarnby Systems, entry made by the dispatch office on Thursday. A delivered crate was matched to invoice TS-2291. The company name on the invoice has a spelling error in the second word, so the record was kept with the correct name written by hand. Crate was stored in cage C, no damage noted at unloading."
+ },
+ {
+  "id": "tarnby-03",
+  "supplier_id": "tarnby",
+  "date": "2026-02-15",
+  "kind": "review",
+  "text": "Year-end review, Tarnby Systems. Over the year the team was easy to work with and answered calls the same day. One point to note: for Tarnby Systems, 30 more days to pay add about 15% to the unit price, so we kept our current terms. Overall a steady supplier, and we plan to renew talks next spring.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "15%"
+ },
+ {
+  "id": "tarnby-04",
+  "supplier_id": "tarnby",
+  "date": "2025-06-11",
+  "kind": "contract clause",
+  "text": "Clause 4.2 – Delivery adjustment. Tarnby Systems agrees that each day of faster delivery requested by the buyer adds about 1.5% to the unit price listed in Schedule A. The buyer may accept or decline any accelerated date in writing before the order is confirmed.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.5%"
+ },
+ {
+  "id": "tarnby-05",
+  "supplier_id": "tarnby",
+  "date": "2026-01-26",
+  "kind": "contract clause",
+  "text": "Clause 5.1 – Accelerated dispatch. For every day by which Tarnby Systems is asked to shorten the agreed lead time, the unit price increases by about 1.4%, as set out in Annex 2. Any such change must be confirmed by both parties in writing prior to dispatch.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.4%"
+ },
+ {
+  "id": "tarnby-06",
+  "supplier_id": "tarnby",
+  "date": "2025-05-26",
+  "kind": "review",
+  "text": "Yearly check on Tarnby Systems. In earlier talks, Tarnby Systems came down about 7% from its first price after we shared comparison quotes. Their sales contact was open and quick to reply. Quality of parts has been consistent this year. Recommend keeping them on the approved list for another twelve months.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "7%"
+ },
+ {
+  "id": "tarnby-07",
+  "supplier_id": "tarnby",
+  "date": "2026-01-29",
+  "kind": "service record",
+  "text": "Receiving desk, 14 March: Tarnby Systems has changed its logo and letterhead. Documents received this week carry the matching design. Contact names and phone numbers stayed the same. Filed with the supplier correspondence folder for reference."
+ },
+ {
+  "id": "tarnby-08",
+  "supplier_id": "tarnby",
+  "date": "2026-03-15",
+  "kind": "service record",
+  "text": "Logistics team note: after the supplier's office move, invoices from Tarnby Systems must be addressed to the Harbour Road office, as confirmed by phone with Ms. Dahl at the front desk. Copies of the letter were filed. Accounts staff have been told to check the address on each sheet before sending."
+ },
+ {
+  "id": "tarnby-09",
+  "supplier_id": "tarnby",
+  "date": "2026-02-25",
+  "kind": "email summary",
+  "text": "Email summary from Jonas Keller, Tarnby Systems, sent Tuesday morning. He wrote that the team had reviewed our last round of talks and accepted the point that Tarnby Systems came down about 7% from its first price. He asked us to confirm the meeting for next week and said the draft contract will follow by Friday.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "7%"
+ },
+ {
+  "id": "tarnby-10",
+  "supplier_id": "tarnby",
+  "date": "2025-06-15",
+  "kind": "service record",
+  "text": "Purchasing desk log, Tarnby Systems, sales file 2210. Entered after the review call. Earlier talks brought Tarnby Systems down about 7% from its first price, and the figure has been recorded in the supplier file. Warehouse staff at the Leeds site were informed of the meeting date.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "7%"
+ },
+ {
+  "id": "tarnby-11",
+  "supplier_id": "tarnby",
+  "date": "2026-03-22",
+  "kind": "email summary",
+  "text": "Priya Raman of Tarnby Systems wrote on Thursday that for Tarnby Systems, one more year of warranty adds about 3% to the unit price. She asked whether we would like that option quoted. She attached the product sheet and asked for a reply by month end.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "tarnby-12",
+  "supplier_id": "tarnby",
+  "date": "2026-05-21",
+  "kind": "contract clause",
+  "text": "Clause 9.4 – Packaging. The parties note that the packaging used for the last order from Tarnby Systems was hard to recycle. Tarnby Systems agrees to review its carton materials and to discuss alternative packaging at the next quarterly meeting. Both parties will record the outcome in the supplier file."
+ }
+]

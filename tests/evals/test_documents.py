@@ -3,8 +3,14 @@ from collections import Counter, defaultdict
 import pytest
 
 from negotiation_desk.evals.pool import pool
-from negotiation_desk.evals.write_documents import assignments, demo_assignments, problem_with
-from negotiation_desk.knowledge.notes import Document
+from negotiation_desk.evals.retrieval import load_documents
+from negotiation_desk.evals.write_documents import (
+    assignments,
+    demo_assignments,
+    problem_with,
+    without_label,
+)
+from negotiation_desk.knowledge.notes import Document, demo_documents
 
 HALVES = {"dev": 60, "test": 120}
 WARRANTY = Document(
@@ -74,3 +80,23 @@ def test_every_demo_supplier_has_documents():
 def test_texts_are_checked_against_their_fact(text, reason):
     problem = problem_with(text, WARRANTY, "Xenon Trade")
     assert (problem is None) if reason is None else (reason in problem)
+
+
+def test_the_label_of_the_assignment_is_removed():
+    assert without_label("Good. Fact: for Atlas, it is 3%.") == "Good. For Atlas, it is 3%."
+
+
+@pytest.mark.parametrize("half", HALVES)
+def test_the_frozen_texts_still_say_what_code_drew(half):
+    names = {m.id: m.name for m in pool(half)}
+    frozen, drawn = load_documents(half), assignments(half)
+    assert [d.model_copy(update={"text": ""}) for d in frozen] == [
+        d.model_copy(update={"text": ""}) for d in drawn
+    ]
+    assert [problem_with(d.text, d, names[d.supplier_id]) for d in frozen] == [None] * len(frozen)
+
+
+def test_the_demo_documents_fit_the_demo_suppliers():
+    drawn = demo_assignments()
+    assert [(d.id, d.percent) for d in demo_documents()] == [(d.id, d.percent) for d in drawn]
+    assert not any("fact:" in d.text.lower() for d in demo_documents())

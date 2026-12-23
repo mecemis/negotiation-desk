@@ -194,6 +194,11 @@ def problem_with(text: str, wanted: Document, name: str) -> str | None:
     return None
 
 
+def without_label(text: str) -> str:
+    """Models sometimes copy the word "Fact:" from their assignment."""
+    return re.sub(r"\b[Ff]act: (\w)", lambda m: m[1].upper(), text)
+
+
 async def write(wanted: list[Document], names: dict[str, str], llm: MeteredLlm, done: Path) -> list[Document]:
     """Finished texts are kept in a file, so a stopped run continues where it was."""
     texts: dict[str, str] = json.loads(done.read_text("utf-8")) if done.exists() else {}
@@ -216,7 +221,7 @@ async def write(wanted: list[Document], names: dict[str, str], llm: MeteredLlm, 
             if problem := problem_with(item.text, by_id[item.id], names[by_id[item.id].supplier_id]):
                 print(f"{item.id}: {problem}")
             else:
-                texts[item.id] = item.text
+                texts[item.id] = without_label(item.text)
         done.write_text(json.dumps(texts, indent=1), "utf-8")
 
     while missing := [d for d in wanted if d.id not in texts]:
