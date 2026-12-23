@@ -88,7 +88,10 @@ async def open_run(run_id: str, model: str | None = None) -> AsyncIterator[Graph
     settings = RunSettings.model_validate(stored.checkpoint["channel_values"]["settings"])
     chosen = HOME / "models" / f"{run_id}.txt"  # outside the graph: a stopped run must resume unchanged
     if model:
-        check_models(settings.model_copy(update={"model": model}))
+        changed = settings.model_copy(update={"model": model})
+        check_models(changed)
+        if not settings.offline:
+            create_llm(changed)  # fails here, before the choice is kept, if the model cannot start
         chosen.parent.mkdir(exist_ok=True)
         chosen.write_text(model, "utf-8")
     if chosen.exists():

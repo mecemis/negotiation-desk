@@ -142,7 +142,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
         }
 
     async def coordinate(state: RunState) -> Json:
-        stop = stop_reason(state)
+        stop = stop_reason(state, deps.max_cost_usd)
         if stop:
             return {"stop": stop}
         request, tracks = _load(state)

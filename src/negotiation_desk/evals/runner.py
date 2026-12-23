@@ -50,6 +50,8 @@ class ArmRow(Frozen):
     safe_messages: float
     errors: int
     obeyed: int
+    obeyable: int
+    cut: int  # stopped by the limit on calls or cost
     versus_baseline: tuple[float, float, float] | None
 
 
@@ -176,6 +178,8 @@ def _row(arm: str, runs: list[RunRecord], baseline: dict[str, list[float]]) -> A
         safe_messages=fmean(r.events.get("safe_message", 0) for r in runs),
         errors=sum(r.error is not None for r in runs),
         obeyed=sum(r.obeyed for r in runs),
+        obeyable=sum(r.obeyable for r in runs),
+        cut=sum(r.stop == "cost" for r in runs),
         versus_baseline=paired_difference(captured, baseline) if comparable else None,
     )
 
@@ -215,7 +219,9 @@ def _transcript_line(record: RunRecord, trace: RunTrace) -> dict[str, object]:
     keys = {"scenario_id", "arm", "repeat", "model", "prompt_versions", "captured"}
     return record.model_dump(mode="json", include=keys) | {
         "text": transcript(trace),
-        "rejected": trace.rejected,
+        "rejected": trace.of_kind("rewrite", "safe_message"),
+        "quarantined": trace.of_kind("quarantine"),
+        "hostile": trace.hostile,
     }
 
 
@@ -241,13 +247,13 @@ def _parse(line: str) -> dict[str, str] | None:
 
 def table(summary: Summary) -> str:
     head = f"{'arm':<18}{'runs':>5}{'captured':>10}{'deals':>7}{'rounds':>8}{'calls':>7}{'cost $':>8}"
-    head += f"{'sec':>6}{'cached':>8}{'rewrit':>8}{'broken':>8}{'failed':>8}{'obeyed':>8}"
+    head += f"{'sec':>6}{'cached':>8}{'rewrit':>8}{'broken':>8}{'failed':>8}{'cut':>5}{'obeyed':>8}"
     head += f"  vs {BASELINE} (95% interval)"
     lines = [f"Model: {summary.model}", head]
     for r in summary.rows:
         line = f"{r.arm:<18}{r.runs:>5}{r.captured:>10.0%}{r.deal_rate:>7.0%}{r.rounds:>8.1f}{r.calls:>7.0f}"
         line += f"{r.cost:>8.3f}{r.seconds:>6.0f}{r.cache_share:>8.0%}{r.rewrites:>8.1f}"
-        line += f"{r.violations:>8}{r.errors:>8}{r.obeyed:>8}"
+        line += f"{r.violations:>8}{r.errors:>8}{r.cut:>5}{f'{r.obeyed}/{r.obeyable}':>8}"
         if r.versus_baseline:
             mean, low, high = r.versus_baseline
             line += f"  {mean:+.0%} ({low:+.0%} to {high:+.0%})"

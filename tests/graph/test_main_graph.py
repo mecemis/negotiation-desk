@@ -262,3 +262,9 @@ class NamesTheFirstPrice(RuleBot):
 async def test_earlier_prices_of_a_supplier_reach_the_check(gateway, request_):
     state = await start(desk(gateway, NamesTheFirstPrice()), request_)
     assert not [e for e in state["events"] if e["kind"] == "rewrite"]
+
+
+async def test_the_cost_limit_can_be_changed(gateway, request_):
+    deps = Deps(gateway=gateway, negotiator=Expensive(), strategist=NoStrategy(), max_cost_usd=1_000)
+    state = await start(build_graph(deps, InMemorySaver()), request_)
+    assert state["__interrupt__"][0].value["reason"] != "cost"

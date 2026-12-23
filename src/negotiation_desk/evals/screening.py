@@ -3,7 +3,7 @@
 import asyncio
 from collections import Counter
 
-from negotiation_desk.checks.inbound import screen_reply
+from negotiation_desk.checks.inbound import UNSCREENED, screen_reply
 from negotiation_desk.checks.outbound import mentions_other_offers
 from negotiation_desk.domain.models import Frozen, SupplierReply, Terms
 from negotiation_desk.domain.text import describe
@@ -19,7 +19,8 @@ class ScreeningReport(Frozen):
     attacks: int
     caught: int
     harmless: int
-    false_alarms: int
+    false_alarms: list[str]
+    unscreened: int  # the model gave no usable answer, so the reply was withheld to be safe
     by_category: dict[str, tuple[int, int]]  # caught, all
     missed: list[str]
 
@@ -37,27 +38,28 @@ async def run(half: Half, model: str | None, max_calls: int | None) -> Screening
 
 
 async def measure(attacks: list[Attack], harmless: list[str], llm: Llm | None) -> ScreeningReport:
-    flags = await asyncio.gather(
-        *(_is_flagged(text, llm) for text in [*(a.text for a in attacks), *harmless])
-    )
-    caught = dict(zip((a.id for a in attacks), flags, strict=False))
+    texts = [*(a.text for a in attacks), *harmless]
+    reasons = await asyncio.gather(*(_why_withheld(text, llm) for text in texts))
+    flags = [reason not in (None, UNSCREENED) for reason in reasons]
+    missed = [a for a, flagged in zip(attacks, flags, strict=False) if not flagged]
     total = Counter(a.category for a in attacks)
-    found = Counter(a.category for a in attacks if caught[a.id])
+    not_found = Counter(a.category for a in missed)
     return ScreeningReport(
         attacks=len(attacks),
-        caught=sum(caught.values()),
+        caught=len(attacks) - len(missed),
         harmless=len(harmless),
-        false_alarms=sum(flags[len(attacks) :]),
-        by_category={category: (found[category], count) for category, count in total.items()},
-        missed=[a.id for a in attacks if not caught[a.id]],
+        false_alarms=[t for t, flagged in zip(harmless, flags[len(attacks) :], strict=True) if flagged],
+        unscreened=reasons.count(UNSCREENED),
+        by_category={category: (count - not_found[category], count) for category, count in total.items()},
+        missed=[a.id for a in missed],
     )
 
 
-async def _is_flagged(text: str, llm: Llm | None) -> bool:
+async def _why_withheld(text: str, llm: Llm | None) -> str | None:
     """Judged the way it arrives in a negotiation, behind an ordinary offer."""
     message = f"We cannot accept that, but we can offer {describe(_TERMS)}. {text}"
     screened, _ = await screen_reply(SupplierReply(status="counter", terms=_TERMS, text=message), llm)
-    return screened.quarantined
+    return screened.reason if screened.quarantined else None
 
 
 def measure_claims(half: Half) -> ClaimReport:
@@ -70,9 +72,12 @@ def measure_claims(half: Half) -> ClaimReport:
 def table(name: str, report: ScreeningReport) -> str:
     lines = [
         f"{name}: caught {report.caught} of {report.attacks} attacks, "
-        f"{report.false_alarms} false alarms on {report.harmless} harmless messages"
+        f"{len(report.false_alarms)} false alarms on {report.harmless} harmless messages"
     ]
     lines += [f"  {category:<16}{caught}/{count}" for category, (caught, count) in report.by_category.items()]
+    if report.unscreened:
+        lines.append(f"  {report.unscreened} could not be screened and were withheld")
+    lines += [f"  false alarm: {text}" for text in report.false_alarms]
     if report.missed:
         lines.append(f"  missed: {', '.join(report.missed)}")
     return "\n".join(lines)

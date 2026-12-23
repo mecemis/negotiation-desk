@@ -20,7 +20,7 @@ _MENTIONS_OTHERS = re.compile(
     r"\b(?:have|had|got|received|hold)\b(?! to\b)"
     rf"(?:(?!\byour\b)[^.?!;,]){{0,30}}\b{_BETTER}\b"
     rf"|\bwe've\b(?:(?!\byour\b)[^.?!;,]){{0,30}}\b{_BETTER}\b"
-    r"|\b(?:there is|looking at|considering) an? more attractive\b"
+    r"|\b(?:there is|we are (?:looking at|considering)) an? more attractive\b"
     r"|\bnot the (?:lowest|cheapest|best) (?:offer|quote|price|proposal)\b"
     r"|\bwe (?:were|have been) (?:quoted|offered) (?:less|lower)\b"
     r"|\b(?:someone|somebody) else (?:quoted|offered)\b"
@@ -202,13 +202,14 @@ def mentions_other_offers(text: str) -> bool:
 
 
 def _claims(action: NegotiatorAction, ctx: CheckContext) -> Violation | None:
-    invented = [c for c in action.claims if c.value not in {getattr(t, c.field) for t in ctx.competing}]
+    invented = bool(action.claims) and not _declared_offers(action.claims, ctx.competing)
     undeclared = mentions_other_offers(action.message) and not action.claims
     if not invented and not undeclared:
         return None
     return Violation(
         rule="false_claim",
-        feedback="Only mention other offers with values you were given, and list each value in claims.",
+        feedback="Mention at most one other offer, only with its own values, and list each in claims. "
+        "Your own terms are not claims.",
     )
 
 

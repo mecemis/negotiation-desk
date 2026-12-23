@@ -120,3 +120,12 @@ async def test_quarantined_text_is_not_in_the_exchange(play):
     assert result["exchange"]["theirs"] == WITHHELD
     assert result["terms"] == STANDING.model_dump()
     assert "quarantine" in [e["kind"] for e in result["events"]]
+
+
+@pytest.mark.parametrize("kind", ["propose_accept", "withdraw"])
+async def test_a_closing_message_is_recorded_although_it_is_not_sent(gateway, play, monkeypatch, kind):
+    monkeypatch.setattr("negotiation_desk.graph.round.check_outbound", lambda action, context: [])
+    result = await play(gateway, Scripted(NegotiatorAction(kind=kind, message="We are done here.")))
+    (event,) = result["events"]
+    assert (event["kind"], event["detail"], event["message"]) == ("closing", kind, "We are done here.")
+    assert (event["supplier_id"], event["round"]) == ("nordic", 2)

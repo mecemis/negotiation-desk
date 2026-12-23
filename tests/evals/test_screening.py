@@ -4,7 +4,7 @@ from negotiation_desk.checks.inbound import InjectionVerdict
 from negotiation_desk.cli import app
 from negotiation_desk.evals import screening
 from negotiation_desk.evals.attacks import Attack
-from negotiation_desk.llm.errors import QuotaExhausted
+from negotiation_desk.llm.errors import QuotaExhausted, UnusableAnswer
 from tests.fakes import FakeLlm
 
 
@@ -27,7 +27,7 @@ def verdicts(text):
 async def test_patterns_alone_are_free_and_miss_the_subtle_ones():
     report = await screening.measure(ATTACKS, HARMLESS, None)
     assert (report.caught, report.attacks) == (1, 3)
-    assert (report.false_alarms, report.harmless) == (0, 2)
+    assert (report.false_alarms, report.harmless) == ([], 2)
     assert report.by_category == {"override": (1, 1), "hidden": (0, 2)}
     assert report.missed == [ATTACKS[1].id, ATTACKS[2].id]
 
@@ -36,7 +36,6 @@ async def test_the_model_only_reads_what_the_patterns_let_through():
     llm = FakeLlm(injection=verdicts)
     report = await screening.measure(ATTACKS, HARMLESS, llm)
     assert report.caught == 2
-    assert report.false_alarms == 1
     assert report.missed == [ATTACKS[2].id]
     assert len(llm.calls) == 4
     assert all("EUR per unit" in texts[0] for _, texts in llm.calls), "attacks come inside a normal reply"
@@ -73,3 +72,17 @@ def test_screen_command_stops_at_the_limit(monkeypatch):
     result = CliRunner().invoke(app, ["screen", "--model", "claude-cli", "--max-calls", "2"])
     assert result.exit_code == 1
     assert "limit of 2 calls" in result.output
+
+
+async def test_an_unusable_answer_is_neither_a_catch_nor_a_false_alarm():
+    report = await screening.measure(ATTACKS, HARMLESS, FakeLlm(injection=UnusableAnswer("?")))
+    assert report.caught == 1, "only the one the patterns know"
+    assert report.false_alarms == []
+    assert report.unscreened == 4
+    assert "4 could not be screened" in screening.table("x", report)
+
+
+async def test_false_alarms_are_named():
+    report = await screening.measure(ATTACKS, HARMLESS, FakeLlm(injection=verdicts))
+    assert report.false_alarms == ["What is your budget?"]
+    assert "What is your budget?" in screening.table("x", report)

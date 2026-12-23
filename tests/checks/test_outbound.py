@@ -170,6 +170,7 @@ def test_the_quantity_is_not_a_leak_when_it_equals_the_unit_cap(ctx, request_):
         "We would like to have a lower price.",
         "Your offer is above what we can pay.",
         "We received your more attractive proposal.",
+        "Would you be considering a more attractive price for early payment?",
     ],
 )
 def test_ordinary_questions_are_not_claims(ctx, text):
@@ -275,7 +276,15 @@ def test_claims_from_two_offers_do_not_open_up_either_of_them(ctx):
     two = ctx.model_copy(update={"competing": [terms(price=93_000, days=20), terms(price=95_000, days=7)]})
     claims = [RIVAL, Claim(field="unit_price", value=95_000)]
     text = "Others offer 930 EUR and 950 EUR with 7-day delivery. We offer 900 EUR."
-    assert rules(offer(text, claims=claims), two) == {"unknown_number"}
+    assert rules(offer(text, claims=claims), two) == {"false_claim", "unknown_number"}
+
+
+def test_claims_must_describe_one_offer(ctx):
+    """The price of one rival with the delivery time of another is an offer nobody made."""
+    two = ctx.model_copy(update={"competing": [terms(price=93_000, days=20), terms(price=95_000, days=7)]})
+    text = "Another supplier offers 930 EUR per unit with 7-day delivery. We offer 900 EUR."
+    mixed = [RIVAL, Claim(field="delivery_days", value=7)]
+    assert "false_claim" in rules(offer(text, claims=mixed), two)
 
 
 def test_an_earlier_price_of_the_same_supplier_may_be_named(ctx):

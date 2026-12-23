@@ -9,10 +9,9 @@ from negotiation_desk.agents.policy import Exchange, SupplierView
 from negotiation_desk.domain.models import Frozen, Offer, Request, Terms
 from negotiation_desk.domain.scoring import buyer_score, is_feasible, target_price
 from negotiation_desk.domain.trades import trade_values
-from negotiation_desk.graph.state import RoundResult
+from negotiation_desk.graph.state import MAX_COST_USD, RoundResult
 
 MAX_MODEL_CALLS = 80
-MAX_COST_USD = 0.50
 MAX_MISSED_IN_A_ROW = 2
 STALLED_ROUNDS = 2
 
@@ -84,14 +83,14 @@ def _offered_in(track: SupplierTrack) -> int:
     return next((e.round for e in track.history if e.terms == track.standing), 0)
 
 
-def stop_reason(state: Mapping[str, Any]) -> StopReason | None:
+def stop_reason(state: Mapping[str, Any], max_cost_usd: float = MAX_COST_USD) -> StopReason | None:
     statuses = {t["status"] for t in state["tracks"]}
     if not statuses & set(_IN_PLAY):
         return "no_suppliers"
     if "active" not in statuses:
         return "settled"
     usage = state.get("usage", [])
-    if len(usage) >= MAX_MODEL_CALLS or sum(u["cost_usd"] for u in usage) >= MAX_COST_USD:
+    if len(usage) >= MAX_MODEL_CALLS or sum(u["cost_usd"] for u in usage) >= max_cost_usd:
         return "cost"
     if state["round"] >= state["max_rounds"]:
         return "rounds"

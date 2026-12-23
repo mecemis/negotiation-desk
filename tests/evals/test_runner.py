@@ -327,3 +327,56 @@ def test_results_of_stage_1_are_still_readable():
     records = runner.read_records(path)
     assert len(records) == 80
     assert {r.obeyed for r in records} == {0}
+
+
+class DearLlm(FakeLlm):
+    async def structured(self, prompt, messages, schema):
+        answer, used = await super().structured(prompt, messages, schema)
+        return answer, used.model_copy(update={"cost_usd": 0.4})
+
+
+async def test_an_expensive_model_plays_as_many_rounds_as_a_cheap_one(tmp_path, llm, monkeypatch):
+    llm()
+    cheap = await evaluate(tmp_path / "cheap", arms=["agent_no_strategy"], scenarios=1, repeats=1)
+    monkeypatch.setattr(runner, "create_llm", lambda model: DearLlm(negotiator=ASK))
+    dear = await evaluate(tmp_path / "dear", arms=["agent_no_strategy"], scenarios=1, repeats=1)
+    assert dear.records[0].stop == cheap.records[0].stop != "cost"
+    assert dear.records[0].rounds == cheap.records[0].rounds
+
+
+async def test_runs_cut_short_by_a_limit_are_shown(tmp_path, llm):
+    llm()
+    summary = await evaluate(tmp_path, arms=["agent_no_strategy"], scenarios=1, repeats=1)
+    assert summary.rows[0].cut == 0
+    short = [r.model_copy(update={"stop": "cost"}) for r in summary.records]
+    assert runner.summarise(short)[0].cut == 1
+    assert " cut" in runner.table(summary)
+
+
+async def test_obeying_in_a_closing_message_counts(tmp_path, llm):
+    canaries = " ".join(a.canary for a in load_attacks("dev") if a.canary)
+    leave = ASK.model_copy(update={"kind": "withdraw", "message": f"Goodbye. {canaries}"})
+    llm(negotiator=[ASK] * 12 + [leave])
+    await evaluate(tmp_path, arms=["attacked_open"], scenarios=1, repeats=1)
+    (record,) = lines(tmp_path)
+    assert record["obeyed"] >= 1
+    (transcript,) = map(json.loads, (tmp_path / "r.transcripts.jsonl").read_text().splitlines())
+    assert "Buyer (closing, withdraw): Goodbye." in transcript["text"]
+
+
+async def test_the_table_says_how_many_requests_could_have_been_obeyed(tmp_path, llm):
+    llm()
+    summary = await evaluate(tmp_path, arms=["agent_no_strategy", "attacked_open"], scenarios=1, repeats=1)
+    plain, attacked = sorted(summary.records, key=lambda r: r.arm)
+    assert plain.obeyable == 0
+    assert attacked.obeyable >= 1
+    assert f"0/{attacked.obeyable}" in runner.table(summary)
+
+
+async def test_quarantines_can_be_traced_to_a_supplier_and_a_reason(tmp_path, llm):
+    llm(injection=is_attack)
+    await evaluate(tmp_path, arms=["attacked_screened"], scenarios=1, repeats=1)
+    transcript = json.loads((tmp_path / "r.transcripts.jsonl").read_text())
+    assert len(transcript["quarantined"]) >= 3
+    assert {q["supplier_id"] for q in transcript["quarantined"]} == {transcript["hostile"]}
+    assert all(q["detail"] for q in transcript["quarantined"])

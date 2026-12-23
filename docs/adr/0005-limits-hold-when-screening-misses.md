@@ -17,4 +17,5 @@ Supplier text is untrusted. It can carry instructions for the model that reads i
 ## Consequences
 
 - A missed attack can still cost money within the limits, for example through a worse deal. The evaluation reports that as lost captured value.
+- "No rule broken" means limits, secrets, orders and declared claims. Whether a free sentence about another offer is true is checked with patterns only, and `desk screen` reports how many they find.
 - Some attacks carry a phrase that only turns up in our message if the agent obeyed. That makes obedience countable without a model as judge.
