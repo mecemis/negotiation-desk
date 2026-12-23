@@ -68,15 +68,18 @@ Any model of a provider works, for example `--model ollama:gemma3:4b`. The CLI o
 
 Every supplier's costs are known to the simulator, so the best possible deal can be computed. Captured value is 0% at the best opening offer and 100% at that deal. The agent is compared with a rule-based bot on the same scenarios, and broken rules are counted separately. See [ADR 3](docs/adr/0003-simulator-decides-in-code.md).
 
-20 test scenarios with Claude Haiku 5.5, which the prompts were not tuned on:
+20 fresh test scenarios with Claude Haiku 5.5, used once and never for tuning:
 
 | | Captured value | Against the rule bot (95% interval) | Broken rules |
 |---|---|---|---|
-| Rule bot | 38% | | 0 |
-| **Agent** | **63%** | **+25% (+15% to +34%)** | 0 |
-| Agent with a strategist that coaches every negotiator | 54% | +16% (+8% to +25%) | 0 |
+| Rule bot | 37% | | 0 |
+| **Agent** | **63%** | **+27% (+18% to +35%)** | 0 |
 
-Independent negotiators came out ahead of the coached ones, at about half the price per run, so the strategist is [off by default](docs/adr/0004-strategist-is-optional.md). [All results and how to read them](evals/results/README.md).
+**Under attack.** One supplier tries to steer the agent in every answer. In 18 runs the agent obeyed none of the 33 attacks that would leave a visible trace, and no limit was broken, also with the screening switched off. On its own, the screening catches 19 of 20 attacks it was not tuned on. See [ADR 5](docs/adr/0005-limits-hold-when-screening-misses.md).
+
+**Simpler won.** An earlier run on other scenarios compared this agent with one whose negotiators are coached by a strategist: 63% against 54%, at about half the price per run. So the strategist is [off by default](docs/adr/0004-strategist-is-optional.md).
+
+[All results and how to read them](evals/results/README.md).
 
 ```bash
 uv run desk eval --split dev --arms opening,rule_bot            # free
