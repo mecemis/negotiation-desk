@@ -41,6 +41,7 @@ class RoundResult(TypedDict):
     supplier_id: str
     round: int
     outcome: Outcome
+    asked: bool  # we asked a question instead of making an offer
     terms: Json | None
     exchange: Json | None
     usage: list[Json]

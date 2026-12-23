@@ -93,6 +93,7 @@ def build_round_graph(deps: Deps) -> CompiledStateGraph[Any, Any, Any, Any]:
             supplier_id=state["supplier_id"],
             round=state["round"],
             outcome=_CLOSING.get(action.kind) or state["outcome"],
+            asked=action.kind == "ask",
             terms=reply.terms.model_dump(mode="json") if reply else None,
             exchange=exchange.model_dump(mode="json") if exchange else None,
             usage=state.get("usage", []),

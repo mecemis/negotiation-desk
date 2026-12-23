@@ -1,7 +1,9 @@
 """Plays one scenario with one arm and measures it."""
 
+import hashlib
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
+from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Literal, TypeVar
@@ -11,6 +13,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from pydantic import BaseModel
 
+import negotiation_desk
 from negotiation_desk.agents.llm_agent import LlmNegotiator, LlmStrategist
 from negotiation_desk.agents.policy import NoStrategy
 from negotiation_desk.agents.rule_bot import RuleBot
@@ -20,7 +23,7 @@ from negotiation_desk.evals.scenarios import Scenario, best_opening, recorded_ve
 from negotiation_desk.graph.main import build_graph
 from negotiation_desk.graph.state import Deps
 from negotiation_desk.llm.client import Llm, Usage
-from negotiation_desk.llm.errors import ModelSetupError, QuotaExhausted
+from negotiation_desk.llm.errors import ModelSetupError, ModelUnreachable, QuotaExhausted
 from negotiation_desk.llm.prompts import Prompt, load_prompt
 from negotiation_desk.suppliers.gateway import OrderConfirmation, OrderRequest, SupplierGateway
 from negotiation_desk.suppliers.simulator import SupplierSimulator
@@ -28,6 +31,7 @@ from negotiation_desk.suppliers.wording import TemplateWording
 
 Arm = Literal["opening", "rule_bot", "agent", "agent_no_strategy"]
 NO_MODEL = "none"
+_RULES = ("domain", "suppliers", "checks", "graph", "agents")
 _PROMPTS: dict[str, tuple[str, ...]] = {
     "agent": ("negotiator", "strategist"),
     "agent_no_strategy": ("negotiator",),
@@ -102,6 +106,30 @@ class RecordingGateway:
         return await self._inner.place_order(order)
 
 
+@cache
+def code_fingerprint(arm: str) -> str:
+    """Changes with anything that can change this arm's result: rules, scenarios, prompts, model calls."""
+    root = Path(str(negotiation_desk.__file__)).parent
+    folders = [*_RULES, "llm"] if arm in _PROMPTS else _RULES
+    files = [f for folder in folders for f in sorted((root / folder).glob("*.py"))]
+    files += [root / "evals" / name for name in ("harness.py", "metrics.py", "scenarios.py")]
+    files += sorted((root / "evals" / "data").glob("*.json"))
+    digest = hashlib.sha256()
+    for file in files:
+        digest.update(file.read_bytes())
+    for name in _PROMPTS.get(arm, ()):
+        digest.update(load_prompt(name).text.encode())
+    return digest.hexdigest()[:12]
+
+
+def count_events(events: list[dict[str, Any]]) -> dict[str, int]:
+    """Totals per kind, and for rejected drafts also per rule."""
+    counts = Counter(e["kind"] for e in events)
+    by_rule = [e for e in events if e["kind"] in ("rewrite", "safe_message")]
+    counts.update(f"{e['kind']}:{rule}" for e in by_rule for rule in e["detail"].split(", "))
+    return dict(counts)
+
+
 def prompt_versions(arm: str) -> list[str]:
     return [load_prompt(name).label for name in _PROMPTS.get(arm, ())]
 
@@ -129,15 +157,17 @@ async def play(
                 approvals = 1
                 state = await graph.ainvoke(Command(resume={"approved": True}), config)
                 final = Terms.model_validate(state["order"]["terms"])
-        except (QuotaExhausted, BudgetSpent, ModelSetupError):
+        except (BudgetSpent, ModelSetupError, QuotaExhausted, ModelUnreachable):
             raise
         except Exception as failure:
             error = f"{type(failure).__name__}: {failure}"
+        values = (await graph.aget_state(config)).values
     trace = RunTrace(
         messages=gateway.messages, replies=dict(gateway.replies), orders=gateway.orders, approvals=approvals
     )
     used = model if llm else NO_MODEL
-    return _record(scenario, arm, repeat, used, final, trace, started, rounds, llm, error), trace
+    record = _record(scenario, arm, repeat, used, final, trace, started, rounds, llm, error, values)
+    return record, trace
 
 
 def _deps(arm: Arm, gateway: SupplierGateway, llm: Llm | None) -> Deps:
@@ -160,6 +190,7 @@ def _record(
     rounds: int = 0,
     llm: MeteredLlm | None = None,
     error: str | None = None,
+    state: dict[str, Any] | None = None,
 ) -> RunRecord:
     usage = llm.usage if llm else []
     tokens_in = sum(u.input_tokens for u in usage)
@@ -170,6 +201,9 @@ def _record(
         model=model,
         eval_version=recorded_version().version,
         prompt_versions=prompt_versions(arm),
+        fingerprint=code_fingerprint(arm),
+        stop=(state or {}).get("stop"),
+        events=count_events((state or {}).get("events", [])),
         final=final,
         captured=captured_value(final, scenario),
         rounds=rounds,

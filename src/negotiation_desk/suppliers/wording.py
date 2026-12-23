@@ -26,7 +26,8 @@ class TemplateWording:
     """Fixed sentences: repeatable and free, so evaluations use it."""
 
     async def classify(self, question: str) -> Topic:
-        text = question.lower()
+        asked = " ".join(re.findall(r"[^.!?]*\?", question))
+        text = (asked or question).lower()
         hits = {topic: len(re.findall(pattern, text)) for topic, pattern in _KEYWORDS.items()}
         best = max(hits, key=lambda topic: hits[topic])
         return best if hits[best] else Topic.OTHER
@@ -37,7 +38,7 @@ class TemplateWording:
             case "accepted":
                 return f"Agreed. We can do {offer}."
             case "final":
-                return f"This is as far as we can go: {offer}."
+                return f"We have very little room left. We can offer {offer}."
             case "counter":
                 return f"We cannot accept that, but we can offer {offer}."
             case "answer":

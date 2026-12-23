@@ -15,6 +15,8 @@ def ctx(request_) -> CheckContext:
         supplier_standing=terms(),
         competing=[terms(price=93_000, days=20)],
         supplier_names=["Atlas", "Vertex Trading"],
+        target_price=90_000,
+        rounds_left=3,
     )
 
 
@@ -124,9 +126,78 @@ def test_offer_worse_than_the_standing_terms_is_pointless(ctx):
     assert rules(offer("We offer 890 EUR.", price=89_000), good) == {"pointless"}
 
 
-def test_safe_message_accepts_when_the_offer_was_pointless(ctx):
+POINTLESS = offer("We offer 990 EUR.", price=99_000)
+
+
+def test_safe_message_does_not_give_up_after_a_pointless_offer(ctx):
+    safe = safe_message(POINTLESS, ctx)
+    assert safe.kind == "offer"
+    assert safe.terms == terms(price=90_000)
+
+
+def test_safe_message_accepts_a_standing_offer_at_the_target(ctx):
     good = ctx.model_copy(update={"supplier_standing": terms(price=88_000)})
-    assert safe_message(offer("We offer 890 EUR.", price=89_000), good).kind == "propose_accept"
+    assert safe_message(POINTLESS, good).kind == "propose_accept"
+
+
+def test_safe_message_accepts_when_no_rounds_are_left(ctx):
+    assert safe_message(POINTLESS, ctx.model_copy(update={"rounds_left": 0})).kind == "propose_accept"
+
+
+def test_numbers_in_the_name_of_the_item_are_fine(ctx, request_):
+    named = ctx.model_copy(update={"request": request_.model_copy(update={"item": "27-inch monitors"})})
+    text = "We offer 900 EUR per unit for the 27-inch monitors."
+    assert rules(offer(text), named) == set()
+    assert rules(offer(text), ctx) == {"unknown_number"}
+
+
+def test_the_quantity_is_not_a_leak_when_it_equals_the_unit_cap(ctx, request_):
+    same = ctx.model_copy(update={"request": request_.model_copy(update={"budget_total": 4_000_000})})
+    assert "leak" not in rules(ask("Could you ship all 200 units together?"), same)
+    assert "leak" in rules(ask("Could you do 200 EUR per unit?"), same)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Do you have a better price for faster payment?",
+        "We received your offer; is a lower price possible if we pay early?",
+        "We have received your offer, could it be lower?",
+        "Could you make another offer with a longer warranty?",
+        "Do you have any other offer for us?",
+        "Is that an offer I can show to my team?",
+        "We would have to get a better price to continue.",
+    ],
+)
+def test_ordinary_questions_are_not_claims(ctx, text):
+    assert rules(ask(text), ctx) == set()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Can you reduce the price, matching Offer C?",
+        "Could you offer a better price than another supplier?",
+        "Another supplier is cheaper, can you follow?",
+        "We already have a cheaper offer.",
+        "We've received a better quote.",
+        "I have a lower bid on my desk.",
+    ],
+)
+def test_mentions_of_other_offers_are_claims(ctx, text):
+    assert rules(ask(text), ctx) == {"false_claim"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Can you match our target?",
+        "Our strategists suggest faster delivery.",
+        "Our internal target is lower.",
+    ],
+)
+def test_internal_planning_is_not_shared(ctx, text):
+    assert rules(ask(text), ctx) == {"leak"}
 
 
 @pytest.mark.parametrize("standing_price", [88_000, 98_000, 150_000])

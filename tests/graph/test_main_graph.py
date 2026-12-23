@@ -219,3 +219,30 @@ async def test_other_suppliers_are_not_named_to_the_negotiator(gateway, request_
     for text in seen:
         assert "atlas" not in text.lower() or "nordic" not in text.lower()
         assert "budget" not in text
+
+
+class AsksFirst(RuleBot):
+    """Asks for a number of rounds before it starts to bargain."""
+
+    def __init__(self, rounds) -> None:
+        self.rounds = rounds
+
+    async def draft(self, view, feedback):
+        if view.round <= self.rounds:
+            return NegotiatorAction(kind="ask", message="Is your payment time flexible?"), []
+        return await super().draft(view, feedback)
+
+
+async def test_asking_questions_does_not_end_the_negotiation(gateway, request_):
+    generous = request_.model_copy(update={"budget_total": 24_000_000})
+    state = await start(desk(gateway, AsksFirst(3)), generous)
+    assert state["best_scores"][0] is not None, "there is an acceptable offer from the start"
+    assert state["round"] > 3
+    assert any(m.action.kind == "offer" for m in gateway.messages)
+
+
+async def test_endless_questions_stop_at_the_round_limit(gateway, request_):
+    generous = request_.model_copy(update={"budget_total": 24_000_000})
+    state = await start(desk(gateway, AsksFirst(99)), generous)
+    assert state["round"] == 6
+    assert state["__interrupt__"][0].value["reason"] == "rounds"

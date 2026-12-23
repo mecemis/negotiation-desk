@@ -8,10 +8,12 @@ from typer.testing import CliRunner
 
 from negotiation_desk.agents.llm_agent import AdviceList, NegotiatorDraft
 from negotiation_desk.cli import app
-from negotiation_desk.evals import runner
+from negotiation_desk.evals import harness, runner
+from negotiation_desk.evals.harness import code_fingerprint
 from negotiation_desk.evals.judge import Verdict
 from negotiation_desk.evals.scenarios import load
-from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable, QuotaExhausted
+from negotiation_desk.llm.errors import ModelSetupError, ModelUnreachable, QuotaExhausted, UnusableAnswer
+from negotiation_desk.llm.prompts import Prompt
 from tests.fakes import FakeLlm
 
 ASK = NegotiatorDraft(kind="ask", message="Is your payment time flexible?", terms=None, claims=[])
@@ -120,6 +122,65 @@ async def test_quota_exhausted_keeps_finished_runs_and_does_not_score_the_open_o
     assert [r["arm"] for r in lines(tmp_path)] == ["rule_bot"]
 
 
+async def test_an_outage_is_not_a_result_and_the_run_is_repeated_later(tmp_path, llm):
+    llm(negotiator=ModelUnreachable("connection refused"))
+    summary = await evaluate(tmp_path, arms=["agent"], scenarios=1, repeats=1)
+    assert summary.partial
+    assert "connection refused" in summary.stopped_because
+    llm()
+    summary = await evaluate(tmp_path, arms=["agent"], scenarios=1, repeats=1)
+    assert not summary.partial
+    assert [r["error"] for r in lines(tmp_path)] == [None]
+
+
+async def test_records_say_why_a_run_stopped_and_what_was_rewritten(tmp_path, llm):
+    leak = ASK.model_copy(update={"message": "Can you match our target?"})
+    llm(negotiator=[leak, leak, leak, ASK])
+    summary = await evaluate(tmp_path, arms=["agent"], scenarios=1, repeats=1)
+    (record,) = lines(tmp_path)
+    assert record["stop"] == "rounds"
+    assert record["events"]["rewrite:leak"] >= 1
+    assert summary.rows[0].rewrites >= 1
+
+
+async def test_results_are_not_reused_after_the_code_changed(tmp_path, llm, monkeypatch):
+    llm()
+    await evaluate(tmp_path, arms=["rule_bot"], scenarios=1)
+    monkeypatch.setattr(runner, "code_fingerprint", lambda arm: "changed")
+    summary = await evaluate(tmp_path, arms=["rule_bot"], scenarios=1)
+    assert len(lines(tmp_path)) == 2
+    assert summary.partial, "records written by other code do not count"
+
+
+def test_the_fingerprint_covers_rules_and_prompts(monkeypatch):
+    before = {arm: code_fingerprint(arm) for arm in ALL}
+    assert before["agent"] != before["rule_bot"]
+    changed = Prompt(name="negotiator", version="1", text="Something else")
+    monkeypatch.setattr(harness, "load_prompt", lambda name: changed)
+    code_fingerprint.cache_clear()
+    after = {arm: code_fingerprint(arm) for arm in ALL}
+    code_fingerprint.cache_clear()
+    assert after["agent"] != before["agent"]
+    assert after["rule_bot"] == before["rule_bot"]
+
+
+async def test_the_strategist_is_compared_with_playing_without_it(tmp_path, llm):
+    llm()
+    summary = await evaluate(tmp_path, arms=["agent", "agent_no_strategy"], repeats=1)
+    assert summary.strategist_effect == (0.0, 0.0, 0.0)
+    assert "strategist" in runner.table(summary)
+
+
+async def test_a_half_written_last_line_does_not_block_a_restart(tmp_path, llm):
+    llm()
+    await evaluate(tmp_path, arms=["rule_bot"])
+    path = tmp_path / "r.jsonl"
+    path.write_text(path.read_text()[:-40])
+    summary = await evaluate(tmp_path, arms=["rule_bot"])
+    assert not summary.partial
+    assert summary.rows[0].runs == 2
+
+
 async def test_missing_login_stops_with_the_fix(tmp_path, llm):
     llm(negotiator=ModelSetupError("Open `claude` once and log in."))
     summary = await evaluate(tmp_path, arms=["agent"], scenarios=1)
@@ -129,7 +190,7 @@ async def test_missing_login_stops_with_the_fix(tmp_path, llm):
 
 
 async def test_failed_run_counts_as_zero(tmp_path, llm):
-    llm(negotiator=ModelUnavailable("nonsense"))
+    llm(negotiator=UnusableAnswer("nonsense"))
     summary = await evaluate(tmp_path, arms=["agent"], scenarios=1, repeats=1)
     (record,) = lines(tmp_path)
     assert record["captured"] == 0

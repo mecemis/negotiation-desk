@@ -24,7 +24,11 @@ from langchain_core.runnables import Runnable, RunnableLambda, RunnableParallel,
 from negotiation_desk.llm.errors import ModelSetupError, QuotaExhausted
 from negotiation_desk.llm.process import ProcessResult, run_process
 
-_QUOTA = re.compile(r"(usage|session|weekly|5-hour|rate) limit|limit reached|quota exceeded", re.IGNORECASE)
+_QUOTA = re.compile(
+    r"(?:usage|session|weekly|5-hour|rate|spend) limit|hit your (?:\w+ ){0,3}limit|limit reached"
+    r"|out of (?:extra )?usage|usage credits|quota exceeded|credit balance is too low",
+    re.IGNORECASE,
+)
 _LOGIN = re.compile(r"not logged in|/login|codex login|unauthorized|invalid api key", re.IGNORECASE)
 _DISABLED_CODEX_FEATURES = ("shell_tool", "unified_exec", "apps", "plugins", "multi_agent")
 
@@ -88,9 +92,11 @@ class _CliChatModel(JsonSchemaChatModel):
 
     def _raise_for_failure(self, result: ProcessResult, detail: str) -> None:
         text = detail or result.stderr.strip() or result.stdout.strip()
-        if _QUOTA.search(text):
-            raise QuotaExhausted(f"{self._program}: {text[-300:]}")
-        if _LOGIN.search(text):
+        everything = "\n".join((detail, result.stderr, result.stdout))
+        if quota := _QUOTA.search(everything):
+            around = everything[max(0, quota.start() - 100) : quota.end() + 200]
+            raise QuotaExhausted(f"{self._program}: {around.strip()}")
+        if _LOGIN.search(everything):
             raise ModelSetupError(f"Open `{self._program}` once and log in, then try again.")
         raise ConnectionError(f"{self._program} failed (exit {result.code}): {text[-300:]}")
 

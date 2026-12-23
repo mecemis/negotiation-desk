@@ -15,9 +15,10 @@ from typing import Literal, get_args
 
 from negotiation_desk.agents import rule_bot
 from negotiation_desk.agents.intake import priorities_for
+from negotiation_desk.domain import scoring
 from negotiation_desk.domain.models import Frozen, Request, Terms
 from negotiation_desk.domain.scoring import buyer_score, is_feasible
-from negotiation_desk.suppliers import economics, wording
+from negotiation_desk.suppliers import economics, simulator, wording
 from negotiation_desk.suppliers.economics import (
     HiddenFact,
     SupplierProfile,
@@ -228,7 +229,7 @@ def current_fingerprint() -> str:
     digest = hashlib.sha256()
     for split in get_args(Split):
         digest.update(_data(f"{split}.json").encode())
-    for module in (economics, wording, rule_bot):
+    for module in (scoring, economics, wording, simulator, rule_bot):
         digest.update(Path(str(module.__file__)).read_bytes())
     return digest.hexdigest()
 
@@ -247,4 +248,4 @@ def write_data(folder: Path, version: int) -> None:
 
 
 if __name__ == "__main__":
-    write_data(Path(__file__).parent / "data", version=1)
+    write_data(Path(__file__).parent / "data", version=2)

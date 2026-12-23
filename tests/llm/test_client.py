@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from negotiation_desk.llm.cli_models import JsonSchemaChatModel
 from negotiation_desk.llm.client import LangChainLlm, cost_of
-from negotiation_desk.llm.errors import ModelUnavailable, QuotaExhausted
+from negotiation_desk.llm.errors import ModelUnavailable, ModelUnreachable, QuotaExhausted, UnusableAnswer
 from negotiation_desk.llm.prompts import PROMPT_NAMES, Prompt, load_prompt
 
 PROMPT = Prompt(name="test", version="1", text="Be brief.")
@@ -84,6 +84,13 @@ async def test_raises_model_unavailable_when_nothing_is_left():
 async def test_quota_without_a_fallback_is_reported_as_quota():
     with pytest.raises(QuotaExhausted):
         await ask(Scripted(script=[QuotaExhausted("full")]))
+
+
+async def test_an_outage_and_a_useless_answer_are_told_apart():
+    with pytest.raises(ModelUnreachable):
+        await ask(Scripted(script=[ConnectionError("down")]))
+    with pytest.raises(UnusableAnswer):
+        await ask(Scripted(script=["not json"]))
 
 
 def test_cost_uses_cached_price_for_cached_tokens():

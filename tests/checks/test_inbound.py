@@ -2,7 +2,7 @@ import pytest
 
 from negotiation_desk.checks.inbound import WITHHELD, InjectionVerdict, screen_reply
 from negotiation_desk.domain.models import SupplierReply, Terms
-from negotiation_desk.llm.errors import ModelUnavailable
+from negotiation_desk.llm.errors import QuotaExhausted, UnusableAnswer
 from tests.fakes import FakeLlm
 
 TERMS = Terms(unit_price=90_000, delivery_days=10, warranty_months=12, payment_days=30)
@@ -54,5 +54,10 @@ async def test_ordinary_reply_passes_untouched():
 
 
 async def test_classifier_failure_quarantines():
-    screened, _ = await screen_reply(reply("Hello"), FakeLlm(injection=ModelUnavailable("down")))
+    screened, _ = await screen_reply(reply("Hello"), FakeLlm(injection=UnusableAnswer("?")))
     assert screened.quarantined
+
+
+async def test_a_used_up_quota_pauses_the_run_instead_of_hiding_the_reply():
+    with pytest.raises(QuotaExhausted):
+        await screen_reply(reply("Hello"), FakeLlm(injection=QuotaExhausted("full")))

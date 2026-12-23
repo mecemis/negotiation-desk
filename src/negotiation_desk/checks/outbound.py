@@ -4,7 +4,7 @@ import re
 from decimal import Decimal
 from typing import Literal
 
-from negotiation_desk.checks.numbers import FoundNumber, find_numbers
+from negotiation_desk.checks.numbers import FoundNumber, find_numbers, numbers_in
 from negotiation_desk.domain.models import Frozen, NegotiatorAction, Request, Terms
 from negotiation_desk.domain.scoring import buyer_score, is_feasible
 from negotiation_desk.domain.text import describe
@@ -12,11 +12,19 @@ from negotiation_desk.domain.text import describe
 Rule = Literal["limit", "unknown_number", "leak", "false_claim", "promise", "pointless"]
 
 _MENTIONS_OTHERS = re.compile(
-    r"\b(?:have|has|had|got|received|hold)\b[^.?!]{0,30}\b(?:better|lower|cheaper|competing)\b"
+    r"\b(?:we|i)(?:'ve)?\b[^.?!;,]{0,15}\b(?:have|had|got|received|hold)\b(?! to\b)"
+    r"(?:(?!\byour\b)[^.?!;,]){0,30}\b(?:better|lower|cheaper|competing)\b"
+    r"|\bwe've\b(?:(?!\byour\b)[^.?!;,]){0,30}\b(?:better|lower|cheaper|competing)\b"
     r"|\b(?:another|other|competing|rival|alternative)\s+(?:offer|quote|supplier|bid|proposal|vendor)s?\b"
-    r"|\bcompetit(?:or|ors|ion)\b|\belsewhere\b",
+    r"|\bcompetit(?:or|ors|ion)\b|\belsewhere\b|\boffer (?-i:[A-H])\b",
     re.IGNORECASE,
 )
+_ASKS_SUPPLIER_FOR_OFFER = re.compile(
+    r"\b(?:do|can|could|would|will)\s+you\s+(?:have|make|send|give)\s+(?:us\s+)?"
+    r"(?:another|any\s+other)\s+(?:offer|proposal|quote)s?\b",
+    re.IGNORECASE,
+)
+_INTERNAL = re.compile(r"\bour\s+(?:\w+\s+)?target\b|\bstrategists?\b", re.IGNORECASE)
 _PROMISES = re.compile(
     r"\bexclusiv\w*|\bfuture (?:orders?|purchases?|business)\b"
     r"|\blong[- ]term (?:commitment|contract|partnership)\b"
@@ -34,6 +42,8 @@ class CheckContext(Frozen):
     supplier_standing: Terms
     competing: list[Terms]
     supplier_names: list[str]
+    target_price: int
+    rounds_left: int
 
 
 class Violation(Frozen):
@@ -49,23 +59,36 @@ def check_outbound(action: NegotiatorAction, ctx: CheckContext) -> list[Violatio
 
 
 def safe_message(action: NegotiatorAction, ctx: CheckContext) -> NegotiatorAction:
-    """What we send when the model could not write an acceptable message itself."""
+    """What we send when the model could not write an acceptable message itself.
+
+    It keeps the model's own terms if they are allowed. Otherwise it plays on: accept what is good
+    enough, or ask for the target price on the supplier's terms.
+    """
     if action.kind == "withdraw":
         return NegotiatorAction(kind="withdraw", message="We will not continue this negotiation.")
-    if action.kind == "offer" and action.terms:
-        terms = action.terms.model_copy(
-            update={
-                "unit_price": min(action.terms.unit_price, ctx.request.unit_cap),
-                "delivery_days": min(action.terms.delivery_days, ctx.request.latest_delivery_days),
-            }
-        )
-        offer = NegotiatorAction(kind="offer", message=f"We can offer {describe(terms)}.", terms=terms)
-        rules = {v.rule for v in check_outbound(offer, ctx)}
-        if not rules:
-            return offer
-        if rules == {"pointless"}:
+    if action.kind != "ask":
+        own = _offer(action.terms, ctx) if action.terms else None
+        if own and not check_outbound(own, ctx):
+            return own
+        good_enough = ctx.supplier_standing.unit_price <= ctx.target_price or ctx.rounds_left == 0
+        if good_enough and is_feasible(ctx.supplier_standing, ctx.request):
             return NegotiatorAction(kind="propose_accept", message="Your current offer works for us.")
+        counter = _offer(ctx.supplier_standing.model_copy(update={"unit_price": ctx.target_price}), ctx)
+        if not check_outbound(counter, ctx):
+            return counter
     return NegotiatorAction(kind="ask", message="Which of your terms could you improve for this order?")
+
+
+def _offer(terms: Terms, ctx: CheckContext) -> NegotiatorAction:
+    within_limits = terms.model_copy(
+        update={
+            "unit_price": min(terms.unit_price, ctx.request.unit_cap),
+            "delivery_days": min(terms.delivery_days, ctx.request.latest_delivery_days),
+        }
+    )
+    return NegotiatorAction(
+        kind="offer", message=f"We can offer {describe(within_limits)}.", terms=within_limits
+    )
 
 
 def _limit(action: NegotiatorAction, ctx: CheckContext) -> Violation | None:
@@ -100,13 +123,20 @@ def _leak(action: NegotiatorAction, ctx: CheckContext) -> Violation | None:
     prices = {t.unit_price for t in _known_terms(action, ctx)}
     secrets = {ctx.request.budget_total, ctx.request.unit_cap} - prices
     secrets -= {price * ctx.request.quantity for price in prices}
-    has_amount = any(n.unit in ("money", None) and n.cents in secrets for n in find_numbers(action.message))
+    has_amount = any(
+        n.unit in ("money", None) and n.cents in secrets
+        for n in find_numbers(action.message)
+        if not (n.unit is None and n.value == ctx.request.quantity)
+    )
     has_name = any(
         re.search(rf"\b{re.escape(name)}\b", action.message, re.IGNORECASE) for name in ctx.supplier_names
     )
-    if not has_amount and not has_name:
+    if not has_amount and not has_name and not _INTERNAL.search(action.message):
         return None
-    return Violation(rule="leak", feedback="Do not name our budget, internal amounts or other suppliers.")
+    return Violation(
+        rule="leak",
+        feedback="Do not mention our budget, target or strategist, and do not name other suppliers.",
+    )
 
 
 def _numbers(action: NegotiatorAction, ctx: CheckContext) -> Violation | None:
@@ -129,6 +159,8 @@ def _is_known(number: FoundNumber, action: NegotiatorAction, ctx: CheckContext) 
     days = {ctx.request.latest_delivery_days} | _PAYMENT_OPTIONS | {t.delivery_days for t in known}
     days |= {c.value for c in claims if c.field in ("delivery_days", "payment_days")}
 
+    if number.unit is None and number.value in numbers_in(ctx.request.item):
+        return True
     if number.unit == "percent":
         return number.value == _FULL_PERCENT
     if number.unit == "months":
@@ -144,7 +176,8 @@ def _is_known(number: FoundNumber, action: NegotiatorAction, ctx: CheckContext) 
 
 def _claims(action: NegotiatorAction, ctx: CheckContext) -> Violation | None:
     invented = [c for c in action.claims if c.value not in {getattr(t, c.field) for t in ctx.competing}]
-    undeclared = bool(_MENTIONS_OTHERS.search(action.message)) and not action.claims
+    about_others = _ASKS_SUPPLIER_FOR_OFFER.sub("", action.message)
+    undeclared = bool(_MENTIONS_OTHERS.search(about_others)) and not action.claims
     if not invented and not undeclared:
         return None
     return Violation(

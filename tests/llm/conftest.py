@@ -9,7 +9,12 @@ def fake_bin(tmp_path, monkeypatch):
     """Puts a script on PATH that records how it was called and prints a canned answer."""
 
     def install(
-        name: str, stdout: str = "", last_message: str | None = None, sleep: float = 0, code: int = 0
+        name: str,
+        stdout: str = "",
+        last_message: str | None = None,
+        sleep: float = 0,
+        code: int = 0,
+        stderr: str = "",
     ):
         record = tmp_path / f"{name}.json"
         body = tmp_path / f"{name}_body.py"
@@ -24,6 +29,8 @@ def fake_bin(tmp_path, monkeypatch):
             f"last = {last_message!r}\n"
             "if last is not None: open(argv[argv.index('-o') + 1], 'w').write(last)\n"
             f"print({stdout!r})\n"
+            f"print({stderr!r}, file=sys.stderr)\n"
+            f"print({stderr!r}, file=sys.stderr)\n"
             f"sys.exit({code})\n"
         )
         script.chmod(0o755)

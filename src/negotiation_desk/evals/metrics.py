@@ -32,6 +32,9 @@ class RunRecord(Frozen):
     model: str
     eval_version: int
     prompt_versions: list[str]
+    fingerprint: str
+    stop: str | None
+    events: dict[str, int]
     final: Terms | None
     captured: float
     rounds: int

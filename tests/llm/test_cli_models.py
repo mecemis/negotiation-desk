@@ -136,3 +136,27 @@ async def test_missing_binary_names_the_fix(monkeypatch):
     monkeypatch.setenv("PATH", "/nowhere")
     with pytest.raises(ModelSetupError, match="Claude Code"):
         await ask(ChatClaudeCli(model="m"))
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "You've hit your limit · resets 5pm",
+        "You've hit your monthly spend limit",
+        "You're out of extra usage · resets 5pm",
+        "You're out of usage credits",
+        "5-hour limit reached",
+        "Claude AI usage limit reached|1766505600",
+    ],
+)
+async def test_every_wording_of_a_used_up_quota_is_recognised(fake_bin, message):
+    fake_bin("claude", json.dumps({"is_error": True, "result": message}), code=1)
+    with pytest.raises(QuotaExhausted):
+        await ask(ChatClaudeCli(model="m"))
+
+
+async def test_quota_message_on_stdout_is_found_next_to_noise_on_stderr(fake_bin):
+    event = json.dumps({"type": "error", "message": "You've hit your usage limit."})
+    fake_bin("codex", event, code=1, stderr="Reading prompt from stdin...")
+    with pytest.raises(QuotaExhausted, match="usage limit"):
+        await ask(ChatCodexCli(model="m"))

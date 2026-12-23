@@ -97,6 +97,12 @@ def stop_reason(state: Mapping[str, Any]) -> StopReason | None:
     return "no_progress" if _stalled(state["best_scores"]) else None
 
 
+def count_round(best_scores: list[float | None], score: float | None, asked: bool) -> list[float | None]:
+    """A question pays off in a later round, so a round with one never counts as a round without progress."""
+    improved = not best_scores or (score is not None and (best_scores[-1] is None or score > best_scores[-1]))
+    return best_scores if asked and not improved else [*best_scores, score]
+
+
 def _stalled(best_scores: list[float | None]) -> bool:
     """Without an acceptable offer there is nothing to protect yet, so we keep trying."""
     if len(best_scores) <= STALLED_ROUNDS:

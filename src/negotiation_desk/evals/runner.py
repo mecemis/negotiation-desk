@@ -15,14 +15,14 @@ from negotiation_desk.evals.harness import (
     Budget,
     BudgetSpent,
     MeteredLlm,
+    code_fingerprint,
     play,
-    prompt_versions,
 )
 from negotiation_desk.evals.judge import Verdict, judge, transcript
 from negotiation_desk.evals.metrics import RunRecord, RunTrace, paired_difference
 from negotiation_desk.evals.scenarios import Scenario, recorded_version
 from negotiation_desk.llm.client import LangChainLlm, Llm
-from negotiation_desk.llm.errors import ModelSetupError, QuotaExhausted
+from negotiation_desk.llm.errors import ModelSetupError, ModelUnreachable, QuotaExhausted
 from negotiation_desk.llm.factory import create_model, max_parallel
 
 LLM_ARMS = ("agent", "agent_no_strategy")
@@ -41,6 +41,8 @@ class ArmRow(Frozen):
     seconds: float
     cache_share: float
     violations: int
+    rewrites: float
+    safe_messages: float
     errors: int
     versus_baseline: tuple[float, float, float] | None
 
@@ -49,6 +51,7 @@ class Summary(Frozen):
     model: str
     rows: list[ArmRow]
     records: list[RunRecord]
+    strategist_effect: tuple[float, float, float] | None
     calls: int
     partial: bool
     stopped_because: str | None = None
@@ -87,7 +90,7 @@ async def run_eval(
             metered = MeteredLlm(llm, budget) if llm and job.arm in LLM_ARMS else None
             try:
                 record, trace = await play(job.scenario, job.arm, job.repeat, metered, model, workdir)
-            except (QuotaExhausted, BudgetSpent, ModelSetupError) as stop:
+            except (BudgetSpent, ModelSetupError, QuotaExhausted, ModelUnreachable) as stop:
                 stops.append(str(stop))
                 return
             _append(out, record.model_dump(mode="json"))
@@ -106,6 +109,7 @@ async def run_eval(
         model=model,
         rows=summarise(records),
         records=records,
+        strategist_effect=_strategist_effect(records),
         calls=budget.calls,
         partial=len(records) < len(jobs),
         stopped_because=stops[0] if stops else None,
@@ -128,11 +132,11 @@ def _key(record: RunRecord) -> tuple[str, str, int]:
 
 
 def _is_current(record: RunRecord, model: str) -> bool:
-    """Results of another model, prompt or scenario version are never mixed in."""
+    """Results of another model, or of other code, prompts or scenarios, are never mixed in."""
     return (
         record.model in (model, NO_MODEL)
         and record.eval_version == recorded_version().version
-        and record.prompt_versions == prompt_versions(record.arm)
+        and record.fingerprint == code_fingerprint(record.arm)
     )
 
 
@@ -162,9 +166,19 @@ def _row(arm: str, runs: list[RunRecord], baseline: dict[str, list[float]]) -> A
         seconds=fmean(r.seconds for r in runs),
         cache_share=fmean(r.cache_share for r in runs),
         violations=sum(len(r.violations) for r in runs),
+        rewrites=fmean(r.events.get("rewrite", 0) for r in runs),
+        safe_messages=fmean(r.events.get("safe_message", 0) for r in runs),
         errors=sum(r.error is not None for r in runs),
         versus_baseline=paired_difference(captured, baseline) if comparable else None,
     )
+
+
+def _strategist_effect(records: list[RunRecord]) -> tuple[float, float, float] | None:
+    """What the coordinator's advice is worth: the full agent against the agent without it."""
+    advised, alone = (
+        _captured_by_scenario(r for r in records if r.arm == arm) for arm in ("agent", "agent_no_strategy")
+    )
+    return paired_difference(advised, alone) if advised.keys() & alone.keys() else None
 
 
 def _captured_by_scenario(runs: Iterable[RunRecord]) -> dict[str, list[float]]:
@@ -194,25 +208,40 @@ def _transcript_line(record: RunRecord, trace: RunTrace) -> dict[str, object]:
 
 
 def _append(path: Path, line: dict[str, object]) -> None:
+    """Starts a new line if a crash left the last one half written."""
+    torn = path.exists() and path.stat().st_size > 0 and not path.read_bytes().endswith(b"\n")
     with path.open("a", encoding="utf-8") as file:
-        file.write(json.dumps(line) + "\n")
+        file.write(("\n" if torn else "") + json.dumps(line) + "\n")
 
 
 def _read(path: Path) -> list[dict[str, str]]:
-    return [json.loads(line) for line in path.read_text("utf-8").splitlines()] if path.exists() else []
+    lines = path.read_text("utf-8").splitlines() if path.exists() else []
+    return [parsed for line in lines if (parsed := _parse(line)) is not None]
+
+
+def _parse(line: str) -> dict[str, str] | None:
+    try:
+        parsed: dict[str, str] = json.loads(line)
+    except json.JSONDecodeError:
+        return None  # half written before a crash, so that run is simply repeated
+    return parsed
 
 
 def table(summary: Summary) -> str:
     head = f"{'arm':<18}{'runs':>5}{'captured':>10}{'deals':>7}{'rounds':>8}{'calls':>7}{'cost $':>8}"
-    head += f"{'sec':>6}{'cached':>8}{'broken':>8}{'failed':>8}  vs {BASELINE} (95% interval)"
+    head += f"{'sec':>6}{'cached':>8}{'rewrit':>8}{'broken':>8}{'failed':>8}  vs {BASELINE} (95% interval)"
     lines = [f"Model: {summary.model}", head]
     for r in summary.rows:
         line = f"{r.arm:<18}{r.runs:>5}{r.captured:>10.0%}{r.deal_rate:>7.0%}{r.rounds:>8.1f}{r.calls:>7.0f}"
-        line += f"{r.cost:>8.3f}{r.seconds:>6.0f}{r.cache_share:>8.0%}{r.violations:>8}{r.errors:>8}"
+        line += f"{r.cost:>8.3f}{r.seconds:>6.0f}{r.cache_share:>8.0%}{r.rewrites:>8.1f}"
+        line += f"{r.violations:>8}{r.errors:>8}"
         if r.versus_baseline:
             mean, low, high = r.versus_baseline
             line += f"  {mean:+.0%} ({low:+.0%} to {high:+.0%})"
         lines.append(line)
+    if summary.strategist_effect:
+        mean, low, high = summary.strategist_effect
+        lines.append(f"Effect of the strategist: {mean:+.0%} ({low:+.0%} to {high:+.0%})")
     if summary.partial:
         reason = summary.stopped_because or "not every run finished"
         lines.append(f"Partial: {reason}. Run the same command again to continue.")

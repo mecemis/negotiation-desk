@@ -10,7 +10,7 @@ from langchain_core.runnables import Runnable, RunnableLambda
 from pydantic import BaseModel, ValidationError
 
 from negotiation_desk.domain.models import Frozen
-from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable, QuotaExhausted
+from negotiation_desk.llm.errors import ModelSetupError, ModelUnreachable, QuotaExhausted, UnusableAnswer
 from negotiation_desk.llm.prompts import Prompt
 from negotiation_desk.llm.schema import strict_schema
 
@@ -63,8 +63,10 @@ class LangChainLlm:
                 answer, usage = await chain.ainvoke(messages, {"run_name": prompt.label})
         except (QuotaExhausted, ModelSetupError):
             raise
+        except UnusableOutput as error:
+            raise UnusableAnswer(f"no usable answer for {prompt.name}: {error}") from error
         except Exception as error:
-            raise ModelUnavailable(f"no usable answer for {prompt.name}: {error}") from error
+            raise ModelUnreachable(f"no answer for {prompt.name}: {error}") from error
         return answer, usage
 
 

@@ -20,6 +20,7 @@ from negotiation_desk.graph.coordinator import (
     best_offer,
     build_views,
     competing_terms,
+    count_round,
     no_deal_reason,
     ranked_offers,
     stop_reason,
@@ -89,6 +90,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
             supplier_id=supplier_id,
             round=round_,
             outcome="missed",
+            asked=False,
             terms=None,
             exchange=None,
             usage=[],
@@ -133,10 +135,11 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
         updated = apply_results(tracks, current, request)
         best = best_offer(updated, request)
         score = buyer_score(best.terms, request) if best else None
+        scores = count_round(state["best_scores"], score, asked=any(r["asked"] for r in current))
         return {
             "round": state["round"],
             "tracks": [t.model_dump(mode="json") for t in updated],
-            "best_scores": [*state["best_scores"], score],
+            "best_scores": scores,
         }
 
     async def coordinate(state: RunState) -> Json:
@@ -256,6 +259,8 @@ def _round_sends(state: RunState, request: Request, tracks: list[SupplierTrack])
             supplier_standing=track.standing,
             competing=competing_terms(tracks, track.supplier_id),
             supplier_names=[t.supplier_id for t in tracks if t.supplier_id != track.supplier_id],
+            target_price=views[track.supplier_id].target_price,
+            rounds_left=views[track.supplier_id].rounds_left,
         )
         view = views[track.supplier_id].model_dump(mode="json")
         sends.append(Send("negotiate", base | {"view": view, "check": check.model_dump(mode="json")}))

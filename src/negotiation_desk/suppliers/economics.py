@@ -84,11 +84,20 @@ def _is_real_pressure(claim: Claim, standing: Terms) -> bool:
     return claim.value < ours if lower_is_better else claim.value > ours
 
 
+def _fact_about(profile: SupplierProfile, topic: Topic | None) -> HiddenFact | None:
+    """What is in stock can ship early, so either question brings up the other."""
+    related = {Topic.STOCK: Topic.DELIVERY, Topic.DELIVERY: Topic.STOCK}
+    by_topic = {f.topic: f for f in reversed(profile.facts)}
+    if topic is None:
+        return None
+    return by_topic.get(topic) or by_topic.get(related.get(topic, topic))
+
+
 def decide(
     profile: SupplierProfile, state: SupplierState, action: NegotiatorAction, topic: Topic | None
 ) -> Decision:
     if action.kind != "offer" or action.terms is None:
-        fact = next((f for f in profile.facts if f.topic == topic), None)
+        fact = _fact_about(profile, topic)
         return Decision(status="answer", terms=state.standing, state=state, fact=fact)
 
     pressured = any(_is_real_pressure(c, state.standing) for c in action.claims)

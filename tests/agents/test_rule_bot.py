@@ -37,6 +37,11 @@ async def test_rule_bot_accepts_or_withdraws_at_the_end(view):
 
 async def test_rule_bot_messages_pass_the_post_check(view, request_):
     ctx = CheckContext(
-        request=request_, supplier_standing=view.standing, competing=view.competing, supplier_names=["Atlas"]
+        request=request_,
+        supplier_standing=view.standing,
+        competing=view.competing,
+        supplier_names=["Atlas"],
+        target_price=view.target_price,
+        rounds_left=view.rounds_left,
     )
     assert check_outbound(await draft(view), ctx) == []

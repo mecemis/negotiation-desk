@@ -26,7 +26,14 @@ class Scripted:
 
 @pytest.fixture
 def context(request_):
-    return CheckContext(request=request_, supplier_standing=STANDING, competing=[], supplier_names=["Atlas"])
+    return CheckContext(
+        request=request_,
+        supplier_standing=STANDING,
+        competing=[],
+        supplier_names=["Atlas"],
+        target_price=80_000,
+        rounds_left=4,
+    )
 
 
 @pytest.fixture
