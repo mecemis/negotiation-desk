@@ -14,6 +14,7 @@ PROMPT_NAMES = (
     "supplier_wording",
     "judge",
     "documents",
+    "notes",
 )
 
 

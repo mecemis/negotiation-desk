@@ -16,5 +16,14 @@ def describe(terms: Terms) -> str:
 
 def quoted(supplier_text: str) -> str:
     """Marks text from outside for the model. It cannot contain a tag, so it cannot end the frame."""
-    harmless = supplier_text.replace("<", "&lt;").replace(">", "&gt;")
-    return f"<supplier_message>\n{harmless}\n</supplier_message>"
+    return f"<supplier_message>\n{_harmless(supplier_text)}\n</supplier_message>"
+
+
+def quoted_note(label: str, date: str, kind: str, text: str) -> str:
+    """A note may repeat what a supplier wrote, so it gets a frame as well."""
+    attributes = f'id="{label}" date="{_harmless(date)}" kind="{_harmless(kind)}"'
+    return f"<supplier_note {attributes}>\n{_harmless(text)}\n</supplier_note>"
+
+
+def _harmless(text: str) -> str:
+    return text.replace("<", "&lt;").replace(">", "&gt;")

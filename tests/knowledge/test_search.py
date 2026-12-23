@@ -1,10 +1,10 @@
 import pytest
 
-from negotiation_desk.knowledge.search import fuse, rank_by_words
+from negotiation_desk.knowledge.search import Match, fuse, rank_by_words
 
 
 def ids(found):
-    return [n.id for n in found]
+    return [m.note.id for m in found]
 
 
 def test_the_note_about_the_subject_comes_first(notes):
@@ -30,7 +30,12 @@ def test_no_notes(notes):
 
 def test_fused_ranking_prefers_what_both_searches_found(notes):
     a, b, c, d = notes
-    assert ids(fuse([[a, b, c], [d, b]])) == ["c-2", "c-1", "c-4", "c-3"]
+    assert ids(fuse([[Match(note=n, score=1) for n in ranking] for ranking in ([a, b, c], [d, b])])) == [
+        "c-2",
+        "c-1",
+        "c-4",
+        "c-3",
+    ]
 
 
 def test_filler_words_do_not_count(notes):

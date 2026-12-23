@@ -14,7 +14,7 @@ from langgraph.store.sqlite.aio import AsyncSqliteStore
 from langgraph.store.sqlite.base import SqliteIndexConfig
 
 from negotiation_desk.knowledge.notes import Note
-from negotiation_desk.knowledge.search import fuse, rank_by_words
+from negotiation_desk.knowledge.search import Match, fuse, rank_by_words
 
 SearchMode = Literal["words", "meaning", "both"]
 EMBEDDING_MODEL = "bge-m3"
@@ -71,7 +71,7 @@ class Memory:
             if len(page) < _PAGE:
                 return [Note.model_validate(item.value) for item in found]
 
-    async def search(self, supplier_id: str, query: str, limit: int) -> list[Note]:
+    async def search(self, supplier_id: str, query: str, limit: int) -> list[Match]:
         by_meaning = None
         if self._mode != "words":
             try:
@@ -81,17 +81,16 @@ class Memory:
         if by_meaning is not None and self._mode == "meaning":
             return by_meaning[:limit]
         by_words = rank_by_words(query, await self.notes(supplier_id))
-        return fuse([by_words, by_meaning or []])[:limit]
+        return (fuse([by_words, by_meaning]) if by_meaning else by_words)[:limit]
 
-    async def _by_meaning(self, supplier_id: str, query: str) -> list[Note]:
-        await self._put(
-            await self._stored(supplier_id, _only(supplier_id) | {"embedded": "no"}), embedded=True
-        )
+    async def _by_meaning(self, supplier_id: str, query: str) -> list[Match]:
+        waiting = await self._stored(supplier_id, _only(supplier_id) | {"embedded": "no"})
+        await self._put(waiting, embedded=True)
         with _explained():
             found = await self._store.asearch(
                 _namespace(supplier_id), query=query, filter=_only(supplier_id), limit=_PAGE
             )
-        return [Note.model_validate(item.value) for item in found]
+        return [Match(note=Note.model_validate(item.value), score=item.score or 0) for item in found]
 
 
 def _namespace(supplier_id: str) -> tuple[str, ...]:

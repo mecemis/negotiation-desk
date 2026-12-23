@@ -81,7 +81,7 @@ async def measure(mode: SearchMode, questions: list[Question], documents: list[D
 async def _rank(memory: Memory, question: Question, documents: list[Document]) -> int | None:
     wanted = {d.id for d in documents if (d.supplier_id, d.topic) == (question.supplier_id, question.topic)}
     found = await memory.search(question.supplier_id, question.text, limit=FIRST)
-    return next((place for place, note in enumerate(found, start=1) if note.id in wanted), None)
+    return next((place for place, match in enumerate(found, start=1) if match.note.id in wanted), None)
 
 
 def table(results: list[RetrievalResult]) -> str:

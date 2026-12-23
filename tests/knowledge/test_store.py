@@ -30,21 +30,21 @@ async def test_a_supplier_never_sees_the_notes_of_another(path, notes, mode):
         await memory.add([*others, *notes])
         for supplier in ("corvus", "corvus2", "cor", "nobody"):
             found = await memory.search(supplier, "warranty", limit=10)
-            assert {n.supplier_id for n in found} <= {supplier}
+            assert {m.note.supplier_id for m in found} <= {supplier}
             assert {n.supplier_id for n in await memory.notes(supplier)} <= {supplier}
 
 
 async def test_search_by_meaning_finds_other_words_for_the_same_thing(path, notes):
     async with open_memory(path, "meaning", MeaningByTheme(), dims=3) as memory:
         await memory.add(notes)
-        assert (await memory.search("corvus", "guarantee", limit=1))[0].id == "c-1"
+        assert (await memory.search("corvus", "guarantee", limit=1))[0].note.id == "c-1"
 
 
 async def test_both_finds_by_words_and_by_meaning(path, notes):
     async with open_memory(path, "both", MeaningByTheme(), dims=3) as memory:
         await memory.add(notes)
-        assert (await memory.search("corvus", "guarantee", limit=1))[0].id == "c-1"
-        assert "c-3" in {n.id for n in await memory.search("corvus", "letterhead", limit=2)}
+        assert (await memory.search("corvus", "guarantee", limit=1))[0].note.id == "c-1"
+        assert "c-3" in {m.note.id for m in await memory.search("corvus", "letterhead", limit=2)}
 
 
 async def test_the_limit_holds(path, notes):
@@ -68,7 +68,7 @@ async def test_a_strict_memory_says_what_is_missing(path, notes):
 async def test_without_ollama_notes_are_kept_and_found_by_words(path, notes):
     async with open_memory(path, "meaning", OllamaIsDown(), dims=3) as memory:
         await memory.add(notes)
-        assert (await memory.search("corvus", "warranty", limit=1))[0].id == "c-1"
+        assert (await memory.search("corvus", "warranty", limit=1))[0].note.id == "c-1"
         assert "ollama pull bge-m3" in memory.problem
 
 
@@ -77,7 +77,7 @@ async def test_ollama_stopping_between_storing_and_searching(path, notes):
         await memory.add(notes)
         assert memory.problem is None
     async with open_memory(path, "meaning", OllamaIsDown(), dims=3) as memory:
-        assert (await memory.search("corvus", "warranty", limit=1))[0].id == "c-1"
+        assert (await memory.search("corvus", "warranty", limit=1))[0].note.id == "c-1"
         assert memory.problem
 
 
@@ -87,5 +87,5 @@ async def test_notes_stored_without_ollama_are_found_by_meaning_later(path, note
     async with open_memory(path, mode, embeddings, dims=3) as memory:
         await memory.add(notes)
     async with open_memory(path, "meaning", MeaningByTheme(), dims=3) as memory:
-        assert (await memory.search("corvus", "guarantee", limit=1))[0].id == "c-1"
+        assert (await memory.search("corvus", "guarantee", limit=1))[0].note.id == "c-1"
         assert len(await memory.notes("corvus")) == 4
