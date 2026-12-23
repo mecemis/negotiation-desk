@@ -63,7 +63,7 @@ _EVERYDAY = (
 )
 _NOT_EVERYDAY = re.compile(r"warrant|payment term|discount|lead time|price", re.IGNORECASE)
 _WORDS = (25, 100)
-_BATCH = 8
+_BATCH = 10
 
 
 class Text(Frozen):
@@ -227,7 +227,7 @@ async def write(wanted: list[Document], names: dict[str, str], llm: MeteredLlm, 
                     group.create_task(batch(part))
         except* BudgetSpent as spent:
             raise SystemExit(
-                f"{len(missing)} texts were missing before this pass: {spent.exceptions[0]}"
+                f"{sum(d.id not in texts for d in wanted)} texts are missing: {spent.exceptions[0]}"
             ) from None
     return [d.model_copy(update={"text": texts[d.id]}) for d in wanted]
 
