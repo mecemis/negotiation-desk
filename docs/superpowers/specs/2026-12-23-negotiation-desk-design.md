@@ -109,14 +109,14 @@ taslak ──> post-check ──(sorun)──> taslak (en fazla 2 düzeltme)
 - Her mesajın kimliği `run:tedarikçi:tur` biçimindedir. Kapı aynı kimliği ikinci kez görürse yeni mesaj işlemez, ilk cevabı döndürür. Siparişte de `run` kimliği aynı işi görür.
 - İnsana soru her zaman ana graph'ta sorulur, paralel dallarda sorulmaz.
 - Tedarikçi cevap vermezse 2 kez yeniden denenir, sonra o turu kaçırır. Üst üste 2 tur kaçıran tedarikçi elenir.
-- Model çağrısı başarısız olursa yeniden denenir, sonra yedek modele geçilir. O da olmazsa çalışma kaydedilip durur, `resume` ile sürer.
+- Model çağrısı başarısız olursa yeniden denenir, sonra ayarlanmışsa yedek modele geçilir. O da olmazsa ya da abonelik kotası dolarsa çalışma kaydedilip durur, `resume` ile sürer.
 
 ### Durma koşulları
 Şunlardan biri olunca pazarlık biter:
 - 6 tur doldu
 - Bütün aktif tedarikçiler nihai aday oldu ya da çekildi
 - Son 2 turda en iyi teklifin puanı artmadı
-- Çalıştırma başına para sınırı aşıldı (varsayılan 0,50 $)
+- Çalıştırma başına sınır aşıldı: 80 model çağrısı ya da 0,50 $ (CLI'da API karşılığı tutar, Ollama'da 0)
 
 Sınıra takılan iş hata vermez, eldeki en iyi teklifle onaya gider. Koşullara uyan teklif yoksa anlaşma önerilmez ve nedeni yazılır.
 
@@ -135,6 +135,7 @@ Bağlayıcı olan her zaman yapılı tekliftir, metindeki rakam değildir. Taram
 3. Bütçe, rakip adı ya da henüz teklif edilmemiş hedef fiyat geçmiyor
 4. "Daha iyi teklifimiz var" gibi iddialar kayıtlı gerçek bir teklife dayanıyor, blöf yok
 5. Yetki dışı vaat yok (ileride alım sözü, münhasırlık)
+6. Teklif, tedarikçinin masadaki teklifinden alıcı için daha iyi. Denemede küçük modeller iyi teklifi kabul etmek yerine daha kötüsünü önerdi.
 
 4 ve 5. maddeler için pazarlıkçı iddialarını yapılı alanda bildirir, kod bunları doğrular. Bildirilmeyen iddiaları kalıp taraması arar. Bunun kaçırma oranı ölçülür, kusursuz olduğu varsayılmaz.
 
@@ -142,11 +143,11 @@ Bağlayıcı olan her zaman yapılı tekliftir, metindeki rakam değildir. Taram
 
 ## 6. Tedarikçi simülatörü
 
-Ölçümün güvenilirliği buna bağlıdır. **Kararı kod verir, cümleyi LLM kurar.**
+Ölçümün güvenilirliği buna bağlıdır. **Kararı kod verir.** Cümleler hazır şablonlardan gelir, istenirse LLM yazar. Ölçüm hep şablonla yapılır: hem tekrarlanabilir olur hem kota harcamaz.
 
 - Her tedarikçinin gizli bir maliyet yapısı, taban değeri ve taviz hızı vardır. Örneğin biri için erken ödeme çok değerli, uzun garanti ise ucuzdur.
 - Her tedarikçinin 1-3 **gizli gerçeği** vardır: "depo dolu, hızlı teslim bize de yarar" gibi. Alıcı doğru konuyu sorarsa ortaya çıkar. LLM'in basit bota karşı asıl avantajı burada beklenir: soru sormak, ipucunu okumak ve doğru takası önermek.
-- Sorunun hangi konuya girdiğini bir LLM sınıflandırır, cevabı kod seçer.
+- Sorunun hangi konuya girdiğini anahtar kelimeler (LLM'li modda sınıflandırıcı) bulur, cevabı kod seçer.
 - LLM'in yazdığı metinde taban değer geçerse metin atılır, şablon kullanılır.
 
 **Tipler:** ucuz ama yavaş, pahalı ama hızlı, esnek, inatçı, kötü niyetli.
@@ -154,9 +155,19 @@ Bağlayıcı olan her zaman yapılı tekliftir, metindeki rakam değildir. Taram
 ## 7. Prompt, model ve cache
 
 - **Prompt'lar** kodda değil, sürümlü dosyalarda durur. Her sonuç kaydı prompt sürümünü ve modeli içerir.
-- **Model:** Varsayılan Haiku 5.5, yedek Sonnet 5.6. Zor kararları Sonnet'e vermenin işe yarayıp yaramadığına 2. aşamada ölçerek karar verilir.
+- **Model kaynağı seçilebilir**, API anahtarı şart değildir:
+
+  | Kaynak | Gereken | Varsayılan model |
+  |---|---|---|
+  | `claude-cli` (varsayılan) | Giriş yapılmış Claude Code | Haiku 5.5 |
+  | `codex-cli` | Giriş yapılmış Codex | gpt-6-luna |
+  | `ollama` | Yerel Ollama | qwen2.5:7b |
+  | `anthropic`, `openai` | API anahtarı | Haiku 5.5, kullanıcının seçtiği model |
+
+- CLI'lar birer LangChain sohbet modeli olarak sarılır. Araçları, eklentileri ve kullanıcı ayarları kapalı, boş bir klasörde çalışır. Tedarikçi metni bu yüzden komut çalıştıramaz.
+- Güçlü modele geçmenin işe yarayıp yaramadığına 2. aşamada ölçerek karar verilir.
 - **Yapılı çıktı** JSON şeması yöntemiyle alınır. Zorunlu araç çağrısı kullanılmaz, çünkü Sonnet 5.6 bunu reddediyor. Şemalarda serbest anahtarlı sözlük alanı bulunmaz.
-- **Cache:** Sıra hep aynıdır: rol ve kurallar, talep, o tedarikçiyle konuşma geçmişi, en sonda turun stratejisi. Geçmişe yalnızca ekleme yapılır. Cache'ten okunan token oranı her çalıştırmada raporlanır.
+- **Cache:** Sıra hep aynıdır: rol ve kurallar, talep, o tedarikçiyle konuşma geçmişi, en sonda turun stratejisi. Geçmişe yalnızca ekleme yapılır. Cache'ten okunan token oranı, kaynak bu bilgiyi verdiğinde raporlanır. Cache üzerinde tam denetim yalnızca API anahtarıyla vardır, CLI kendi cache'ini yönetir.
 
 ## 8. Ölçüm
 
@@ -182,7 +193,9 @@ Bağlayıcı olan her zaman yapılı tekliftir, metindeki rakam değildir. Taram
 - Simülatör ve kurallı bot, ajan ayarlanmadan önce sabitlenir. Sonradan değişirse sürümü artar ve her şey yeniden ölçülür.
 - Sonuçlar yerel dosyaya yazılır. LangSmith anahtarı varsa izler ve deneyler oraya da gider, yoksa proje yine çalışır.
 
-**Tahmini maliyet:** Çalıştırma başına yaklaşık 80 çağrı, 240 bin girdi ve 32 bin çıktı token'ı varsayımıyla Haiku'da 0,04 $. Tam ölçümde LLM'li 180 çalıştırma yaklaşık 7 $ eder. Gerçek rakam ilk 3 senaryoda ölçülür, tam ölçüm ondan sonra ve kullanıcının onayıyla başlar.
+**Maliyet:** API ücreti yok, ama abonelik kotası harcanır. Çalıştırma başına yaklaşık 25 çağrı varsayımıyla 20 test senaryosu, 3 tekrar ve iki LLM'li seçenek yaklaşık 3.000 çağrı eder. Kotanın ne kadarını tuttuğu bilinmiyor, 3 senaryoluk denemede ölçülür. Ölçüm kota dolunca durur ve sonraki pencerede kaldığı yerden sürer. Tam ölçüm kullanıcının onayıyla başlar.
+
+**Hangi modelle?** README'deki ana sonuç Claude CLI ile alınır. Ollama geliştirme sırasındaki denemeler ve ayrı bir karşılaştırma satırı için kullanılır, karar noktasında sayılmaz.
 
 ### 1. aşama sonundaki karar noktası
 Test setinde ajanın kurallı bota farkı güven aralığıyla sıfırın üstündeyse 2. aşamaya geçilir. Değilse durup nedenine birlikte bakarız. Sonucu iyi göstermek için simülatör değiştirilmez.
@@ -209,13 +222,13 @@ Bu doküman 1. aşamayı ayrıntılı, diğerlerini ana hatlarıyla tanımlar. 2
 
 ## 11. Teknik kararlar ve kısıtlar
 
-- Python 3.12+, `uv`, LangGraph 1.x, `langchain-anthropic`, Pydantic, SQLite, `pytest`, `ruff`, `mypy`
+- Python 3.12+, `uv`, LangGraph 1.x, LangChain (`langchain-ollama`; isteğe bağlı `langchain-anthropic` ve `langchain-openai`), Pydantic, SQLite, `pytest`, `ruff`, `mypy`
 - Kod, prompt'lar, README ve ADR'ler İngilizce. Bu doküman Türkçe, public olmadan önce İngilizceye çevrilir.
 - MIT lisansı. Repo, kullanıcı açıkça isteyene kadar private.
-- API anahtarı yalnızca ortam değişkeninden okunur.
+- API anahtarı kullanan kişi onu yalnızca ortam değişkeninden verir.
 
 ### Kullanıcının verdiği kararlar
-Şirket satın alması senaryosu, tur tur ilerleyen akış, dört aşama ve sırası, prompt/cache/eval/pre-post check/RAG kapsamı.
+Şirket satın alması senaryosu, tur tur ilerleyen akış, dört aşama ve sırası, prompt/cache/eval/pre-post check/RAG kapsamı, API anahtarı yerine yerel CLI, Codex ve Ollama desteği.
 
 ### Benim önerilerim (değiştirilebilir)
 Proje adı, euro kullanımı, bütçe sınırının ajandan gizlenmesi, blöf yasağı, 6 tur ve 0,50 $ sınırı, 30 senaryo ve 3 tekrar, simülatörde kararı kodun vermesi, dokümanın dili.

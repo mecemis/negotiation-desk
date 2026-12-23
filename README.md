@@ -18,6 +18,6 @@ You describe what you need, for example "200 laptops, at most €200,000, delive
 
 ## Status
 
-Design approved, implementation not started. See the [design document](docs/superpowers/specs/2026-12-23-negotiation-desk-design.md) (in Turkish for now).
+Stage 1 is in progress. No API key is needed: it can run on your local Claude Code or Codex login, on Ollama, or on an API key if you prefer. See the [design document](docs/superpowers/specs/2026-12-23-negotiation-desk-design.md) (in Turkish for now).
 
 All suppliers are fictional and simulated.
