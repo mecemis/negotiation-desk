@@ -17,6 +17,7 @@ from negotiation_desk.domain.models import (
     Terms,
 )
 from negotiation_desk.domain.text import describe, euros
+from negotiation_desk.domain.trades import TradeValues
 from negotiation_desk.llm.client import Llm, Usage
 from negotiation_desk.llm.prompts import load_prompt
 
@@ -109,6 +110,7 @@ class LlmStrategist:
         parts = [
             _brief_text(any_view.brief),
             f"Round {any_view.round}. Rounds left after this one: {any_view.rounds_left}.",
+            *_worth(any_view.trade_values),
             *(_supplier_section(label, views[supplier_id]) for label, supplier_id in labels.items()),
         ]
         if rejection:
@@ -138,6 +140,7 @@ def _current_turn(view: SupplierView, feedback: list[str]) -> str:
         f"Supplier's standing offer ({allowed}): {describe(view.standing)}.",
         "Other suppliers' offers:",
         *(competing or ["- none"]),
+        *_worth(view.trade_values),
     ]
     if view.strategy:
         lines.append(f"Advice from your strategist: {view.strategy}")
@@ -147,6 +150,16 @@ def _current_turn(view: SupplierView, feedback: list[str]) -> str:
             *(f"- {f}" for f in feedback),
         ]
     return "\n".join([*lines, "Choose your action."])
+
+
+def _worth(values: TradeValues | None) -> list[str]:
+    if values is None:
+        return []
+    return [
+        f"What terms are worth to us, per unit: one day faster {euros(values.day_faster)}, "
+        f"12 more months of warranty {euros(values.year_of_warranty)}, "
+        f"30 more days to pay {euros(values.month_to_pay)}."
+    ]
 
 
 def _brief_text(brief: RequestBrief) -> str:

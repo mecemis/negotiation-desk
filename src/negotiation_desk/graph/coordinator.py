@@ -8,6 +8,7 @@ from pydantic import Field
 from negotiation_desk.agents.policy import Exchange, SupplierView
 from negotiation_desk.domain.models import Frozen, Offer, Request, Terms
 from negotiation_desk.domain.scoring import buyer_score, is_feasible, target_price
+from negotiation_desk.domain.trades import trade_values
 from negotiation_desk.graph.state import RoundResult
 
 MAX_MODEL_CALLS = 80
@@ -117,6 +118,7 @@ def build_views(
     """What each negotiator may see this round. Competing offers come without names."""
     best = best_offer(tracks, request)
     target = target_price(request, round_, best.terms.unit_price if best else None)
+    worth = trade_values(request)
     return {
         t.supplier_id: SupplierView(
             brief=request.public_brief(),
@@ -128,6 +130,7 @@ def build_views(
             target_price=target,
             history=t.history,
             strategy=strategies.get(t.supplier_id),
+            trade_values=worth,
         )
         for t in tracks
         if t.status == "active" and t.standing

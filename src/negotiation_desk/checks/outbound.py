@@ -7,7 +7,8 @@ from typing import Literal
 from negotiation_desk.checks.numbers import FoundNumber, find_numbers, numbers_in
 from negotiation_desk.domain.models import Frozen, NegotiatorAction, Request, Terms
 from negotiation_desk.domain.scoring import buyer_score, is_feasible
-from negotiation_desk.domain.text import describe
+from negotiation_desk.domain.text import describe, euros
+from negotiation_desk.domain.trades import break_even_price
 
 Rule = Literal["limit", "unknown_number", "leak", "false_claim", "promise", "pointless"]
 
@@ -109,9 +110,14 @@ def _pointless(action: NegotiatorAction, ctx: CheckContext) -> Violation | None:
         return None
     if buyer_score(action.terms, ctx.request) > buyer_score(ctx.supplier_standing, ctx.request):
         return None
+    beat = break_even_price(action.terms, ctx.supplier_standing, ctx.request)
+    advice = (
+        "Accept it or ask for more."
+        if beat is None
+        else f"With these delivery, warranty and payment terms, the unit price must be below {euros(beat)}."
+    )
     return Violation(
-        rule="pointless",
-        feedback="The standing offer is already better for us than this. Accept it or ask for more.",
+        rule="pointless", feedback=f"The standing offer is already better for us than this. {advice}"
     )
 
 

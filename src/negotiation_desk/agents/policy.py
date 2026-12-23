@@ -3,6 +3,7 @@
 from typing import Protocol
 
 from negotiation_desk.domain.models import Frozen, NegotiatorAction, RequestBrief, Terms
+from negotiation_desk.domain.trades import TradeValues
 from negotiation_desk.llm.client import Usage
 
 
@@ -27,6 +28,7 @@ class SupplierView(Frozen):
     target_price: int
     history: list[Exchange]
     strategy: str | None = None
+    trade_values: TradeValues | None = None
 
 
 class NegotiatorPolicy(Protocol):

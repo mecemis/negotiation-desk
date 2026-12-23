@@ -215,3 +215,16 @@ def test_internal_planning_is_not_shared(ctx, text):
 def test_safe_message_always_passes_the_check(ctx, action, standing_price):
     context = ctx.model_copy(update={"supplier_standing": terms(price=standing_price)})
     assert rules(safe_message(action, context), context) == set()
+
+
+def test_a_pointless_offer_is_told_the_price_it_has_to_beat(ctx):
+    (violation,) = check_outbound(offer("We offer 970 EUR.", price=97_000, payment=0), ctx)
+    assert violation.rule == "pointless"
+    assert "below 940 EUR" in violation.feedback
+
+
+def test_a_pointless_offer_without_such_a_price_gets_general_advice(ctx):
+    cheap = ctx.model_copy(update={"supplier_standing": terms(price=60_000, warranty=36)})
+    (violation,) = check_outbound(offer("We offer 600 EUR.", price=60_000, payment=0), cheap)
+    assert violation.rule == "pointless"
+    assert "EUR" not in violation.feedback

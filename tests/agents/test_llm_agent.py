@@ -13,6 +13,7 @@ from negotiation_desk.agents.llm_agent import (
 from negotiation_desk.agents.policy import Exchange, NoStrategy
 from negotiation_desk.checks.numbers import find_numbers
 from negotiation_desk.domain.models import Claim, Terms
+from negotiation_desk.domain.trades import TradeValues
 from tests.fakes import FakeLlm
 
 OFFER = NegotiatorDraft(
@@ -95,3 +96,23 @@ async def test_strategist_sees_the_rejection_reason(view):
 
 async def test_no_strategy_is_free(view):
     assert await NoStrategy().plan({"nordic": view}, None) == ({}, [])
+
+
+async def test_both_agents_are_told_what_terms_are_worth(view):
+    llm = FakeLlm(negotiator=OFFER, strategist=AdviceList(advice=[]))
+    valued = view.model_copy(
+        update={"trade_values": TradeValues(day_faster=800, year_of_warranty=8_000, month_to_pay=4_000)}
+    )
+    await LlmNegotiator(llm).draft(valued, [])
+    await LlmStrategist(llm).plan({"nordic": valued}, None)
+    for name in ("negotiator", "strategist"):
+        prompt = "\n".join(llm.texts(name)[0])
+        assert "one day faster 8 EUR" in prompt
+        assert "12 more months of warranty 80 EUR" in prompt
+        assert "30 more days to pay 40 EUR" in prompt
+
+
+async def test_worth_is_left_out_when_the_price_does_not_matter(view):
+    llm = FakeLlm(negotiator=OFFER)
+    await LlmNegotiator(llm).draft(view.model_copy(update={"trade_values": None}), [])
+    assert "worth" not in llm.texts("negotiator")[0][-1]
