@@ -7,6 +7,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Send, interrupt
 
+from negotiation_desk.agents.intake import read_request
 from negotiation_desk.agents.policy import Exchange
 from negotiation_desk.checks.inbound import screen_reply
 from negotiation_desk.checks.numbers import redact_amounts
@@ -25,8 +26,10 @@ from negotiation_desk.graph.coordinator import (
 )
 from negotiation_desk.graph.round import build_round_graph
 from negotiation_desk.graph.state import Deps, Json, QuoteInput, RoundInput, RoundResult, RunState
+from negotiation_desk.llm.client import Usage
 from negotiation_desk.suppliers.gateway import OrderRequest, SupplierUnavailable
 
+MAX_QUESTIONS = 3
 MAX_REJECTIONS = 2
 EXTRA_ROUNDS = 2
 QUOTE_REQUEST = "Please send us your offer."
@@ -42,13 +45,41 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
     round_graph = build_round_graph(deps)
 
     async def intake(state: RunState) -> Json:
+        usage: list[Usage] = []
+        given = state.get("request")
+        parsed: Request | list[str]
+        if given:
+            parsed = Request.model_validate(given)
+        elif deps.intake_llm:
+            parsed, usage = await read_request(deps.intake_llm, state["request_text"])
+        else:
+            raise RuntimeError("free text needs a model to read it")
+        spent = [u.model_dump(mode="json") for u in usage]
+        if isinstance(parsed, list):
+            return {"questions": parsed, "usage": spent}
         tracks = [SupplierTrack(supplier_id=i) for i in deps.gateway.supplier_ids()]
         return {
+            "request": parsed.model_dump(mode="json"),
+            "questions": [],
             "tracks": [t.model_dump(mode="json") for t in tracks],
             "round": 0,
             "max_rounds": ROUNDS,
             "best_scores": [],
             "rejections": 0,
+            "usage": spent,
+        }
+
+    def after_intake(state: RunState) -> str | list[Send]:
+        if not state["questions"]:
+            return _round_sends(state, *_load(state))
+        return "ask_user" if state.get("asked", 0) < MAX_QUESTIONS else "report"
+
+    async def ask_user(state: RunState) -> Json:
+        # Its own node: a resumed node starts over, and intake would pay for its model call again.
+        reply = str(interrupt({"questions": state["questions"]}))
+        return {
+            "request_text": f"{state['request_text']}\n{reply}",
+            "asked": state.get("asked", 0) + 1,
         }
 
     async def quote(state: QuoteInput) -> Json:
@@ -103,6 +134,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
         best = best_offer(updated, request)
         score = buyer_score(best.terms, request) if best else None
         return {
+            "round": state["round"],
             "tracks": [t.model_dump(mode="json") for t in updated],
             "best_scores": [*state["best_scores"], score],
         }
@@ -174,6 +206,8 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
     async def report(state: RunState) -> Json:
         if state.get("order"):
             return {"outcome": "ordered", "reason": "Approved by the buyer."}
+        if state["questions"]:
+            return {"outcome": "no_deal", "reason": f"Still unclear: {' '.join(state['questions'])}"}
         if state["rejections"] > MAX_REJECTIONS:
             return {"outcome": "no_deal", "reason": f"The proposal was rejected {state['rejections']} times."}
         request, tracks = _load(state)
@@ -181,6 +215,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
 
     graph = StateGraph(RunState)
     graph.add_node("intake", intake)
+    graph.add_node("ask_user", ask_user)
     graph.add_node("quote", quote, input_schema=QuoteInput)
     graph.add_node("negotiate", negotiate, input_schema=RoundInput)
     graph.add_node("collect", collect)
@@ -189,7 +224,8 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
     graph.add_node("order", order)
     graph.add_node("report", report)
     graph.add_edge(START, "intake")
-    graph.add_conditional_edges("intake", lambda s: _round_sends(s, *_load(s)), ["quote"])
+    graph.add_conditional_edges("intake", after_intake, ["quote", "ask_user", "report"])
+    graph.add_edge("ask_user", "intake")
     graph.add_edge("quote", "collect")
     graph.add_edge("negotiate", "collect")
     graph.add_edge("collect", "coordinate")

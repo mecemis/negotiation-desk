@@ -13,3 +13,4 @@ htmlcov/
 *.sqlite-*
 .DS_Store
 .desk/
+.desk/

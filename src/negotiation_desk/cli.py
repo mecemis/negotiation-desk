@@ -1,0 +1,190 @@
+"""The `desk` command."""
+
+import asyncio
+from collections.abc import Coroutine
+from typing import Annotated, Any
+
+import typer
+from langgraph.types import Command, StateSnapshot
+
+from negotiation_desk import doctor as checks
+from negotiation_desk import report, runs
+from negotiation_desk.agents.intake import IntakeDraft, to_request
+from negotiation_desk.graph.state import Json
+from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable
+from negotiation_desk.llm.factory import DEFAULT_MODEL
+from negotiation_desk.suppliers.gateway import SupplierUnavailable
+
+EXIT_REFUSED = 1
+EXIT_SAVED = 2
+
+app = typer.Typer(no_args_is_help=True, add_completion=False, help="AI agents that negotiate a purchase.")
+RunId = Annotated[str, typer.Argument(metavar="RUN", help="For example run-7f3a1c")]
+ModelOption = Annotated[str | None, typer.Option(help="Continue with another model.")]
+
+
+class Refused(Exception):  # noqa: N818
+    """The command makes no sense right now. The message says why."""
+
+
+@app.command()
+def run(
+    text: Annotated[str | None, typer.Argument(help="What you need, in your own words.")] = None,
+    model: Annotated[str, typer.Option(envvar="DESK_MODEL")] = DEFAULT_MODEL,
+    fallback_model: Annotated[str | None, typer.Option(envvar="DESK_FALLBACK_MODEL")] = None,
+    live_wording: Annotated[bool, typer.Option(help="Let the model phrase the suppliers' messages.")] = False,
+    offline: Annotated[bool, typer.Option(help="Negotiate with fixed rules, without any model.")] = False,
+    item: Annotated[str | None, typer.Option()] = None,
+    quantity: Annotated[int | None, typer.Option()] = None,
+    budget: Annotated[str | None, typer.Option(help='Total, for example "200,000 EUR"')] = None,
+    days: Annotated[int | None, typer.Option(help="Latest delivery, in days.")] = None,
+) -> None:
+    """Start a negotiation."""
+    settings = runs.RunSettings(
+        model=model, fallback_model=fallback_model, live_wording=live_wording, offline=offline
+    )
+    draft = IntakeDraft(
+        item=item, quantity=quantity, budget_text=budget, latest_delivery_days=days, emphasis=[]
+    )
+    _run(_start(settings, text, draft))
+
+
+@app.command()
+def answer(run_id: RunId, text: str) -> None:
+    """Answer a question about your request."""
+    _run(_continue(run_id, Command(resume=text), waiting_for="questions"))
+
+
+@app.command()
+def approve(run_id: RunId) -> None:
+    """Accept the recommendation and place the order."""
+    _run(_continue(run_id, Command(resume={"approved": True}), waiting_for="offer"))
+
+
+@app.command()
+def reject(run_id: RunId, reason: Annotated[str, typer.Option(help="What should be better?")]) -> None:
+    """Send the negotiators back for up to two more rounds."""
+    _run(_continue(run_id, Command(resume={"approved": False, "reason": reason}), waiting_for="offer"))
+
+
+@app.command()
+def resume(run_id: RunId, model: ModelOption = None) -> None:
+    """Continue a run that was interrupted."""
+    _run(_resume(run_id, model))
+
+
+@app.command()
+def show(run_id: RunId) -> None:
+    """Show where a run stands."""
+    _run(_show(run_id))
+
+
+@app.command()
+def doctor() -> None:
+    """Check which models you can use. Costs nothing."""
+    for check in asyncio.run(checks.run_checks()):
+        typer.echo(f"  {'ok' if check.ready else '--'}  {check.provider:<11} {check.detail}")
+
+
+def main() -> None:
+    app()
+
+
+def _run(command: Coroutine[Any, Any, None]) -> None:
+    try:
+        asyncio.run(command)
+    except runs.UnknownRun as error:
+        _fail(f"No run called {error} in this folder.")
+    except (Refused, ModelSetupError) as error:
+        _fail(str(error))
+
+
+def _fail(message: str) -> None:
+    typer.echo(message, err=True)
+    raise typer.Exit(EXIT_REFUSED)
+
+
+async def _start(settings: runs.RunSettings, text: str | None, draft: IntakeDraft) -> None:
+    runs.check_models(settings)
+    first: Json = {"settings": settings.model_dump(mode="json"), "request_text": text or ""}
+    parsed = to_request(draft)
+    if not isinstance(parsed, list):
+        first["request"] = parsed.model_dump(mode="json")
+    elif settings.offline:
+        raise Refused(f"Offline mode needs --item, --quantity, --budget and --days. {' '.join(parsed)}")
+    elif not text:
+        raise Refused('Say what you need: desk run "200 laptops, 200,000 EUR, within 3 weeks"')
+    run_id = runs.new_run_id()
+    async with runs.open_desk(settings) as graph:
+        typer.echo(run_id)
+        await _advance(graph, run_id, first | {"run_id": run_id})
+
+
+async def _continue(run_id: str, command: Command[Any], waiting_for: str) -> None:
+    async with runs.open_run(run_id) as graph:
+        snapshot = await graph.aget_state(runs.run_config(run_id))  # type: ignore[arg-type]
+        _refuse_finished(run_id, snapshot)
+        waiting = _waiting(snapshot)
+        if waiting is None:
+            raise Refused(f"{run_id} was stopped on the way. Continue with: desk resume {run_id}")
+        if waiting_for not in waiting:
+            actual = "an answer" if "questions" in waiting else "your approval"
+            wanted = "an answer" if waiting_for == "questions" else "your approval"
+            raise Refused(f"{run_id} is not waiting for {wanted}. It is waiting for {actual}.")
+        await _advance(graph, run_id, command)
+
+
+async def _resume(run_id: str, model: str | None) -> None:
+    async with runs.open_run(run_id, model) as graph:
+        snapshot = await graph.aget_state(runs.run_config(run_id))  # type: ignore[arg-type]
+        _refuse_finished(run_id, snapshot)
+        if _waiting(snapshot) is None:
+            await _advance(graph, run_id, None)
+        else:
+            _print_state(run_id, snapshot)
+
+
+async def _show(run_id: str) -> None:
+    async with runs.open_run(run_id) as graph:
+        snapshot = await graph.aget_state(runs.run_config(run_id))  # type: ignore[arg-type]
+        if snapshot.values.get("tracks"):
+            typer.echo(report.round_text(snapshot.values["round"], snapshot.values["tracks"]) + "\n")
+        _print_state(run_id, snapshot)
+
+
+async def _advance(graph: runs.Graph, run_id: str, start: Any) -> None:
+    """Runs until the graph ends or needs a person, printing each round on the way."""
+    config: Any = runs.run_config(run_id)
+    try:
+        # "sync" writes each checkpoint before the next step, so a crash cannot lose a drafted message.
+        async for update in graph.astream(start, config, stream_mode="updates", durability="sync"):
+            if collected := update.get("collect"):
+                typer.echo("\n" + report.round_text(collected["round"], collected["tracks"]))
+    except (ModelUnavailable, ModelSetupError, SupplierUnavailable) as error:
+        typer.echo(f"\n{error}\nRun saved. Continue with: desk resume {run_id}", err=True)
+        raise typer.Exit(EXIT_SAVED) from error
+    typer.echo("")
+    _print_state(run_id, await graph.aget_state(config))
+
+
+def _refuse_finished(run_id: str, snapshot: StateSnapshot) -> None:
+    if outcome := snapshot.values.get("outcome"):
+        raise Refused(f"{run_id} is already finished: {outcome.replace('_', ' ')}.")
+
+
+def _waiting(snapshot: StateSnapshot) -> Json | None:
+    return next((i.value for task in snapshot.tasks for i in task.interrupts), None)
+
+
+def _print_state(run_id: str, snapshot: StateSnapshot) -> None:
+    state, waiting = snapshot.values, _waiting(snapshot)
+    if state.get("outcome"):
+        typer.echo(report.result_text(state))
+    elif waiting is None:
+        typer.echo(f"Stopped on the way. Continue with: desk resume {run_id}")
+    elif "questions" in waiting:
+        typer.echo(report.questions_text(run_id, waiting["questions"]))
+    else:
+        typer.echo(report.proposal_text(run_id, state, waiting))
+    if cost := report.usage_text(state.get("usage", [])):
+        typer.echo(cost)

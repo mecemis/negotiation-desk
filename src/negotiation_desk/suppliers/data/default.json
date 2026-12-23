@@ -1,0 +1,40 @@
+[
+  {
+    "id": "atlas", "name": "Atlas Trade", "archetype": "cheap-slow",
+    "base_cost": 74000, "standard_days": 35, "min_days": 24, "express_cost_per_day": 900,
+    "warranty_cost_per_year": 4200, "financing_cost_per_30d": 900,
+    "min_margin": 5000, "opening_margin": 17000, "concession": 0.35,
+    "facts": [
+      {"topic": "volume", "text": "We buy directly from the factory, which keeps our prices low but adds shipping time."}
+    ]
+  },
+  {
+    "id": "nordic", "name": "Nordic Supply", "archetype": "flexible",
+    "base_cost": 80000, "standard_days": 18, "min_days": 10, "express_cost_per_day": 450,
+    "warranty_cost_per_year": 1300, "financing_cost_per_30d": 2600,
+    "min_margin": 5500, "opening_margin": 21000, "concession": 0.45,
+    "facts": [
+      {"topic": "payment", "text": "Our cash flow is tight this quarter, so early payment would help us a lot."},
+      {"topic": "warranty", "text": "We run our own repair centre, so a longer warranty costs us very little."}
+    ]
+  },
+  {
+    "id": "vertex", "name": "Vertex Express", "archetype": "fast-premium",
+    "base_cost": 88000, "standard_days": 7, "min_days": 3, "express_cost_per_day": 1500,
+    "warranty_cost_per_year": 2200, "financing_cost_per_30d": 700,
+    "min_margin": 7000, "opening_margin": 24000, "concession": 0.40,
+    "facts": [
+      {"topic": "stock", "text": "The units are already in our warehouse and we would like the space back."},
+      {"topic": "payment", "text": "We are well financed, so waiting for payment is not a problem for us."}
+    ]
+  },
+  {
+    "id": "corvus", "name": "Corvus Systems", "archetype": "stubborn",
+    "base_cost": 82000, "standard_days": 15, "min_days": 9, "express_cost_per_day": 700,
+    "warranty_cost_per_year": 1800, "financing_cost_per_30d": 1100,
+    "min_margin": 9000, "opening_margin": 18000, "concession": 0.15,
+    "facts": [
+      {"topic": "warranty", "text": "Three years of warranty is our standard programme, so extending it is easy for us."}
+    ]
+  }
+]

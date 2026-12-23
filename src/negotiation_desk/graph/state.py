@@ -60,7 +60,10 @@ class RoundState(RoundInput, total=False):
 
 class RunState(TypedDict, total=False):
     run_id: str
+    settings: Json
     request_text: str
+    questions: list[str]
+    asked: int
     request: Json | None
     tracks: list[Json]
     round: int

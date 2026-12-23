@@ -1,0 +1,112 @@
+"""Opens a desk: storage, suppliers, models and the graph, wired together."""
+
+import json
+import secrets
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from importlib import resources
+from pathlib import Path
+from typing import Any
+
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+from langgraph.graph.state import CompiledStateGraph
+
+from negotiation_desk.agents.llm_agent import LlmNegotiator, LlmStrategist
+from negotiation_desk.agents.policy import NoStrategy
+from negotiation_desk.agents.rule_bot import RuleBot
+from negotiation_desk.domain.models import Frozen
+from negotiation_desk.graph.main import build_graph
+from negotiation_desk.graph.state import Deps
+from negotiation_desk.llm.client import LangChainLlm, Llm
+from negotiation_desk.llm.factory import DEFAULT_MODEL, create_model, max_parallel, normalise
+from negotiation_desk.suppliers.economics import SupplierProfile
+from negotiation_desk.suppliers.gateway import ResilientGateway
+from negotiation_desk.suppliers.llm_wording import LlmWording
+from negotiation_desk.suppliers.simulator import SupplierSimulator
+from negotiation_desk.suppliers.wording import TemplateWording, Wording
+
+HOME = Path(".desk")
+Graph = CompiledStateGraph[Any, Any, Any, Any]
+
+
+class RunSettings(Frozen):
+    """Stored with the run, so that later commands continue it the same way."""
+
+    model: str = DEFAULT_MODEL
+    fallback_model: str | None = None
+    live_wording: bool = False
+    offline: bool = False
+
+
+class UnknownRun(Exception):  # noqa: N818
+    """There is no run with this id here."""
+
+
+def new_run_id() -> str:
+    return f"run-{secrets.token_hex(3)}"
+
+
+def run_config(run_id: str) -> dict[str, Any]:
+    return {"configurable": {"thread_id": run_id}}
+
+
+def check_models(settings: RunSettings) -> None:
+    """Fails early on a model name nobody could use."""
+    for spec in (settings.model, settings.fallback_model):
+        if spec and not settings.offline:
+            normalise(spec)
+
+
+def create_llm(settings: RunSettings) -> Llm:
+    fallback = create_model(settings.fallback_model) if settings.fallback_model else None
+    return LangChainLlm(create_model(settings.model), fallback, max_parallel(settings.model))
+
+
+def default_profiles() -> list[SupplierProfile]:
+    raw = resources.files("negotiation_desk.suppliers").joinpath("data", "default.json").read_text("utf-8")
+    return [SupplierProfile.model_validate(p) for p in json.loads(raw)]
+
+
+@asynccontextmanager
+async def open_desk(settings: RunSettings) -> AsyncIterator[Graph]:
+    HOME.mkdir(exist_ok=True)
+    llm = None if settings.offline else create_llm(settings)
+    async with _storage() as saver:
+        yield build_graph(_deps(settings, llm), saver)
+
+
+@asynccontextmanager
+async def open_run(run_id: str, model: str | None = None) -> AsyncIterator[Graph]:
+    """Reopens an existing run with the settings it was started with."""
+    if not (HOME / "checkpoints.sqlite").exists():
+        raise UnknownRun(run_id)
+    async with _storage() as saver:
+        stored = await saver.aget_tuple(run_config(run_id))  # type: ignore[arg-type]
+    if stored is None:
+        raise UnknownRun(run_id)
+    settings = RunSettings.model_validate(stored.checkpoint["channel_values"]["settings"])
+    if model:
+        settings = settings.model_copy(update={"model": model})
+        check_models(settings)
+    async with open_desk(settings) as graph:
+        yield graph
+
+
+@asynccontextmanager
+async def _storage() -> AsyncIterator[AsyncSqliteSaver]:
+    async with AsyncSqliteSaver.from_conn_string(str(HOME / "checkpoints.sqlite")) as saver:
+        yield saver
+
+
+def _deps(settings: RunSettings, llm: Llm | None) -> Deps:
+    wording: Wording = TemplateWording()
+    if llm and settings.live_wording:
+        wording = LlmWording(llm, on_usage=lambda _: None)
+    simulator = SupplierSimulator(HOME / "suppliers.sqlite", default_profiles(), wording)
+    return Deps(
+        gateway=ResilientGateway(simulator, timeout_s=400),
+        negotiator=LlmNegotiator(llm) if llm else RuleBot(),
+        strategist=LlmStrategist(llm) if llm else NoStrategy(),
+        screen_llm=llm,
+        intake_llm=llm,
+    )

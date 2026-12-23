@@ -1,0 +1,158 @@
+import re
+import sqlite3
+
+import pytest
+from typer.testing import CliRunner
+
+from negotiation_desk import runs
+from negotiation_desk.agents.intake import IntakeDraft
+from negotiation_desk.agents.llm_agent import AdviceList, NegotiatorDraft
+from negotiation_desk.checks.inbound import InjectionVerdict
+from negotiation_desk.cli import app
+from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable
+from tests.fakes import FakeLlm
+
+OFFLINE = [
+    "run",
+    "--offline",
+    "--item",
+    "laptops",
+    "--quantity",
+    "200",
+    "--budget",
+    "200.000 €",
+    "--days",
+    "21",
+]
+
+
+@pytest.fixture(autouse=True)
+def workdir(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("DESK_MODEL", raising=False)
+    monkeypatch.delenv("DESK_FALLBACK_MODEL", raising=False)
+    return tmp_path
+
+
+def desk(*args, code=0):
+    result = CliRunner().invoke(app, list(args))
+    assert result.exit_code == code, result.output
+    return result.output
+
+
+def run_id(output) -> str:
+    return re.search(r"run-[0-9a-f]+", output).group()
+
+
+def orders(workdir) -> int:
+    with sqlite3.connect(workdir / ".desk" / "suppliers.sqlite") as db:
+        return db.execute("SELECT count(*) FROM orders").fetchone()[0]
+
+
+def test_offline_run_then_approve_prints_one_order(workdir):
+    output = desk(*OFFLINE)
+    assert "Round 1" in output
+    assert "desk approve" in output
+    assert orders(workdir) == 0
+    approved = desk("approve", run_id(output))
+    assert "PO-" in approved
+    assert orders(workdir) == 1
+
+
+def test_second_approve_exits_1_and_keeps_one_order(workdir):
+    run = run_id(desk(*OFFLINE))
+    desk("approve", run)
+    assert "already finished" in desk("approve", run, code=1)
+    assert "already finished" in desk("reject", run, "--reason", "x", code=1)
+    assert "already finished" in desk("resume", run, code=1)
+    assert orders(workdir) == 1
+
+
+@pytest.mark.parametrize(
+    "command", [["approve"], ["resume"], ["show"], ["reject", "--reason", "x"], ["answer", "x"]]
+)
+def test_unknown_run_exits_1_with_a_message(command, workdir):
+    name, *rest = command
+    assert "No run called run-nope" in desk(name, "run-nope", *rest, code=1)
+    assert not (workdir / ".desk").exists(), "looking up a run must not create files"
+
+
+def test_reject_reopens_the_negotiation(workdir):
+    run = run_id(desk(*OFFLINE))
+    assert "desk approve" in desk("reject", run, "--reason", "Too expensive")
+    assert orders(workdir) == 0
+
+
+def test_answer_to_a_run_that_asked_nothing_is_refused():
+    run = run_id(desk(*OFFLINE))
+    assert "not waiting for an answer" in desk("answer", run, "hello", code=1)
+
+
+def test_resume_of_a_waiting_run_shows_the_proposal_again():
+    run = run_id(desk(*OFFLINE))
+    assert "desk approve" in desk("resume", run)
+    assert "desk approve" in desk("show", run)
+
+
+def test_offline_needs_the_request_as_options():
+    assert "--quantity" in desk("run", "--offline", "200 laptops", code=1)
+
+
+def test_run_without_any_request_explains_itself():
+    assert "desk run" in desk("run", code=1)
+
+
+INTAKE = IntakeDraft(
+    item="laptops", quantity=200, budget_text="240.000 €", latest_delivery_days=21, emphasis=[]
+)
+QUESTION = NegotiatorDraft(kind="ask", message="Is your payment time flexible?", terms=None, claims=[])
+
+
+def use(monkeypatch, llm):
+    monkeypatch.setattr(runs, "create_llm", lambda settings: llm)
+
+
+def answers(**changes):
+    base = {
+        "intake": INTAKE,
+        "negotiator": QUESTION,
+        "strategist": AdviceList(advice=[]),
+        "injection": InjectionVerdict(suspicious=False, reason=""),
+    }
+    return FakeLlm(**(base | changes))
+
+
+def test_model_outage_saves_the_run_and_resume_finishes_it(monkeypatch):
+    use(monkeypatch, answers(negotiator=ModelUnavailable("usage limit reached")))
+    output = desk("run", "200 laptops ...", code=2)
+    run = run_id(output)
+    assert f"Run saved. Continue with: desk resume {run}" in output
+    assert "usage limit reached" in output
+    assert "stopped" in desk("approve", run, code=1)
+
+    healthy = answers()
+    use(monkeypatch, healthy)
+    assert "desk approve" in desk("resume", run)
+    assert healthy.texts("intake") == [], "finished steps are not paid for twice"
+
+
+def test_missing_login_names_the_fix_and_saves_the_run(monkeypatch):
+    use(monkeypatch, answers(intake=ModelSetupError("Open `claude` once and log in.")))
+    output = desk("run", "200 laptops ...", code=2)
+    assert "log in" in output
+    assert "desk resume" in output
+
+
+def test_question_is_shown_and_answered(monkeypatch):
+    unclear = INTAKE.model_copy(update={"latest_delivery_days": None})
+    use(monkeypatch, answers(intake=[unclear, INTAKE]))
+    output = desk("run", "200 laptops ...")
+    assert "deadline" in output
+    assert "desk answer" in output
+    assert "waiting for an answer" in desk("approve", run_id(output), code=1)
+    assert "desk approve" in desk("answer", run_id(output), "three weeks")
+
+
+def test_unusable_model_name_fails_before_a_run_is_created(workdir):
+    assert "Unknown model" in desk("run", "200 laptops", "--model", "gemini:x", code=1)
+    assert not (workdir / ".desk").exists()
