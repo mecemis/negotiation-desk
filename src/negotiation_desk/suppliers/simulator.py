@@ -8,7 +8,7 @@ from pathlib import Path
 
 import aiosqlite
 
-from negotiation_desk.domain.models import OutboundMessage, RequestBrief, SupplierReply
+from negotiation_desk.domain.models import OutboundMessage, RequestBrief, SupplierReply, Terms
 from negotiation_desk.suppliers.economics import SupplierProfile, SupplierState, decide, opening_terms
 from negotiation_desk.suppliers.gateway import OrderConfirmation, OrderRequest
 from negotiation_desk.suppliers.wording import Wording, opening_text
@@ -66,8 +66,7 @@ class SupplierSimulator:
             row = await self._one(db, "SELECT confirmation FROM orders WHERE run_id = ?", order.run_id)
             if row:
                 return OrderConfirmation.model_validate_json(row)
-            state = await self._state(db, order.run_id, order.supplier_id)
-            if state.standing != order.terms:
+            if order.terms not in await self._offered_terms(db, order.run_id, order.supplier_id):
                 raise ValueError(f"terms never agreed with {order.supplier_id}")
             confirmation = OrderConfirmation(
                 order_id=f"PO-{order.run_id}", supplier_id=order.supplier_id, terms=order.terms
@@ -98,6 +97,14 @@ class SupplierSimulator:
     async def _stored_reply(self, db: aiosqlite.Connection, message_id: str) -> SupplierReply | None:
         row = await self._one(db, "SELECT reply FROM replies WHERE message_id = ?", message_id)
         return SupplierReply.model_validate_json(row) if row else None
+
+    @staticmethod
+    async def _offered_terms(db: aiosqlite.Connection, run_id: str, supplier_id: str) -> list[Terms]:
+        """Offers do not expire during a run, so any of them can be ordered."""
+        prefix = f"{run_id}:{supplier_id}:"
+        query = "SELECT reply FROM replies WHERE substr(message_id, 1, length(?)) = ?"
+        async with db.execute(query, (prefix, prefix)) as cursor:
+            return [SupplierReply.model_validate_json(row[0]).terms async for row in cursor]
 
     async def _state(self, db: aiosqlite.Connection, run_id: str, supplier_id: str) -> SupplierState:
         row = await self._one(

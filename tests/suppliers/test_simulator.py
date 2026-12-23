@@ -114,3 +114,11 @@ async def test_concurrent_duplicates_concede_once(sim, brief):
     replies = await asyncio.gather(*(sim.send(message()) for _ in range(5)))
     assert len({r.model_dump_json() for r in replies}) == 1
     assert (await sim.send(message(round_=2))).terms.unit_price == 93_300
+
+
+async def test_an_earlier_offer_can_still_be_ordered(sim, brief):
+    quote = await sim.request_quote("run1", "nordic", brief)
+    counter = await sim.send(message())
+    assert counter.terms != quote.terms
+    order = OrderRequest(run_id="run1", supplier_id="nordic", terms=quote.terms, quantity=200)
+    assert (await sim.place_order(order)).terms == quote.terms

@@ -22,6 +22,13 @@ class Deps:
     intake_llm: Llm | None = None
 
 
+class QuoteInput(TypedDict):
+    run_id: str
+    supplier_id: str
+    round: int
+    request: Json
+
+
 class RoundInput(TypedDict):
     run_id: str
     supplier_id: str
@@ -49,3 +56,23 @@ class RoundState(RoundInput, total=False):
     usage: JsonLog
     events: JsonLog
     result: RoundResult
+
+
+class RunState(TypedDict, total=False):
+    run_id: str
+    request_text: str
+    request: Json | None
+    tracks: list[Json]
+    round: int
+    max_rounds: int
+    best_scores: list[float | None]
+    strategies: dict[str, str]
+    rejections: int
+    rejection_reason: str | None
+    results: JsonLog
+    usage: JsonLog
+    events: JsonLog
+    stop: str | None
+    outcome: Literal["ordered", "no_deal"]
+    reason: str
+    order: Json
