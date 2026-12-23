@@ -116,7 +116,7 @@ async def play(
         return _record(scenario, arm, repeat, NO_MODEL, best_opening(scenario), trace, started), trace
 
     final, rounds, approvals, error = None, 0, 0, None
-    with TemporaryDirectory(dir=workdir, prefix="run-") as folder:
+    with TemporaryDirectory(dir=workdir, prefix="run-", ignore_cleanup_errors=True) as folder:
         simulator = SupplierSimulator(Path(folder, "s.sqlite"), scenario.suppliers, TemplateWording())
         gateway = RecordingGateway(simulator)
         graph = build_graph(_deps(arm, gateway, llm), InMemorySaver())

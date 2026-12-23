@@ -95,7 +95,7 @@ async def run_eval(
                 _append(_transcripts(out), _transcript_line(record, trace))
 
     workers = 1 if max_parallel(model) == 1 else _RUNS_AT_ONCE
-    with TemporaryDirectory(prefix="desk-eval-") as folder:
+    with TemporaryDirectory(prefix="desk-eval-", ignore_cleanup_errors=True) as folder:
         async with asyncio.TaskGroup() as group:
             for _ in range(workers):
                 group.create_task(worker(Path(folder)))

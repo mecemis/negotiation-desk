@@ -1,4 +1,6 @@
+import errno
 import json
+import os
 import sys
 
 import pytest
@@ -93,6 +95,21 @@ async def test_stops_at_max_usd(tmp_path, llm):
     llm()
     summary = await evaluate(tmp_path, arms=["agent"], max_usd=0.003)
     assert summary.partial
+
+
+async def test_a_folder_that_is_still_in_use_does_not_hide_the_reason(tmp_path, llm, monkeypatch):
+    """A stopped run leaves database threads behind that may still write while we clean up."""
+    remove = os.rmdir
+
+    def busy(path, **kwargs):
+        if "run-" in str(path):
+            raise OSError(errno.ENOTEMPTY, "Directory not empty")
+        remove(path, **kwargs)
+
+    monkeypatch.setattr(os, "rmdir", busy)
+    llm()
+    summary = await evaluate(tmp_path, arms=["agent"], max_calls=5)
+    assert "5 calls" in summary.stopped_because
 
 
 async def test_quota_exhausted_keeps_finished_runs_and_does_not_score_the_open_one(tmp_path, llm):
