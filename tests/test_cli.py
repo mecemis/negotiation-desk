@@ -156,3 +156,30 @@ def test_question_is_shown_and_answered(monkeypatch):
 def test_unusable_model_name_fails_before_a_run_is_created(workdir):
     assert "Unknown model" in desk("run", "200 laptops", "--model", "gemini:x", code=1)
     assert not (workdir / ".desk").exists()
+
+
+def test_the_strategist_only_runs_when_asked_for(monkeypatch):
+    plain = answers()
+    use(monkeypatch, plain)
+    desk("run", "200 laptops ...")
+    assert plain.texts("strategist") == []
+
+    coached = answers()
+    use(monkeypatch, coached)
+    run = run_id(desk("run", "200 laptops ...", "--strategist"))
+    planned = len(coached.texts("strategist"))
+    assert planned > 0
+    desk("reject", run, "--reason", "Warranty is too short")
+    assert len(coached.texts("strategist")) > planned, "the run keeps its settings"
+
+
+def test_the_reason_for_a_rejection_reaches_the_negotiators(monkeypatch):
+    llm = answers()
+    use(monkeypatch, llm)
+    run = run_id(desk("run", "200 laptops ..."))
+    before = len(llm.texts("negotiator"))
+    desk("reject", run, "--reason", "Warranty is too short, 240.000 EUR is all we have")
+    later = [texts[-1] for texts in llm.texts("negotiator")[before:]]
+    assert later
+    assert all("Warranty is too short" in text for text in later)
+    assert not any("240" in text for text in later)

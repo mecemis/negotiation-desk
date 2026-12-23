@@ -247,7 +247,14 @@ def _load(state: RunState) -> tuple[Request, list[SupplierTrack]]:
 
 def _round_sends(state: RunState, request: Request, tracks: list[SupplierTrack]) -> list[Send]:
     """One parallel branch per active supplier. A supplier that has not quoted yet is asked again."""
-    views = build_views(tracks, request, state["round"], state["max_rounds"], state.get("strategies") or {})
+    views = build_views(
+        tracks,
+        request,
+        state["round"],
+        state["max_rounds"],
+        state.get("strategies") or {},
+        state.get("rejection_reason"),
+    )
     sends = []
     for track in (t for t in tracks if t.status == "active"):
         base = {"run_id": state["run_id"], "supplier_id": track.supplier_id, "round": state["round"]}

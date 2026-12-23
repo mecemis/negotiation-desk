@@ -1,9 +1,15 @@
+import pytest
+
 from negotiation_desk import doctor
+
+
+@pytest.fixture(autouse=True)
+def no_real_ollama(monkeypatch):
+    monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:1")
 
 
 async def test_reports_every_provider_without_running_a_model(monkeypatch):
     monkeypatch.setenv("PATH", "/nowhere")
-    monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:1")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     checks = {c.provider: c for c in await doctor.run_checks()}

@@ -142,6 +142,8 @@ def _current_turn(view: SupplierView, feedback: list[str]) -> str:
         *(competing or ["- none"]),
         *_worth(view.trade_values),
     ]
+    if view.rejection:
+        lines.append(f"The buyer rejected the last result: {view.rejection}. Fix this, but do not quote it.")
     if view.strategy:
         lines.append(f"Advice from your strategist: {view.strategy}")
     if feedback:

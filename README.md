@@ -55,7 +55,7 @@ Any model of a provider works, for example `--model ollama:gemma3:4b`. The CLI o
 
 | Command | What it does |
 |---|---|
-| `desk run "..."` | Starts a negotiation |
+| `desk run "..."` | Starts a negotiation. With `--strategist`, a second agent coaches the negotiators |
 | `desk answer RUN "..."` | Answers a question about the request |
 | `desk approve RUN` | Places the order |
 | `desk reject RUN --reason "..."` | Reopens the negotiation for up to two rounds |
@@ -75,7 +75,7 @@ Every supplier's costs are known to the simulator, so the best possible deal can
 | **Agent** | **63%** | **+25% (+15% to +34%)** | 0 |
 | Agent with a strategist that coaches every negotiator | 54% | +16% (+8% to +25%) | 0 |
 
-Independent negotiators came out ahead of the coached ones, at about half the price per run. [All results and how to read them](evals/results/README.md).
+Independent negotiators came out ahead of the coached ones, at about half the price per run, so the strategist is [off by default](docs/adr/0004-strategist-is-optional.md). [All results and how to read them](evals/results/README.md).
 
 ```bash
 uv run desk eval --split dev --arms opening,rule_bot            # free
@@ -89,6 +89,7 @@ With `LANGSMITH_API_KEY` set and `uv sync --extra langsmith`, results are also c
 - [Negotiate in rounds in one shared graph](docs/adr/0001-rounds-in-a-shared-graph.md)
 - [Code enforces the limits, not the prompt](docs/adr/0002-code-enforces-limits.md)
 - [The supplier simulator decides in code](docs/adr/0003-simulator-decides-in-code.md)
+- [The strategist is optional](docs/adr/0004-strategist-is-optional.md)
 
 The [design document](docs/superpowers/specs/2026-12-23-negotiation-desk-design.md) has the full picture (in Turkish for now).
 

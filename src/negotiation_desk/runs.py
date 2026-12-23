@@ -36,6 +36,7 @@ class RunSettings(Frozen):
     fallback_model: str | None = None
     live_wording: bool = False
     offline: bool = False
+    strategist: bool = False
 
 
 class UnknownRun(Exception):  # noqa: N818
@@ -106,7 +107,7 @@ def _deps(settings: RunSettings, llm: Llm | None) -> Deps:
     return Deps(
         gateway=ResilientGateway(simulator, timeout_s=400),
         negotiator=LlmNegotiator(llm) if llm else RuleBot(),
-        strategist=LlmStrategist(llm) if llm else NoStrategy(),
+        strategist=LlmStrategist(llm) if llm and settings.strategist else NoStrategy(),
         screen_llm=llm,
         intake_llm=llm,
     )

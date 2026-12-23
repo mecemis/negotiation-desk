@@ -29,6 +29,7 @@ class SupplierView(Frozen):
     history: list[Exchange]
     strategy: str | None = None
     trade_values: TradeValues | None = None
+    rejection: str | None = None  # why the buyer turned down the last result, without amounts
 
 
 class NegotiatorPolicy(Protocol):

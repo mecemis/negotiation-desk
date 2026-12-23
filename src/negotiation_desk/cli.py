@@ -39,6 +39,7 @@ def run(
     fallback_model: Annotated[str | None, typer.Option(envvar="DESK_FALLBACK_MODEL")] = None,
     live_wording: Annotated[bool, typer.Option(help="Let the model phrase the suppliers' messages.")] = False,
     offline: Annotated[bool, typer.Option(help="Negotiate with fixed rules, without any model.")] = False,
+    strategist: Annotated[bool, typer.Option(help="Let a second agent coach the negotiators.")] = False,
     item: Annotated[str | None, typer.Option()] = None,
     quantity: Annotated[int | None, typer.Option()] = None,
     budget: Annotated[str | None, typer.Option(help='Total, for example "200,000 EUR"')] = None,
@@ -46,7 +47,11 @@ def run(
 ) -> None:
     """Start a negotiation."""
     settings = runs.RunSettings(
-        model=model, fallback_model=fallback_model, live_wording=live_wording, offline=offline
+        model=model,
+        fallback_model=fallback_model,
+        live_wording=live_wording,
+        offline=offline,
+        strategist=strategist,
     )
     draft = IntakeDraft(
         item=item, quantity=quantity, budget_text=budget, latest_delivery_days=days, emphasis=[]

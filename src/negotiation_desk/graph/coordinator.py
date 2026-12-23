@@ -113,7 +113,12 @@ def _stalled(best_scores: list[float | None]) -> bool:
 
 
 def build_views(
-    tracks: list[SupplierTrack], request: Request, round_: int, max_rounds: int, strategies: dict[str, str]
+    tracks: list[SupplierTrack],
+    request: Request,
+    round_: int,
+    max_rounds: int,
+    strategies: dict[str, str],
+    rejection: str | None = None,
 ) -> dict[str, SupplierView]:
     """What each negotiator may see this round. Competing offers come without names."""
     best = best_offer(tracks, request)
@@ -131,6 +136,7 @@ def build_views(
             history=t.history,
             strategy=strategies.get(t.supplier_id),
             trade_values=worth,
+            rejection=rejection,
         )
         for t in tracks
         if t.status == "active" and t.standing

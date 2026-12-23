@@ -28,7 +28,7 @@
 <text x="540" y="202" font-size="11" font-weight="700" fill="#17705E" text-anchor="start" letter-spacing="0.8">CODE + LLM</text>
 <text x="540" y="224" font-size="17" font-weight="650" fill="#1F2430" text-anchor="start" >Coordinator</text>
 <text x="540" y="244" font-size="13" font-weight="400" fill="#5C6270" text-anchor="start" >Code scores and decides to stop</text>
-<text x="540" y="261" font-size="13" font-weight="400" fill="#5C6270" text-anchor="start" >LLM writes the strategy</text>
+<text x="540" y="261" font-size="13" font-weight="400" fill="#5C6270" text-anchor="start" >LLM strategist is optional</text>
 <rect x="844" y="180" width="184" height="104" rx="12" fill="#FFF0D6" stroke="#D98A17" stroke-width="1.6"/>
 <text x="860" y="202" font-size="11" font-weight="700" fill="#935700" text-anchor="start" letter-spacing="0.8">YOU</text>
 <text x="860" y="224" font-size="17" font-weight="650" fill="#1F2430" text-anchor="start" >Approval</text>
@@ -75,7 +75,7 @@
 <rect x="240" y="575" width="257" height="20" rx="4" fill="#FFFFFF"/>
 <text x="368" y="589" font-size="13" font-weight="550" fill="#1F2430" text-anchor="middle" >problem found: rewrite, max 2 times</text>
 <path d="M590 284V358H214V472" fill="none" stroke="#4A5060" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
-<text x="402" y="350" font-size="13" font-weight="550" fill="#1F2430" text-anchor="middle" >strategy for each supplier</text>
+<text x="402" y="350" font-size="13" font-weight="550" fill="#1F2430" text-anchor="middle" >target for each supplier</text>
 <path d="M1082 474V358H694V286" fill="none" stroke="#4A5060" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
 <text x="888" y="350" font-size="13" font-weight="550" fill="#1F2430" text-anchor="middle" >offers from this round</text>
 <text x="72" y="644" font-size="14" font-weight="500" fill="#1F2430" text-anchor="start" >Your budget cap stays above this line, in code. The negotiator only sees a target price.</text>
