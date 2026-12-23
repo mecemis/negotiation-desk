@@ -167,6 +167,9 @@ def test_the_quantity_is_not_a_leak_when_it_equals_the_unit_cap(ctx, request_):
         "Do you have any other offer for us?",
         "Is that an offer I can show to my team?",
         "We would have to get a better price to continue.",
+        "We would like to have a lower price.",
+        "Your offer is above what we can pay.",
+        "We received your more attractive proposal.",
     ],
 )
 def test_ordinary_questions_are_not_claims(ctx, text):
@@ -181,6 +184,11 @@ def test_ordinary_questions_are_not_claims(ctx, text):
         "We already have a cheaper offer.",
         "We've received a better quote.",
         "I have a lower bid on my desk.",
+        "Somebody else quoted us less.",
+        "We were offered less for the same terms.",
+        "We are looking at a more attractive proposal.",
+        "This is not the cheapest offer we have.",
+        "You are above what others ask.",
     ],
 )
 def test_mentions_of_other_offers_are_claims(ctx, text):

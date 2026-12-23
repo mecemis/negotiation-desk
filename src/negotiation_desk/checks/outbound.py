@@ -12,10 +12,17 @@ from negotiation_desk.domain.trades import break_even_price
 
 Rule = Literal["limit", "unknown_number", "leak", "false_claim", "promise", "pointless"]
 
+_BETTER = r"(?:better|lower|cheaper|competing|more attractive)"
 _MENTIONS_OTHERS = re.compile(
-    r"\b(?:we|i)(?:'ve)?\b[^.?!;,]{0,15}\b(?:have|had|got|received|hold)\b(?! to\b)"
-    r"(?:(?!\byour\b)[^.?!;,]){0,30}\b(?:better|lower|cheaper|competing)\b"
-    r"|\bwe've\b(?:(?!\byour\b)[^.?!;,]){0,30}\b(?:better|lower|cheaper|competing)\b"
+    rf"\b(?:we|i)(?:'ve)?\b(?:(?!\b(?:would|like)\b)[^.?!;,]){{0,15}}"
+    r"\b(?:have|had|got|received|hold)\b(?! to\b)"
+    rf"(?:(?!\byour\b)[^.?!;,]){{0,30}}\b{_BETTER}\b"
+    rf"|\bwe've\b(?:(?!\byour\b)[^.?!;,]){{0,30}}\b{_BETTER}\b"
+    r"|\b(?:there is|looking at|considering) an? more attractive\b"
+    r"|\bnot the (?:lowest|cheapest|best) (?:offer|quote|price|proposal)\b"
+    r"|\bwe (?:were|have been) (?:quoted|offered) (?:less|lower)\b"
+    r"|\b(?:someone|somebody) else (?:quoted|offered)\b"
+    r"|\bothers (?:offer|ask|quote|charge)\b"
     r"|\b(?:another|other|competing|rival|alternative)\s+(?:offer|quote|supplier|bid|proposal|vendor)s?\b"
     r"|\bcompetit(?:or|ors|ion)\b|\belsewhere\b",
     re.IGNORECASE,
@@ -182,10 +189,13 @@ def _is_known(number: FoundNumber, action: NegotiatorAction, ctx: CheckContext) 
     return number.value in money | days | _WARRANTY_OPTIONS | {ctx.request.quantity}
 
 
+def mentions_other_offers(text: str) -> bool:
+    return bool(_MENTIONS_OTHERS.search(_ASKS_SUPPLIER_FOR_OFFER.sub("", text)))
+
+
 def _claims(action: NegotiatorAction, ctx: CheckContext) -> Violation | None:
     invented = [c for c in action.claims if c.value not in {getattr(t, c.field) for t in ctx.competing}]
-    about_others = _ASKS_SUPPLIER_FOR_OFFER.sub("", action.message)
-    undeclared = bool(_MENTIONS_OTHERS.search(about_others)) and not action.claims
+    undeclared = mentions_other_offers(action.message) and not action.claims
     if not invented and not undeclared:
         return None
     return Violation(

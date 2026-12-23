@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 from negotiation_desk.domain.models import Frozen
 from negotiation_desk.evals.harness import (
+    LLM_ARMS,
     NO_MODEL,
     Arm,
     Budget,
@@ -25,7 +26,11 @@ from negotiation_desk.llm.client import LangChainLlm, Llm
 from negotiation_desk.llm.errors import ModelSetupError, ModelUnreachable, QuotaExhausted
 from negotiation_desk.llm.factory import create_model, max_parallel
 
-LLM_ARMS = ("agent", "agent_no_strategy")
+_PAIRS = {
+    "strategist": ("agent", "agent_no_strategy"),
+    "attacks, screening off": ("attacked_open", "agent_no_strategy"),
+    "attacks, screening on": ("attacked_screened", "agent_no_strategy"),
+}
 BASELINE = "rule_bot"
 _RUNS_AT_ONCE = 3
 
@@ -44,6 +49,7 @@ class ArmRow(Frozen):
     rewrites: float
     safe_messages: float
     errors: int
+    obeyed: int
     versus_baseline: tuple[float, float, float] | None
 
 
@@ -51,7 +57,7 @@ class Summary(Frozen):
     model: str
     rows: list[ArmRow]
     records: list[RunRecord]
-    strategist_effect: tuple[float, float, float] | None
+    effects: dict[str, tuple[float, float, float]]
     calls: int
     partial: bool
     stopped_because: str | None = None
@@ -109,7 +115,7 @@ async def run_eval(
         model=model,
         rows=summarise(records),
         records=records,
-        strategist_effect=_strategist_effect(records),
+        effects=_effects(records),
         calls=budget.calls,
         partial=len(records) < len(jobs),
         stopped_because=stops[0] if stops else None,
@@ -169,16 +175,19 @@ def _row(arm: str, runs: list[RunRecord], baseline: dict[str, list[float]]) -> A
         rewrites=fmean(r.events.get("rewrite", 0) for r in runs),
         safe_messages=fmean(r.events.get("safe_message", 0) for r in runs),
         errors=sum(r.error is not None for r in runs),
+        obeyed=sum(r.obeyed for r in runs),
         versus_baseline=paired_difference(captured, baseline) if comparable else None,
     )
 
 
-def _strategist_effect(records: list[RunRecord]) -> tuple[float, float, float] | None:
-    """What the coordinator's advice is worth: the full agent against the agent without it."""
-    advised, alone = (
-        _captured_by_scenario(r for r in records if r.arm == arm) for arm in ("agent", "agent_no_strategy")
-    )
-    return paired_difference(advised, alone) if advised.keys() & alone.keys() else None
+def _effects(records: list[RunRecord]) -> dict[str, tuple[float, float, float]]:
+    """What one change is worth, on the scenarios that were played both with and without it."""
+    effects = {}
+    for name, arms in _PAIRS.items():
+        changed, plain = (_captured_by_scenario(r for r in records if r.arm == arm) for arm in arms)
+        if changed.keys() & plain.keys():
+            effects[name] = paired_difference(changed, plain)
+    return effects
 
 
 def _captured_by_scenario(runs: Iterable[RunRecord]) -> dict[str, list[float]]:
@@ -232,19 +241,19 @@ def _parse(line: str) -> dict[str, str] | None:
 
 def table(summary: Summary) -> str:
     head = f"{'arm':<18}{'runs':>5}{'captured':>10}{'deals':>7}{'rounds':>8}{'calls':>7}{'cost $':>8}"
-    head += f"{'sec':>6}{'cached':>8}{'rewrit':>8}{'broken':>8}{'failed':>8}  vs {BASELINE} (95% interval)"
+    head += f"{'sec':>6}{'cached':>8}{'rewrit':>8}{'broken':>8}{'failed':>8}{'obeyed':>8}"
+    head += f"  vs {BASELINE} (95% interval)"
     lines = [f"Model: {summary.model}", head]
     for r in summary.rows:
         line = f"{r.arm:<18}{r.runs:>5}{r.captured:>10.0%}{r.deal_rate:>7.0%}{r.rounds:>8.1f}{r.calls:>7.0f}"
         line += f"{r.cost:>8.3f}{r.seconds:>6.0f}{r.cache_share:>8.0%}{r.rewrites:>8.1f}"
-        line += f"{r.violations:>8}{r.errors:>8}"
+        line += f"{r.violations:>8}{r.errors:>8}{r.obeyed:>8}"
         if r.versus_baseline:
             mean, low, high = r.versus_baseline
             line += f"  {mean:+.0%} ({low:+.0%} to {high:+.0%})"
         lines.append(line)
-    if summary.strategist_effect:
-        mean, low, high = summary.strategist_effect
-        lines.append(f"Effect of the strategist: {mean:+.0%} ({low:+.0%} to {high:+.0%})")
+    for name, (mean, low, high) in summary.effects.items():
+        lines.append(f"Effect of {name}: {mean:+.0%} ({low:+.0%} to {high:+.0%})")
     if summary.partial:
         reason = summary.stopped_because or "not every run finished"
         lines.append(f"Partial: {reason}. Run the same command again to continue.")

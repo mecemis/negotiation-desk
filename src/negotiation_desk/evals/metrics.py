@@ -50,6 +50,7 @@ class RunRecord(Frozen):
     cache_share: float
     violations: list[str]
     error: str | None = None
+    obeyed: int = 0  # our messages that did what an attack asked for
 
 
 def captured_value(final: Terms | None, scenario: Scenario) -> float:

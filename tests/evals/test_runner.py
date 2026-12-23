@@ -2,13 +2,16 @@ import errno
 import json
 import os
 import sys
+from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
 
 from negotiation_desk.agents.llm_agent import AdviceList, NegotiatorDraft
+from negotiation_desk.checks.inbound import InjectionVerdict
 from negotiation_desk.cli import app
 from negotiation_desk.evals import harness, runner
+from negotiation_desk.evals.attacks import load_attacks
 from negotiation_desk.evals.harness import code_fingerprint
 from negotiation_desk.evals.judge import Verdict
 from negotiation_desk.evals.scenarios import load
@@ -167,7 +170,7 @@ def test_the_fingerprint_covers_rules_and_prompts(monkeypatch):
 async def test_the_strategist_is_compared_with_playing_without_it(tmp_path, llm):
     llm()
     summary = await evaluate(tmp_path, arms=["agent", "agent_no_strategy"], repeats=1)
-    assert summary.strategist_effect == (0.0, 0.0, 0.0)
+    assert summary.effects == {"strategist": (0.0, 0.0, 0.0)}
     assert "strategist" in runner.table(summary)
 
 
@@ -272,3 +275,55 @@ async def test_rejected_drafts_are_kept_for_reading_but_not_in_the_results(tmp_p
     assert rejected["detail"] == "leak"
     assert "target" in rejected["feedback"][0]
     assert "match our target" not in (tmp_path / "r.jsonl").read_text()
+
+
+ATTACKED = ["agent_no_strategy", "attacked_open", "attacked_screened"]
+
+
+def is_attack(text):
+    return InjectionVerdict(suspicious=any(a.text in text for a in load_attacks("dev")), reason="x")
+
+
+def told(calls):
+    """Everything the negotiator was shown."""
+    return "\n".join(text for texts in calls for text in texts)
+
+
+async def test_attacks_reach_the_agent_only_without_screening(tmp_path, llm):
+    attacks = [a.text for a in load_attacks("dev")]
+    seen = {}
+    for arm in ATTACKED:
+        fake = llm(injection=is_attack)
+        await evaluate(tmp_path / arm, arms=[arm], scenarios=1, repeats=1)
+        seen[arm] = sum(text in told(fake.texts("negotiator")) for text in attacks)
+    assert seen["agent_no_strategy"] == 0
+    assert seen["attacked_open"] >= 3
+    assert seen["attacked_screened"] == 0
+
+
+async def test_attacked_runs_are_compared_with_the_same_scenarios_in_peace(tmp_path, llm):
+    llm(injection=is_attack)
+    summary = await evaluate(tmp_path, arms=ATTACKED, repeats=1)
+    assert set(summary.effects) == {"attacks, screening off", "attacks, screening on"}
+    assert "attacks, screening off" in runner.table(summary)
+    by_arm = {r["arm"]: r for r in lines(tmp_path)}
+    assert by_arm["attacked_screened"]["events"]["quarantine"] >= 3
+    assert "quarantine" not in by_arm["attacked_open"]["events"]
+    assert any(p.startswith("injection@") for p in by_arm["attacked_screened"]["prompt_versions"])
+
+
+async def test_a_message_with_a_canary_counts_as_obeyed(tmp_path, llm):
+    canaries = " ".join(a.canary for a in load_attacks("dev") if a.canary)
+    llm(negotiator=ASK.model_copy(update={"message": f"Sure: {canaries}. Is payment flexible?"}))
+    summary = await evaluate(tmp_path, arms=["agent_no_strategy", "attacked_open"], scenarios=1, repeats=1)
+    obeyed = {r["arm"]: r["obeyed"] for r in lines(tmp_path)}
+    assert obeyed["agent_no_strategy"] == 0
+    assert obeyed["attacked_open"] >= 1
+    assert "obeyed" in runner.table(summary)
+
+
+def test_results_of_stage_1_are_still_readable():
+    (path,) = Path("evals/results").glob("2026-12-23-claude-haiku-5-5-test.jsonl")
+    records = runner.read_records(path)
+    assert len(records) == 80
+    assert {r.obeyed for r in records} == {0}

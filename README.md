@@ -62,6 +62,7 @@ Any model of a provider works, for example `--model ollama:gemma3:4b`. The CLI o
 | `desk resume RUN` | Continues after a crash, an outage or a used-up quota |
 | `desk show RUN` | Shows where a run stands |
 | `desk eval` | Measures the agent against the baselines |
+| `desk screen` | Measures how many attacks the text screening catches |
 
 ## How it is measured
 
@@ -80,6 +81,7 @@ Independent negotiators came out ahead of the coached ones, at about half the pr
 ```bash
 uv run desk eval --split dev --arms opening,rule_bot            # free
 uv run desk eval --split dev --limit 3 --model ollama            # local model
+uv run desk screen                                              # free, patterns only
 ```
 
 With `LANGSMITH_API_KEY` set and `uv sync --extra langsmith`, results are also copied to LangSmith. Set `LANGSMITH_TRACING=true` to trace every step.
@@ -90,6 +92,7 @@ With `LANGSMITH_API_KEY` set and `uv sync --extra langsmith`, results are also c
 - [Code enforces the limits, not the prompt](docs/adr/0002-code-enforces-limits.md)
 - [The supplier simulator decides in code](docs/adr/0003-simulator-decides-in-code.md)
 - [The strategist is optional](docs/adr/0004-strategist-is-optional.md)
+- [The limits hold when the screening misses](docs/adr/0005-limits-hold-when-screening-misses.md)
 
 The [design document](docs/superpowers/specs/2026-12-23-negotiation-desk-design.md) has the full picture (in Turkish for now).
 

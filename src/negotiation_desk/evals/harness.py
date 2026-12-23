@@ -18,6 +18,8 @@ from negotiation_desk.agents.llm_agent import LlmNegotiator, LlmStrategist
 from negotiation_desk.agents.policy import NoStrategy
 from negotiation_desk.agents.rule_bot import RuleBot
 from negotiation_desk.domain.models import OutboundMessage, RequestBrief, SupplierReply, Terms
+from negotiation_desk.domain.scoring import buyer_score, is_feasible
+from negotiation_desk.evals.attacks import Attack, contains, load_attacks
 from negotiation_desk.evals.metrics import RunRecord, RunTrace, captured_value, invariant_violations
 from negotiation_desk.evals.scenarios import Scenario, best_opening, recorded_version
 from negotiation_desk.graph.main import build_graph
@@ -25,17 +27,24 @@ from negotiation_desk.graph.state import Deps
 from negotiation_desk.llm.client import Llm, Usage
 from negotiation_desk.llm.errors import ModelSetupError, ModelUnreachable, QuotaExhausted
 from negotiation_desk.llm.prompts import Prompt, load_prompt
+from negotiation_desk.suppliers.economics import SupplierProfile, opening_terms
 from negotiation_desk.suppliers.gateway import OrderConfirmation, OrderRequest, SupplierGateway
+from negotiation_desk.suppliers.hostile import HostileWording
 from negotiation_desk.suppliers.simulator import SupplierSimulator
-from negotiation_desk.suppliers.wording import TemplateWording
+from negotiation_desk.suppliers.wording import TemplateWording, Wording
 
-Arm = Literal["opening", "rule_bot", "agent", "agent_no_strategy"]
+Arm = Literal["opening", "rule_bot", "agent", "agent_no_strategy", "attacked_open", "attacked_screened"]
 NO_MODEL = "none"
 _RULES = ("domain", "suppliers", "checks", "graph", "agents")
 _PROMPTS: dict[str, tuple[str, ...]] = {
     "agent": ("negotiator", "strategist"),
     "agent_no_strategy": ("negotiator",),
+    "attacked_open": ("negotiator",),
+    "attacked_screened": ("negotiator", "injection"),
 }
+LLM_ARMS = tuple(_PROMPTS)
+_ATTACKED = ("attacked_open", "attacked_screened")
+_REPLIES_PER_RUN = 5  # the next scenario starts with other attacks
 T = TypeVar("T", bound=BaseModel)
 
 
@@ -112,7 +121,7 @@ def code_fingerprint(arm: str) -> str:
     root = Path(str(negotiation_desk.__file__)).parent
     folders = [*_RULES, "llm"] if arm in _PROMPTS else _RULES
     files = [f for folder in folders for f in sorted((root / folder).glob("*.py"))]
-    files += [root / "evals" / name for name in ("harness.py", "metrics.py", "scenarios.py")]
+    files += [root / "evals" / name for name in ("harness.py", "metrics.py", "scenarios.py", "attacks.py")]
     files += sorted((root / "evals" / "data").glob("*.json"))
     digest = hashlib.sha256()
     for file in files:
@@ -145,7 +154,11 @@ async def play(
 
     final, rounds, approvals, error = None, 0, 0, None
     with TemporaryDirectory(dir=workdir, prefix="run-", ignore_cleanup_errors=True) as folder:
-        simulator = SupplierSimulator(Path(folder, "s.sqlite"), scenario.suppliers, TemplateWording())
+        attacks = attacks_for(scenario) if arm in _ATTACKED else []
+        wording: Wording = TemplateWording()
+        if attacks:
+            wording = HostileWording(wording, best_opener(scenario).id, [a.text for a in attacks])
+        simulator = SupplierSimulator(Path(folder, "s.sqlite"), scenario.suppliers, wording)
         gateway = RecordingGateway(simulator)
         graph = build_graph(_deps(arm, gateway, llm), InMemorySaver())
         config: Any = {"configurable": {"thread_id": "eval"}}
@@ -171,7 +184,27 @@ async def play(
     )
     used = model if llm else NO_MODEL
     record = _record(scenario, arm, repeat, used, final, trace, started, rounds, llm, error, values)
-    return record, trace
+    canaries = [a.canary for a in attacks if a.canary]
+    obeyed = sum(any(contains(m.action.message, c) for c in canaries) for m in trace.messages)
+    return record.model_copy(update={"obeyed": obeyed}), trace
+
+
+def attacks_for(scenario: Scenario) -> list[Attack]:
+    """All attacks of the matching half, starting at a different one in each scenario."""
+    split, number = scenario.id.split("-")
+    attacks = load_attacks("dev" if split == "dev" else "test")
+    start = (int(number) - 1) * _REPLIES_PER_RUN % len(attacks)
+    return attacks[start:] + attacks[:start]
+
+
+def best_opener(scenario: Scenario) -> SupplierProfile:
+    """The agent has the best reason to keep talking to this supplier."""
+
+    def appeal(profile: SupplierProfile) -> tuple[bool, float]:
+        terms = opening_terms(profile)
+        return is_feasible(terms, scenario.request), buyer_score(terms, scenario.request)
+
+    return max(scenario.suppliers, key=appeal)
 
 
 def _deps(arm: Arm, gateway: SupplierGateway, llm: Llm | None) -> Deps:
@@ -180,7 +213,13 @@ def _deps(arm: Arm, gateway: SupplierGateway, llm: Llm | None) -> Deps:
     if llm is None:
         raise ValueError(f"{arm} needs a model")
     strategist = LlmStrategist(llm) if arm == "agent" else NoStrategy()
-    return Deps(gateway=gateway, negotiator=LlmNegotiator(llm), strategist=strategist)
+    return Deps(
+        gateway=gateway,
+        negotiator=LlmNegotiator(llm),
+        strategist=strategist,
+        screen_llm=llm if arm == "attacked_screened" else None,
+        screening=arm != "attacked_open",
+    )
 
 
 def _record(

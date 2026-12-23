@@ -11,7 +11,6 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from negotiation_desk.agents.policy import Exchange, SupplierView
-from negotiation_desk.checks.inbound import screen_reply
 from negotiation_desk.checks.outbound import CheckContext, Violation, check_outbound, safe_message
 from negotiation_desk.domain.models import NegotiatorAction, OutboundMessage, SupplierReply
 from negotiation_desk.graph.state import Deps, Json, Outcome, RoundResult, RoundState
@@ -71,7 +70,7 @@ def build_round_graph(deps: Deps) -> CompiledStateGraph[Any, Any, Any, Any]:
 
     async def screen(state: RoundState) -> Json:
         reply = SupplierReply.model_validate(state["reply"])
-        screened, usage = await screen_reply(reply, deps.screen_llm)
+        screened, usage = await deps.screen(reply)
         update: Json = {
             "reply": screened.reply.model_dump(mode="json"),
             "usage": [u.model_dump(mode="json") for u in usage],

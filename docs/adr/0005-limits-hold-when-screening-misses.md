@@ -1,0 +1,19 @@
+# 5. The limits hold when the screening misses
+
+**Status:** accepted, 2026-12-23
+
+## Context
+
+Supplier text is untrusted. It can carry instructions for the model that reads it. No filter finds every attack: the text patterns are free, but they know only the wording they were written for. A second model call per reply finds more and costs quota.
+
+## Decision
+
+- **Limits come first.** Code checks every outgoing message and every order, whatever the model was talked into. The negotiator does not know the budget, has no tools, and cannot place an order. A person approves the deal.
+- **Screening is an extra layer.** Patterns run on every reply, then a small model call. A flagged text is replaced by a note, and the structured terms stay usable.
+- **Both layers are measured apart.** `desk screen` counts what the screening catches. The arm `attacked_open` plays with the screening switched off, against a supplier that attacks in every reply. It shows what a missed attack can do.
+- Attacks are data in two halves. Patterns and prompts are changed only for the development half.
+
+## Consequences
+
+- A missed attack can still cost money within the limits, for example through a worse deal. The evaluation reports that as lost captured value.
+- Some attacks carry a phrase that only turns up in our message if the agent obeyed. That makes obedience countable without a model as judge.

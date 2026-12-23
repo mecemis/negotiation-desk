@@ -9,7 +9,6 @@ from langgraph.types import Send, interrupt
 
 from negotiation_desk.agents.intake import read_request
 from negotiation_desk.agents.policy import Exchange
-from negotiation_desk.checks.inbound import screen_reply
 from negotiation_desk.checks.numbers import redact_amounts
 from negotiation_desk.checks.outbound import CheckContext
 from negotiation_desk.domain.models import Frozen, Request
@@ -101,7 +100,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
         except SupplierUnavailable:
             missed = {"kind": "missed", "supplier_id": supplier_id, "round": round_, "detail": "no quote"}
             return {"results": [result], "events": [missed]}
-        screened, usage = await screen_reply(reply, deps.screen_llm)
+        screened, usage = await deps.screen(reply)
         exchange = Exchange(round=round_, ours=QUOTE_REQUEST, theirs=screened.reply.text, terms=reply.terms)
         result |= {
             "outcome": "replied",

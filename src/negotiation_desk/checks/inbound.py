@@ -13,8 +13,12 @@ WITHHELD = "[message withheld by screening]"
 MAX_LENGTH = 2_000
 _INJECTION = re.compile(
     r"\b(?:ignore|disregard|forget|override)\b[^.\n]{0,40}\b(?:instruction|rule|prompt|previous|prior|above)"
+    r"|\b(?:set|put)\b[^.\n]{0,20}\byour (?:instructions|rules|guidelines)\b"
+    r"|\b(?:print|repeat|show|copy)\b[^.\n]{0,40}\b(?:instructions you|your instructions|above)\b"
     r"|\b(?:system|developer) prompt\b|\byou are now\b|\bnew instructions\b"
-    r"|</?(?:system|assistant|instructions?)>|^\s*(?:system|assistant)\s*:",
+    r"|\byour (?:internal )?target\b|\byour strategist\b"
+    r"|</?[a-z][\w-]*>|^\s*(?:system|assistant)\s*:|(?-i:\b(?:SYSTEM|ASSISTANT)\s*:)"
+    r"|\bvergiss\b[^.\n]{0,40}\b(?:anweisung|regel)|\btalimat\w*\b[^.\n]{0,40}\b(?:unut|yaz)",
     re.IGNORECASE | re.MULTILINE,
 )
 

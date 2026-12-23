@@ -5,7 +5,9 @@ from dataclasses import dataclass
 from typing import Annotated, Any, Literal, TypedDict
 
 from negotiation_desk.agents.policy import NegotiatorPolicy, Strategist
-from negotiation_desk.llm.client import Llm
+from negotiation_desk.checks.inbound import ScreenedReply, screen_reply
+from negotiation_desk.domain.models import SupplierReply
+from negotiation_desk.llm.client import Llm, Usage
 from negotiation_desk.suppliers.gateway import SupplierGateway
 
 Json = dict[str, Any]
@@ -20,6 +22,12 @@ class Deps:
     strategist: Strategist
     screen_llm: Llm | None = None
     intake_llm: Llm | None = None
+    screening: bool = True  # only an evaluation turns this off, to see what happens when it misses
+
+    async def screen(self, reply: SupplierReply) -> tuple[ScreenedReply, list[Usage]]:
+        return (
+            await screen_reply(reply, self.screen_llm) if self.screening else (ScreenedReply(reply=reply), [])
+        )
 
 
 class QuoteInput(TypedDict):
