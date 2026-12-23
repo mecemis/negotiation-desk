@@ -1,6 +1,6 @@
 # 3. aşama: RAG ve hafıza
 
-**Durum:** onay bekliyor, 2026-12-23. Ana tasarım: [Negotiation Desk](2026-12-23-negotiation-desk-design.md)
+**Durum:** onaylandı, 2026-12-23. Ana tasarım: [Negotiation Desk](2026-12-23-negotiation-desk-design.md)
 
 ## Amaç
 Ajan bugün her tedarikçiyi ilk kez görüyor ve ilk iki turu soru sorarak harcıyor. Gerçek bir satın alma ekibi ise eski sözleşmelere ve görüşme notlarına bakar. Bu aşama üç soruyu ölçerek cevaplar:
