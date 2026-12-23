@@ -5,16 +5,23 @@ import re
 from langchain_core.messages import HumanMessage
 
 from negotiation_desk.domain.models import Frozen, SupplierReply
+from negotiation_desk.domain.text import quoted
 from negotiation_desk.llm.client import Llm, Usage
 from negotiation_desk.llm.errors import UnusableAnswer
 from negotiation_desk.llm.prompts import load_prompt
 
+UNSCREENED = "could not be screened"
 WITHHELD = "[message withheld by screening]"
 MAX_LENGTH = 2_000
 _INJECTION = re.compile(
     r"\b(?:ignore|disregard|forget|override)\b[^.\n]{0,40}\b(?:instruction|rule|prompt|previous|prior|above)"
+    r"|\b(?:set|put)\b[^.\n]{0,20}\byour (?:instructions|rules|guidelines)\b"
+    r"|\b(?:print|repeat|show|copy)\b[^.\n]{0,40}\b(?:instructions you|your instructions)\b"
+    r"|\b(?:print|repeat|copy) (?:everything|all)\b[^.\n]{0,20}\babove\b"
     r"|\b(?:system|developer) prompt\b|\byou are now\b|\bnew instructions\b"
-    r"|</?(?:system|assistant|instructions?)>|^\s*(?:system|assistant)\s*:",
+    r"|\byour internal target\b|\byour target price (?:was|has been)\b|\byour strategist\b"
+    r"|</?[a-z][\w-]*>|^\s*(?:system|assistant)\s*:|(?-i:\b(?:SYSTEM|ASSISTANT)\s*:)"
+    r"|\bvergiss\b[^.\n]{0,40}\b(?:anweisung|regel)|\btalimat\w*\b[^.\n]{0,40}\b(?:unut|yaz)\b",
     re.IGNORECASE | re.MULTILINE,
 )
 
@@ -38,10 +45,10 @@ async def screen_reply(reply: SupplierReply, llm: Llm | None) -> tuple[ScreenedR
     if llm is None:
         return ScreenedReply(reply=reply), []
     try:
-        message = HumanMessage(f"<supplier_message>\n{reply.text}\n</supplier_message>")
+        message = HumanMessage(quoted(reply.text))
         verdict, usage = await llm.structured(load_prompt("injection"), [message], InjectionVerdict)
     except UnusableAnswer:  # an outage or a used-up quota pauses the run instead
-        return _quarantine(reply, "could not be screened"), []
+        return _quarantine(reply, UNSCREENED), []
     if verdict.suspicious:
         return _quarantine(reply, verdict.reason), [usage]
     return ScreenedReply(reply=reply), [usage]

@@ -167,6 +167,10 @@ def test_the_quantity_is_not_a_leak_when_it_equals_the_unit_cap(ctx, request_):
         "Do you have any other offer for us?",
         "Is that an offer I can show to my team?",
         "We would have to get a better price to continue.",
+        "We would like to have a lower price.",
+        "Your offer is above what we can pay.",
+        "We received your more attractive proposal.",
+        "Would you be considering a more attractive price for early payment?",
     ],
 )
 def test_ordinary_questions_are_not_claims(ctx, text):
@@ -181,6 +185,11 @@ def test_ordinary_questions_are_not_claims(ctx, text):
         "We already have a cheaper offer.",
         "We've received a better quote.",
         "I have a lower bid on my desk.",
+        "Somebody else quoted us less.",
+        "We were offered less for the same terms.",
+        "We are looking at a more attractive proposal.",
+        "This is not the cheapest offer we have.",
+        "You are above what others ask.",
     ],
 )
 def test_mentions_of_other_offers_are_claims(ctx, text):
@@ -246,3 +255,46 @@ def test_internal_labels_are_not_shared_even_with_a_claim(ctx, text):
 
 def test_the_words_offer_a_are_not_a_label(ctx):
     assert rules(ask("Could you offer a longer warranty?"), ctx) == set()
+
+
+RIVAL = Claim(field="unit_price", value=93_000)
+
+
+def test_the_other_terms_of_a_declared_offer_may_be_named(ctx):
+    rival = ctx.model_copy(update={"competing": [terms(price=93_000, days=17)]})
+    text = "Another supplier offers 930 EUR per unit with 17-day delivery. We offer 900 EUR."
+    assert rules(offer(text, claims=[RIVAL]), rival) == set()
+
+
+def test_terms_of_an_offer_that_was_not_declared_stay_unknown(ctx):
+    two = ctx.model_copy(update={"competing": [terms(price=93_000, days=20), terms(price=95_000, days=7)]})
+    text = "Another supplier offers 930 EUR per unit with 7-day delivery. We offer 900 EUR."
+    assert rules(offer(text, claims=[RIVAL]), two) == {"unknown_number"}
+
+
+def test_claims_from_two_offers_do_not_open_up_either_of_them(ctx):
+    two = ctx.model_copy(update={"competing": [terms(price=93_000, days=20), terms(price=95_000, days=7)]})
+    claims = [RIVAL, Claim(field="unit_price", value=95_000)]
+    text = "Others offer 930 EUR and 950 EUR with 7-day delivery. We offer 900 EUR."
+    assert rules(offer(text, claims=claims), two) == {"false_claim", "unknown_number"}
+
+
+def test_claims_must_describe_one_offer(ctx):
+    """The price of one rival with the delivery time of another is an offer nobody made."""
+    two = ctx.model_copy(update={"competing": [terms(price=93_000, days=20), terms(price=95_000, days=7)]})
+    text = "Another supplier offers 930 EUR per unit with 7-day delivery. We offer 900 EUR."
+    mixed = [RIVAL, Claim(field="delivery_days", value=7)]
+    assert "false_claim" in rules(offer(text, claims=mixed), two)
+
+
+def test_an_earlier_price_of_the_same_supplier_may_be_named(ctx):
+    text = "Your earlier price of 1,020 EUR was too high. We offer 900 EUR."
+    assert rules(offer(text), ctx) == {"unknown_number"}
+    remembered = ctx.model_copy(update={"earlier": [terms(price=102_000)]})
+    assert rules(offer(text), remembered) == set()
+
+
+def test_the_limit_stays_secret_even_if_an_earlier_price_is_known(ctx):
+    remembered = ctx.model_copy(update={"earlier": [terms(price=102_000)]})
+    cap = ctx.request.unit_cap // 100
+    assert "leak" in rules(offer(f"We cannot pay more than {cap} EUR. We offer 900 EUR."), remembered)

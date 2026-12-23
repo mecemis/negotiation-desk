@@ -27,6 +27,8 @@ def transcript(trace: RunTrace) -> str:
             if round_ in ours:
                 parts.append(f"Buyer (round {round_}): {ours[round_]}")
             parts.append(f"Supplier: {reply.text}")
+        closing = [e for e in trace.of_kind("closing") if e["supplier_id"] == supplier]
+        parts += [f"Buyer (closing, {e['detail']}): {e['message']}" for e in closing]
     return "\n".join(parts)
 
 

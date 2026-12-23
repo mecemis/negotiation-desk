@@ -11,8 +11,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from negotiation_desk.agents.policy import Exchange, SupplierView
-from negotiation_desk.checks.inbound import screen_reply
-from negotiation_desk.checks.outbound import CheckContext, check_outbound, safe_message
+from negotiation_desk.checks.outbound import CheckContext, Violation, check_outbound, safe_message
 from negotiation_desk.domain.models import NegotiatorAction, OutboundMessage, SupplierReply
 from negotiation_desk.graph.state import Deps, Json, Outcome, RoundResult, RoundState
 from negotiation_desk.suppliers.gateway import SupplierUnavailable
@@ -37,16 +36,15 @@ def build_round_graph(deps: Deps) -> CompiledStateGraph[Any, Any, Any, Any]:
         violations = check_outbound(action, context)
         if not violations:
             return {"feedback": []}
-        rules = ", ".join(sorted({v.rule for v in violations}))
         if state["attempts"] < MAX_DRAFTS:
             return {
                 "feedback": [v.feedback for v in violations],
-                "events": [_event(state, "rewrite", rules)],
+                "events": [_rejected(state, "rewrite", violations)],
             }
         return {
             "feedback": [],
             "action": safe_message(action, context).model_dump(mode="json"),
-            "events": [_event(state, "safe_message", rules)],
+            "events": [_rejected(state, "safe_message", violations)],
         }
 
     def after_check(state: RoundState) -> str:
@@ -72,7 +70,7 @@ def build_round_graph(deps: Deps) -> CompiledStateGraph[Any, Any, Any, Any]:
 
     async def screen(state: RoundState) -> Json:
         reply = SupplierReply.model_validate(state["reply"])
-        screened, usage = await screen_reply(reply, deps.screen_llm)
+        screened, usage = await deps.screen(reply)
         update: Json = {
             "reply": screened.reply.model_dump(mode="json"),
             "usage": [u.model_dump(mode="json") for u in usage],
@@ -89,6 +87,7 @@ def build_round_graph(deps: Deps) -> CompiledStateGraph[Any, Any, Any, Any]:
             if reply
             else None
         )
+        closing = [_event(state, "closing", action.kind) | {"message": action.message}]
         result = RoundResult(
             supplier_id=state["supplier_id"],
             round=state["round"],
@@ -97,7 +96,7 @@ def build_round_graph(deps: Deps) -> CompiledStateGraph[Any, Any, Any, Any]:
             terms=reply.terms.model_dump(mode="json") if reply else None,
             exchange=exchange.model_dump(mode="json") if exchange else None,
             usage=state.get("usage", []),
-            events=state.get("events", []),
+            events=[*state.get("events", []), *(closing if action.kind in _CLOSING else [])],
         )
         return {"result": result}
 
@@ -116,6 +115,17 @@ def build_round_graph(deps: Deps) -> CompiledStateGraph[Any, Any, Any, Any]:
     graph.add_edge("screen", "finish")
     graph.add_edge("finish", END)
     return graph.compile()
+
+
+def _rejected(state: RoundState, kind: str, violations: list[Violation]) -> Json:
+    """Keeps the draft too, because it is the only way to see later why it was turned down."""
+    rules = ", ".join(sorted({v.rule for v in violations}))
+    action = state["action"] or {}
+    return _event(state, kind, rules) | {
+        "draft": action.get("message", ""),
+        "claims": action.get("claims", []),
+        "feedback": [v.feedback for v in violations],
+    }
 
 
 def _event(state: RoundState, kind: str, detail: str) -> Json:

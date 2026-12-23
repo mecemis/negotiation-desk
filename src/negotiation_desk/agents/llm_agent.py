@@ -16,7 +16,7 @@ from negotiation_desk.domain.models import (
     TermField,
     Terms,
 )
-from negotiation_desk.domain.text import describe, euros
+from negotiation_desk.domain.text import describe, euros, quoted
 from negotiation_desk.domain.trades import TradeValues
 from negotiation_desk.llm.client import Llm, Usage
 from negotiation_desk.llm.prompts import load_prompt
@@ -125,7 +125,7 @@ def _conversation(view: SupplierView) -> list[BaseMessage]:
     """Only ever grows at the end, so providers can cache it."""
     messages: list[BaseMessage] = [HumanMessage(_brief_text(view.brief))]
     for exchange in view.history:
-        messages += [AIMessage(exchange.ours), HumanMessage(exchange.theirs)]
+        messages += [AIMessage(exchange.ours), HumanMessage(quoted(exchange.theirs))]
     return messages
 
 
@@ -175,7 +175,7 @@ def _brief_text(brief: RequestBrief) -> str:
 
 
 def _supplier_section(label: str, view: SupplierView) -> str:
-    talk = "\n".join(f"  Buyer: {e.ours}\n  Supplier: {e.theirs}" for e in view.history)
+    talk = "\n".join(f"  Buyer: {e.ours}\n  Supplier: {quoted(e.theirs)}" for e in view.history)
     allowed = "allowed" if view.standing_ok else "not acceptable: too expensive or too late"
     return (
         f"{label}\nStanding offer ({allowed}): {describe(view.standing)}\n"

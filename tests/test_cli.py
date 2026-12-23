@@ -183,3 +183,33 @@ def test_the_reason_for_a_rejection_reaches_the_negotiators(monkeypatch):
     assert later
     assert all("Warranty is too short" in text for text in later)
     assert not any("240" in text for text in later)
+
+
+def test_resume_with_another_model_keeps_it(monkeypatch):
+    used = []
+
+    def create(llm):
+        def make(settings):
+            used.append(settings.model)
+            return llm
+
+        monkeypatch.setattr(runs, "create_llm", make)
+
+    create(answers(negotiator=ModelUnavailable("usage limit reached")))
+    run = run_id(desk("run", "200 laptops ...", code=2))
+    create(answers())
+    desk("resume", run, "--model", "ollama")
+    desk("reject", run, "--reason", "Too expensive")
+    assert used[-2:] == ["ollama", "ollama"]
+
+
+def test_resume_forgets_a_model_that_cannot_start(monkeypatch):
+    def create(settings):
+        if settings.model.startswith("openai"):
+            raise ModelSetupError("OPENAI_API_KEY is not set")
+        return answers()
+
+    monkeypatch.setattr(runs, "create_llm", create)
+    run = run_id(desk("run", "200 laptops ..."))
+    desk("resume", run, "--model", "openai:gpt-x", code=1)
+    desk("reject", run, "--reason", "Too expensive")

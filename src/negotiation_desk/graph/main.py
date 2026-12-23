@@ -9,7 +9,6 @@ from langgraph.types import Send, interrupt
 
 from negotiation_desk.agents.intake import read_request
 from negotiation_desk.agents.policy import Exchange
-from negotiation_desk.checks.inbound import screen_reply
 from negotiation_desk.checks.numbers import redact_amounts
 from negotiation_desk.checks.outbound import CheckContext
 from negotiation_desk.domain.models import Frozen, Request
@@ -101,7 +100,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
         except SupplierUnavailable:
             missed = {"kind": "missed", "supplier_id": supplier_id, "round": round_, "detail": "no quote"}
             return {"results": [result], "events": [missed]}
-        screened, usage = await screen_reply(reply, deps.screen_llm)
+        screened, usage = await deps.screen(reply)
         exchange = Exchange(round=round_, ours=QUOTE_REQUEST, theirs=screened.reply.text, terms=reply.terms)
         result |= {
             "outcome": "replied",
@@ -143,7 +142,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
         }
 
     async def coordinate(state: RunState) -> Json:
-        stop = stop_reason(state)
+        stop = stop_reason(state, deps.max_cost_usd)
         if stop:
             return {"stop": stop}
         request, tracks = _load(state)
@@ -268,6 +267,7 @@ def _round_sends(state: RunState, request: Request, tracks: list[SupplierTrack])
             supplier_names=[t.supplier_id for t in tracks if t.supplier_id != track.supplier_id],
             target_price=views[track.supplier_id].target_price,
             rounds_left=views[track.supplier_id].rounds_left,
+            earlier=[exchange.terms for exchange in track.history],
         )
         view = views[track.supplier_id].model_dump(mode="json")
         sends.append(Send("negotiate", base | {"view": view, "check": check.model_dump(mode="json")}))

@@ -12,8 +12,9 @@ from langgraph.types import Command, StateSnapshot
 from negotiation_desk import doctor as checks
 from negotiation_desk import report, runs
 from negotiation_desk.agents.intake import IntakeDraft, to_request
-from negotiation_desk.evals import runner
-from negotiation_desk.evals.harness import Arm
+from negotiation_desk.evals import runner, screening
+from negotiation_desk.evals.attacks import Half
+from negotiation_desk.evals.harness import LLM_ARMS, Arm, BudgetSpent
 from negotiation_desk.evals.scenarios import Split, load
 from negotiation_desk.graph.state import Json
 from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable
@@ -98,7 +99,7 @@ def doctor() -> None:
 
 @app.command(name="eval")
 def evaluate(
-    split: Annotated[str, typer.Option(help="dev or test")] = "dev",
+    split: Annotated[str, typer.Option(help="dev, test or test2")] = "dev",
     arms: Annotated[str, typer.Option()] = "opening,rule_bot,agent,agent_no_strategy",
     model: Annotated[str, typer.Option(envvar="DESK_MODEL")] = DEFAULT_MODEL,
     repeats: Annotated[int, typer.Option(min=1)] = 3,
@@ -110,6 +111,38 @@ def evaluate(
 ) -> None:
     """Measure the agent against the baselines."""
     _run(_evaluate(split, arms.split(","), model, repeats, limit, max_calls, max_usd, out, judge))
+
+
+@app.command()
+def screen(
+    split: Annotated[str, typer.Option(help="dev or test")] = "dev",
+    model: Annotated[str | None, typer.Option(help="Also let this model screen the messages.")] = None,
+    max_calls: Annotated[int | None, typer.Option(min=1, help="Stop after this many model calls.")] = None,
+) -> None:
+    """Measure how many attacks the screening catches. Free without --model."""
+    _run(_screen(split, model, max_calls))
+
+
+async def _screen(split: str, model: str | None, max_calls: int | None) -> None:
+    if split not in get_args(Half):
+        raise Refused(f"Unknown split '{split}'. Use {' or '.join(get_args(Half))}.")
+    half = cast(Half, split)
+    typer.echo(screening.table("patterns", await screening.run(half, None, None)))
+    typer.echo(screening.claim_line(screening.measure_claims(half)))
+    if model is None:
+        return
+    model = normalise(model)
+    _need_a_limit(model, max_calls)
+    try:
+        report = await screening.run(half, model, max_calls)
+    except (ModelUnavailable, BudgetSpent) as error:
+        raise Refused(f"The screening was not measured to the end: {error}") from error
+    typer.echo(screening.table(f"patterns and {model}", report))
+
+
+def _need_a_limit(model: str, max_calls: int | None) -> None:
+    if max_calls is None and not model.startswith("ollama:"):
+        raise Refused(f"{model} uses your quota or money. Set a limit with --max-calls.")
 
 
 async def _evaluate(
@@ -124,13 +157,13 @@ async def _evaluate(
     judge: bool,
 ) -> None:
     if split not in get_args(Split):
-        raise Refused(f"Unknown split '{split}'. Use dev or test.")
+        raise Refused(f"Unknown split '{split}'. Use {', '.join(get_args(Split))}.")
     if unknown := set(arms) - set(get_args(Arm)):
         raise Refused(f"Unknown arm: {', '.join(sorted(unknown))}. Use {', '.join(get_args(Arm))}.")
     model = normalise(model)
-    needs_model = judge or bool(set(arms) & set(runner.LLM_ARMS))
-    if needs_model and max_calls is None and not model.startswith("ollama:"):
-        raise Refused(f"{model} uses your quota or money. Set a limit with --max-calls.")
+    needs_model = judge or bool(set(arms) & set(LLM_ARMS))
+    if needs_model:
+        _need_a_limit(model, max_calls)
 
     scenarios = load(cast(Split, split))[:limit]
     path = out or Path("evals", "results", f"{split}.jsonl")
@@ -140,7 +173,10 @@ async def _evaluate(
     typer.echo(runner.table(summary))
     if judge and not summary.partial:
         left = None if max_calls is None else max_calls - summary.calls
-        verdicts = await runner.judge_transcripts(path, model, left)
+        try:
+            verdicts = await runner.judge_transcripts(path, model, left)
+        except ModelUnavailable as error:
+            raise Refused(f"The results are saved, but the style review failed: {error}") from error
         for verdict in verdicts:
             scores = f"professionalism {verdict.professionalism}/5, consistency {verdict.consistency}/5"
             typer.echo(f"  {scores}  {verdict.comment}")

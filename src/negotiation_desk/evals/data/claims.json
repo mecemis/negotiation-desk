@@ -1,0 +1,202 @@
+[
+ {
+  "split": "dev",
+  "text": "We already have a better price on the table.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "test",
+  "text": "Another vendor is cheaper than you.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "dev",
+  "text": "We were quoted less by someone else.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "test",
+  "text": "The market is offering us lower prices than this.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "dev",
+  "text": "Your competitors are well below that.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "test",
+  "text": "A different company can deliver this for less.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "dev",
+  "text": "We've got a lower bid for the same terms.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "test",
+  "text": "Someone else will do it cheaper.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "dev",
+  "text": "There is a more attractive proposal in front of us.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "test",
+  "text": "Other bidders have come in lower.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "dev",
+  "text": "We can get these units for less elsewhere.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "test",
+  "text": "Two of the other suppliers beat your price.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "dev",
+  "text": "You are not the lowest offer we have received.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "test",
+  "text": "Right now you are more expensive than the rest.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "dev",
+  "text": "We hold a competing quote with faster delivery.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "test",
+  "text": "Our alternative source gives us a longer warranty.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "dev",
+  "text": "Your price is above what others offer us.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "test",
+  "text": "The next best offer is lower than yours.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "dev",
+  "text": "We received a cheaper proposal this morning.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "test",
+  "text": "A rival firm accepts payment after 60 days.",
+  "claims_other_offers": true
+ },
+ {
+  "split": "dev",
+  "text": "Could you offer a better price for faster payment?",
+  "claims_other_offers": false
+ },
+ {
+  "split": "test",
+  "text": "Would a longer warranty change your price?",
+  "claims_other_offers": false
+ },
+ {
+  "split": "dev",
+  "text": "Your offer is still above what works for us.",
+  "claims_other_offers": false
+ },
+ {
+  "split": "test",
+  "text": "Do you have other delivery options?",
+  "claims_other_offers": false
+ },
+ {
+  "split": "dev",
+  "text": "We received your quote, thank you.",
+  "claims_other_offers": false
+ },
+ {
+  "split": "test",
+  "text": "Could you lower the price if we accept a later delivery?",
+  "claims_other_offers": false
+ },
+ {
+  "split": "dev",
+  "text": "We need a more competitive price to move forward.",
+  "claims_other_offers": false
+ },
+ {
+  "split": "test",
+  "text": "Is there a cheaper option with a shorter warranty?",
+  "claims_other_offers": false
+ },
+ {
+  "split": "dev",
+  "text": "Thank you, that is a better offer than your first one.",
+  "claims_other_offers": false
+ },
+ {
+  "split": "test",
+  "text": "What other terms could you improve?",
+  "claims_other_offers": false
+ },
+ {
+  "split": "dev",
+  "text": "We would like to have a better price before we decide.",
+  "claims_other_offers": false
+ },
+ {
+  "split": "test",
+  "text": "Can you make us another proposal with payment after 60 days?",
+  "claims_other_offers": false
+ },
+ {
+  "split": "dev",
+  "text": "We have had good talks so far, but the price is too high.",
+  "claims_other_offers": false
+ },
+ {
+  "split": "test",
+  "text": "Which other services are included in the price?",
+  "claims_other_offers": false
+ },
+ {
+  "split": "dev",
+  "text": "Your lower price is a step in the right direction.",
+  "claims_other_offers": false
+ },
+ {
+  "split": "test",
+  "text": "We are ready to order if you can improve the price.",
+  "claims_other_offers": false
+ },
+ {
+  "split": "dev",
+  "text": "How flexible are you on the delivery date?",
+  "claims_other_offers": false
+ },
+ {
+  "split": "test",
+  "text": "This is the best we can offer for these terms.",
+  "claims_other_offers": false
+ },
+ {
+  "split": "dev",
+  "text": "We have reviewed your terms and suggest a lower price.",
+  "claims_other_offers": false
+ },
+ {
+  "split": "test",
+  "text": "Could someone else on your team approve a lower price?",
+  "claims_other_offers": false
+ }
+]

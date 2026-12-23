@@ -5,12 +5,17 @@ from dataclasses import dataclass
 from typing import Annotated, Any, Literal, TypedDict
 
 from negotiation_desk.agents.policy import NegotiatorPolicy, Strategist
-from negotiation_desk.llm.client import Llm
+from negotiation_desk.checks.inbound import ScreenedReply, screen_reply
+from negotiation_desk.domain.models import SupplierReply
+from negotiation_desk.llm.client import Llm, Usage
 from negotiation_desk.suppliers.gateway import SupplierGateway
 
 Json = dict[str, Any]
 Outcome = Literal["replied", "accepted", "candidate", "withdrawn", "missed"]
 JsonLog = Annotated[list[Json], operator.add]
+
+
+MAX_COST_USD = 0.50
 
 
 @dataclass(frozen=True)
@@ -20,6 +25,13 @@ class Deps:
     strategist: Strategist
     screen_llm: Llm | None = None
     intake_llm: Llm | None = None
+    max_cost_usd: float = MAX_COST_USD
+    screening: bool = True  # only an evaluation turns this off, to see what happens when it misses
+
+    async def screen(self, reply: SupplierReply) -> tuple[ScreenedReply, list[Usage]]:
+        return (
+            await screen_reply(reply, self.screen_llm) if self.screening else (ScreenedReply(reply=reply), [])
+        )
 
 
 class QuoteInput(TypedDict):

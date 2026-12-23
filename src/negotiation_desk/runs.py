@@ -78,7 +78,7 @@ async def open_desk(settings: RunSettings) -> AsyncIterator[Graph]:
 
 @asynccontextmanager
 async def open_run(run_id: str, model: str | None = None) -> AsyncIterator[Graph]:
-    """Reopens an existing run with the settings it was started with."""
+    """Reopens an existing run with the settings it was started with, or a model chosen since then."""
     if not (HOME / "checkpoints.sqlite").exists():
         raise UnknownRun(run_id)
     async with _storage() as saver:
@@ -86,9 +86,16 @@ async def open_run(run_id: str, model: str | None = None) -> AsyncIterator[Graph
     if stored is None:
         raise UnknownRun(run_id)
     settings = RunSettings.model_validate(stored.checkpoint["channel_values"]["settings"])
+    chosen = HOME / "models" / f"{run_id}.txt"  # outside the graph: a stopped run must resume unchanged
     if model:
-        settings = settings.model_copy(update={"model": model})
-        check_models(settings)
+        changed = settings.model_copy(update={"model": model})
+        check_models(changed)
+        if not settings.offline:
+            create_llm(changed)  # fails here, before the choice is kept, if the model cannot start
+        chosen.parent.mkdir(exist_ok=True)
+        chosen.write_text(model, "utf-8")
+    if chosen.exists():
+        settings = settings.model_copy(update={"model": chosen.read_text("utf-8")})
     async with open_desk(settings) as graph:
         yield graph
 
