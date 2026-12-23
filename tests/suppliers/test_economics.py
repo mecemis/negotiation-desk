@@ -99,3 +99,8 @@ def test_counter_never_asks_for_more_than_the_standing_offer_on_the_same_terms(p
     accepted = decide(profile, start, offer(97_300), None)
     lower = decide(profile, accepted.state, offer(90_000), None)
     assert lower.terms.unit_price < 97_300
+
+
+def test_claim_that_does_not_beat_the_standing_offer_changes_nothing(profile, start):
+    worse = [Claim(field="unit_price", value=120_000), Claim(field="warranty_months", value=12)]
+    assert decide(profile, start, offer(90_000, worse), None).terms.unit_price == 97_300

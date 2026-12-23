@@ -8,7 +8,7 @@ from enum import StrEnum
 
 from pydantic import Field
 
-from negotiation_desk.domain.models import Frozen, NegotiatorAction, ReplyStatus, Terms
+from negotiation_desk.domain.models import Claim, Frozen, NegotiatorAction, ReplyStatus, Terms
 
 FINAL_STEP = 5
 
@@ -77,6 +77,13 @@ def opening_terms(profile: SupplierProfile) -> Terms:
     return bare.model_copy(update={"unit_price": unit_cost(profile, bare) + aspiration(profile, 0)})
 
 
+def _is_real_pressure(claim: Claim, standing: Terms) -> bool:
+    """Another offer only matters if it beats ours on the term it names."""
+    ours = int(getattr(standing, claim.field))
+    lower_is_better = claim.field in ("unit_price", "delivery_days")
+    return claim.value < ours if lower_is_better else claim.value > ours
+
+
 def decide(
     profile: SupplierProfile, state: SupplierState, action: NegotiatorAction, topic: Topic | None
 ) -> Decision:
@@ -84,7 +91,8 @@ def decide(
         fact = next((f for f in profile.facts if f.topic == topic), None)
         return Decision(status="answer", terms=state.standing, state=state, fact=fact)
 
-    step = state.step + (2 if action.claims else 1)
+    pressured = any(_is_real_pressure(c, state.standing) for c in action.claims)
+    step = state.step + (2 if pressured else 1)
     margin = aspiration(profile, step)
     wanted = action.terms
     deliverable = wanted.model_copy(update={"delivery_days": max(wanted.delivery_days, profile.min_days)})
