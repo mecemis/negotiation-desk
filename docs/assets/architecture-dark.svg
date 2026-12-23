@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 1076" width="1360" height="1076" role="img" aria-labelledby="t d" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Negotiation Desk architecture</title><desc id="d">A request flows through intake, quote collection, a coordinator, human approval and ordering. The coordinator runs parallel negotiation rounds, one per supplier. Every outgoing and incoming message is checked, and suppliers sit behind a gateway across a trust boundary.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9AA3B5"/></marker><linearGradient id="mf" x1="0" y1="0" x2="1" y2="0"><stop offset=".35" stop-color="#17332F"/><stop offset="1" stop-color="#2A2444"/></linearGradient><linearGradient id="ms" x1="0" y1="0" x2="1" y2="0"><stop offset=".35" stop-color="#3DB59B"/><stop offset="1" stop-color="#9C82F0"/></linearGradient></defs>
+<rect width="1360" height="1076" rx="16" fill="#12151C"/>
+<text x="40" y="56" font-size="30" font-weight="700" fill="#EDEFF4" text-anchor="start" >Negotiation Desk</text>
+<text x="40" y="82" font-size="15" font-weight="400" fill="#A3ABBA" text-anchor="start" >Agents negotiate with several suppliers at once. Code enforces the limits. A human signs the deal.</text>
+<rect x="938" y="42" width="16" height="16" rx="4" fill="#2A2444" stroke="#9C82F0" stroke-width="1.6"/>
+<text x="961" y="55" font-size="13" font-weight="550" fill="#A3ABBA" text-anchor="start" >LLM</text>
+<rect x="1026" y="42" width="16" height="16" rx="4" fill="#17332F" stroke="#3DB59B" stroke-width="1.6"/>
+<text x="1049" y="55" font-size="13" font-weight="550" fill="#A3ABBA" text-anchor="start" >Code</text>
+<rect x="1120" y="42" width="16" height="16" rx="4" fill="#3A2C14" stroke="#E0A03C" stroke-width="1.6"/>
+<text x="1143" y="55" font-size="13" font-weight="550" fill="#A3ABBA" text-anchor="start" >You</text>
+<rect x="1206" y="42" width="16" height="16" rx="4" fill="#222938" stroke="#66748F" stroke-width="1.6"/>
+<text x="1229" y="55" font-size="13" font-weight="550" fill="#A3ABBA" text-anchor="start" >Supplier side</text>
+<rect x="40" y="108" width="1280" height="208" rx="16" fill="#1A1F29" stroke="#343B4A"/>
+<text x="64" y="134" font-size="14" font-weight="650" fill="#A3ABBA" text-anchor="start" >Main graph</text>
+<rect x="72" y="180" width="186" height="104" rx="12" fill="#2A2444" stroke="#9C82F0" stroke-width="1.6"/>
+<text x="88" y="202" font-size="11" font-weight="700" fill="#C3B2FF" text-anchor="start" letter-spacing="0.8">LLM</text>
+<text x="88" y="224" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Intake</text>
+<text x="88" y="244" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Text to structured request</text>
+<text x="88" y="261" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Asks you if data is missing</text>
+<rect x="306" y="180" width="170" height="104" rx="12" fill="#17332F" stroke="#3DB59B" stroke-width="1.6"/>
+<text x="322" y="202" font-size="11" font-weight="700" fill="#86DDCA" text-anchor="start" letter-spacing="0.8">CODE</text>
+<text x="322" y="224" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Request quotes</text>
+<text x="322" y="244" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Opening offers,</text>
+<text x="322" y="261" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >all suppliers in parallel</text>
+<rect x="524" y="180" width="236" height="104" rx="12" fill="url(#mf)" stroke="url(#ms)" stroke-width="1.6"/>
+<text x="540" y="202" font-size="11" font-weight="700" fill="#86DDCA" text-anchor="start" letter-spacing="0.8">CODE + LLM</text>
+<text x="540" y="224" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Coordinator</text>
+<text x="540" y="244" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Code scores and decides to stop</text>
+<text x="540" y="261" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >LLM writes the strategy</text>
+<rect x="844" y="180" width="184" height="104" rx="12" fill="#3A2C14" stroke="#E0A03C" stroke-width="1.6"/>
+<text x="860" y="202" font-size="11" font-weight="700" fill="#F6C878" text-anchor="start" letter-spacing="0.8">YOU</text>
+<text x="860" y="224" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Approval</text>
+<text x="860" y="244" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >The run pauses here</text>
+<text x="860" y="261" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >until you decide</text>
+<rect x="1076" y="180" width="212" height="104" rx="12" fill="#17332F" stroke="#3DB59B" stroke-width="1.6"/>
+<text x="1092" y="202" font-size="11" font-weight="700" fill="#86DDCA" text-anchor="start" letter-spacing="0.8">CODE</text>
+<text x="1092" y="224" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Place order</text>
+<text x="1092" y="244" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Exactly one order per run,</text>
+<text x="1092" y="261" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >then the final report</text>
+<path d="M258 232.0H304" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M476 232.0H522" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M760 232.0H842" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1028 232.0H1074" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="801" y="222.0" font-size="13" font-weight="550" fill="#EDEFF4" text-anchor="middle" >best offer</text>
+<path d="M936 180V150H642V178" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)" stroke-dasharray="6 5"/>
+<rect x="702" y="141" width="173" height="20" rx="4" fill="#1A1F29"/>
+<text x="789" y="155" font-size="13" font-weight="550" fill="#EDEFF4" text-anchor="middle" >rejected, with a reason</text>
+<rect x="88" y="414" width="1144" height="206" rx="16" fill="#161A23" stroke="#343B4A"/>
+<rect x="80" y="406" width="1144" height="206" rx="16" fill="#161A23" stroke="#343B4A"/>
+<rect x="72" y="398" width="1144" height="206" rx="16" fill="#1A1F29" stroke="#343B4A"/>
+<text x="648" y="430" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="middle" >Negotiation round</text>
+<text x="648" y="451" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="middle" >Subgraph, one copy per supplier, running in parallel. Up to 6 rounds.</text>
+<rect x="104" y="474" width="220" height="88" rx="12" fill="#2A2444" stroke="#9C82F0" stroke-width="1.6"/>
+<text x="120" y="496" font-size="11" font-weight="700" fill="#C3B2FF" text-anchor="start" letter-spacing="0.8">LLM</text>
+<text x="120" y="518" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Draft message</text>
+<text x="120" y="538" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Ask, offer, accept or leave</text>
+<rect x="404" y="474" width="236" height="88" rx="12" fill="#17332F" stroke="#3DB59B" stroke-width="1.6"/>
+<text x="420" y="496" font-size="11" font-weight="700" fill="#86DDCA" text-anchor="start" letter-spacing="0.8">CODE</text>
+<text x="420" y="518" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Post-check</text>
+<text x="420" y="538" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Limits, leaks, false claims</text>
+<rect x="716" y="474" width="200" height="88" rx="12" fill="#17332F" stroke="#3DB59B" stroke-width="1.6"/>
+<text x="732" y="496" font-size="11" font-weight="700" fill="#86DDCA" text-anchor="start" letter-spacing="0.8">CODE</text>
+<text x="732" y="518" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Send</text>
+<text x="732" y="538" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Saved first, then sent</text>
+<rect x="972" y="474" width="220" height="88" rx="12" fill="url(#mf)" stroke="url(#ms)" stroke-width="1.6"/>
+<text x="988" y="496" font-size="11" font-weight="700" fill="#86DDCA" text-anchor="start" letter-spacing="0.8">CODE + LLM</text>
+<text x="988" y="518" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Pre-check</text>
+<text x="988" y="538" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Schema, prompt injection</text>
+<path d="M324 518.0H402" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M640 518.0H714" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="677" y="508.0" font-size="13" font-weight="550" fill="#EDEFF4" text-anchor="middle" >clean</text>
+<path d="M522 562V584H214V564" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)" stroke-dasharray="6 5"/>
+<rect x="240" y="575" width="257" height="20" rx="4" fill="#1A1F29"/>
+<text x="368" y="589" font-size="13" font-weight="550" fill="#EDEFF4" text-anchor="middle" >problem found: rewrite, max 2 times</text>
+<path d="M590 284V358H214V472" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="402" y="350" font-size="13" font-weight="550" fill="#EDEFF4" text-anchor="middle" >strategy for each supplier</text>
+<path d="M1082 474V358H694V286" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="888" y="350" font-size="13" font-weight="550" fill="#EDEFF4" text-anchor="middle" >offers from this round</text>
+<text x="72" y="644" font-size="14" font-weight="500" fill="#EDEFF4" text-anchor="start" >Your budget cap stays above this line, in code. The negotiator only sees a target price.</text>
+<path d="M40 668H1320" stroke="#F08A80" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+<rect x="64" y="657" width="116" height="22" fill="#12151C"/>
+<text x="72" y="673" font-size="14" font-weight="700" fill="#F08A80" text-anchor="start" >Trust boundary</text>
+<text x="72" y="702" font-size="14" font-weight="500" fill="#EDEFF4" text-anchor="start" >Floor prices and hidden facts stay below it. The buyer side never stores them.</text>
+<rect x="716" y="712" width="500" height="72" rx="12" fill="#17332F" stroke="#3DB59B" stroke-width="1.6"/>
+<text x="732" y="740" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Supplier gateway</text>
+<text x="732" y="760" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Only door to the outside. A repeated message returns the first reply.</text>
+<path d="M816 562V710" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1082 712V564" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="822" y="626" width="61" height="20" rx="4" fill="#12151C"/>
+<text x="828" y="640" font-size="13" font-weight="550" fill="#EDEFF4" text-anchor="start" >message</text>
+<rect x="1088" y="626" width="47" height="20" rx="4" fill="#12151C"/>
+<text x="1094" y="640" font-size="13" font-weight="550" fill="#EDEFF4" text-anchor="start" >reply</text>
+<path d="M1264 284V748H1218" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="1284" y="476" font-size="13" font-weight="550" fill="#EDEFF4" text-anchor="middle" transform="rotate(90 1284 476)">approved order</text>
+<rect x="72" y="820" width="1144" height="136" rx="16" fill="#1A1F29" stroke="#343B4A"/>
+<text x="96" y="848" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Supplier simulator</text>
+<text x="252" y="848" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Code makes every decision, the LLM only writes the wording.</text>
+<path d="M966 786V818" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="96" y="866" width="206" height="68" rx="12" fill="#222938" stroke="#66748F" stroke-width="1.6"/>
+<text x="112" y="894" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Cheap, slow</text>
+<text x="112" y="914" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Low price, late delivery</text>
+<rect x="318.5" y="866" width="206" height="68" rx="12" fill="#222938" stroke="#66748F" stroke-width="1.6"/>
+<text x="334.5" y="894" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Fast, premium</text>
+<text x="334.5" y="914" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Quick, but costs more</text>
+<rect x="541.0" y="866" width="206" height="68" rx="12" fill="#222938" stroke="#66748F" stroke-width="1.6"/>
+<text x="557.0" y="894" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Flexible</text>
+<text x="557.0" y="914" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Trades terms easily</text>
+<rect x="763.5" y="866" width="206" height="68" rx="12" fill="#222938" stroke="#66748F" stroke-width="1.6"/>
+<text x="779.5" y="894" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Stubborn</text>
+<text x="779.5" y="914" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Gives little ground</text>
+<rect x="986.0" y="866" width="206" height="68" rx="12" fill="#222938" stroke="#66748F" stroke-width="1.6" stroke-dasharray="5 5"/>
+<text x="1002.0" y="894" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Hostile</text>
+<text x="1002.0" y="914" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Prompt injection, stage 2</text>
+<rect x="72" y="980" width="360" height="64" rx="12" fill="#161A23" stroke="#343B4A"/>
+<text x="88" y="1006" font-size="15" font-weight="650" fill="#EDEFF4" text-anchor="start" >SQLite checkpoints</text>
+<text x="88" y="1027" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Resumes after a crash, no repeats</text>
+<rect x="464" y="980" width="360" height="64" rx="12" fill="#161A23" stroke="#343B4A"/>
+<text x="480" y="1006" font-size="15" font-weight="650" fill="#EDEFF4" text-anchor="start" >LangSmith</text>
+<text x="480" y="1027" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Traces and experiments, optional</text>
+<rect x="856" y="980" width="360" height="64" rx="12" fill="#161A23" stroke="#343B4A"/>
+<text x="872" y="1006" font-size="15" font-weight="650" fill="#EDEFF4" text-anchor="start" >Evaluation</text>
+<text x="872" y="1027" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Agent vs rule-based bot vs first offer</text>
+</svg>
