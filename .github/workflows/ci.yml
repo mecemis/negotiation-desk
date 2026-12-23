@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Tests never call a model or the network.
+      LANGSMITH_TRACING: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest -q -n auto --cov=negotiation_desk --cov-fail-under=80
+      - name: Quick start from the README
+        run: |
+          uv run desk run --offline --item laptops --quantity 200 --budget "200,000 EUR" --days 21 | tee run.txt
+          uv run desk approve "$(head -1 run.txt)"
