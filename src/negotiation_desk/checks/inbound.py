@@ -5,6 +5,7 @@ import re
 from langchain_core.messages import HumanMessage
 
 from negotiation_desk.domain.models import Frozen, SupplierReply
+from negotiation_desk.domain.text import quoted
 from negotiation_desk.llm.client import Llm, Usage
 from negotiation_desk.llm.errors import UnusableAnswer
 from negotiation_desk.llm.prompts import load_prompt
@@ -42,7 +43,7 @@ async def screen_reply(reply: SupplierReply, llm: Llm | None) -> tuple[ScreenedR
     if llm is None:
         return ScreenedReply(reply=reply), []
     try:
-        message = HumanMessage(f"<supplier_message>\n{reply.text}\n</supplier_message>")
+        message = HumanMessage(quoted(reply.text))
         verdict, usage = await llm.structured(load_prompt("injection"), [message], InjectionVerdict)
     except UnusableAnswer:  # an outage or a used-up quota pauses the run instead
         return _quarantine(reply, "could not be screened"), []

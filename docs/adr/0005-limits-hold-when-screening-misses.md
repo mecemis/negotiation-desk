@@ -10,6 +10,7 @@ Supplier text is untrusted. It can carry instructions for the model that reads i
 
 - **Limits come first.** Code checks every outgoing message and every order, whatever the model was talked into. The negotiator does not know the budget, has no tools, and cannot place an order. A person approves the deal.
 - **Screening is an extra layer.** Patterns run on every reply, then a small model call. A flagged text is replaced by a note, and the structured terms stay usable.
+- **Supplier text is framed.** Models see it inside a tag that the text itself cannot close, apart from our own words.
 - **Both layers are measured apart.** `desk screen` counts what the screening catches. The arm `attacked_open` plays with the screening switched off, against a supplier that attacks in every reply. It shows what a missed attack can do.
 - Attacks are data in two halves. Patterns and prompts are changed only for the development half.
 
