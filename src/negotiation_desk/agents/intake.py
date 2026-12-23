@@ -51,7 +51,7 @@ def to_request(draft: IntakeDraft) -> Request | list[str]:
         quantity=draft.quantity,
         budget_total=budget,
         latest_delivery_days=draft.latest_delivery_days,
-        priorities=_priorities(set(draft.emphasis)),
+        priorities=priorities_for(set(draft.emphasis)),
     )
 
 
@@ -69,7 +69,7 @@ def _budget(draft: IntakeDraft) -> tuple[int | None, str | None]:
     return total, None
 
 
-def _priorities(emphasis: set[str]) -> Priorities:
+def priorities_for(emphasis: set[str]) -> Priorities:
     raw = {k: v + (EMPHASIS_BONUS if k in emphasis else 0) for k, v in BASE_WEIGHTS.items()}
     total = sum(raw.values())
     scaled = {k: v * _FULL_WEIGHT // total for k, v in raw.items()}

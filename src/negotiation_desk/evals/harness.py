@@ -1,0 +1,181 @@
+"""Plays one scenario with one arm and measures it."""
+
+import time
+from collections import defaultdict
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any, Literal, TypeVar
+
+from langchain_core.messages import BaseMessage
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
+from pydantic import BaseModel
+
+from negotiation_desk.agents.llm_agent import LlmNegotiator, LlmStrategist
+from negotiation_desk.agents.policy import NoStrategy
+from negotiation_desk.agents.rule_bot import RuleBot
+from negotiation_desk.domain.models import OutboundMessage, RequestBrief, SupplierReply, Terms
+from negotiation_desk.evals.metrics import RunRecord, RunTrace, captured_value, invariant_violations
+from negotiation_desk.evals.scenarios import Scenario, best_opening, recorded_version
+from negotiation_desk.graph.main import build_graph
+from negotiation_desk.graph.state import Deps
+from negotiation_desk.llm.client import Llm, Usage
+from negotiation_desk.llm.errors import ModelSetupError, QuotaExhausted
+from negotiation_desk.llm.prompts import Prompt, load_prompt
+from negotiation_desk.suppliers.gateway import OrderConfirmation, OrderRequest, SupplierGateway
+from negotiation_desk.suppliers.simulator import SupplierSimulator
+from negotiation_desk.suppliers.wording import TemplateWording
+
+Arm = Literal["opening", "rule_bot", "agent", "agent_no_strategy"]
+NO_MODEL = "none"
+_PROMPTS: dict[str, tuple[str, ...]] = {
+    "agent": ("negotiator", "strategist"),
+    "agent_no_strategy": ("negotiator",),
+}
+T = TypeVar("T", bound=BaseModel)
+
+
+class BudgetSpent(Exception):  # noqa: N818
+    """The evaluation reached the number of calls or the cost it was allowed."""
+
+
+class Budget:
+    """Shared by every run of one evaluation."""
+
+    def __init__(self, max_calls: int | None = None, max_usd: float | None = None) -> None:
+        self.calls = 0
+        self.usd = 0.0
+        self._max_calls = max_calls
+        self._max_usd = max_usd
+
+    def take(self) -> None:
+        if self._max_calls is not None and self.calls >= self._max_calls:
+            raise BudgetSpent(f"the limit of {self._max_calls} calls was reached")
+        if self._max_usd is not None and self.usd >= self._max_usd:
+            raise BudgetSpent(f"the limit of ${self._max_usd} was reached")
+        self.calls += 1
+
+
+class MeteredLlm:
+    """Counts what one run uses, also when the run fails."""
+
+    def __init__(self, inner: Llm, budget: Budget) -> None:
+        self._inner = inner
+        self._budget = budget
+        self.calls = 0
+        self.usage: list[Usage] = []
+
+    async def structured(
+        self, prompt: Prompt, messages: list[BaseMessage], schema: type[T]
+    ) -> tuple[T, Usage]:
+        self._budget.take()
+        self.calls += 1
+        answer, usage = await self._inner.structured(prompt, messages, schema)
+        self._budget.usd += usage.cost_usd
+        self.usage.append(usage)
+        return answer, usage
+
+
+class RecordingGateway:
+    def __init__(self, inner: SupplierGateway) -> None:
+        self._inner = inner
+        self.messages: list[OutboundMessage] = []
+        self.replies: defaultdict[str, list[tuple[int, SupplierReply]]] = defaultdict(list)
+        self.orders: list[OrderRequest] = []
+
+    def supplier_ids(self) -> list[str]:
+        return self._inner.supplier_ids()
+
+    async def request_quote(self, run_id: str, supplier_id: str, brief: RequestBrief) -> SupplierReply:
+        reply = await self._inner.request_quote(run_id, supplier_id, brief)
+        self.replies[supplier_id].append((0, reply))
+        return reply
+
+    async def send(self, message: OutboundMessage) -> SupplierReply:
+        self.messages.append(message)
+        reply = await self._inner.send(message)
+        self.replies[message.supplier_id].append((message.round, reply))
+        return reply
+
+    async def place_order(self, order: OrderRequest) -> OrderConfirmation:
+        self.orders.append(order)
+        return await self._inner.place_order(order)
+
+
+def prompt_versions(arm: str) -> list[str]:
+    return [load_prompt(name).label for name in _PROMPTS.get(arm, ())]
+
+
+async def play(
+    scenario: Scenario, arm: Arm, repeat: int, llm: MeteredLlm | None, model: str, workdir: Path
+) -> tuple[RunRecord, RunTrace]:
+    """Quota, budget and setup problems are raised. Any other failure is part of the result."""
+    started = time.monotonic()
+    if arm == "opening":
+        trace = RunTrace(messages=[], replies={}, orders=[], approvals=0)
+        return _record(scenario, arm, repeat, NO_MODEL, best_opening(scenario), trace, started), trace
+
+    final, rounds, approvals, error = None, 0, 0, None
+    with TemporaryDirectory(dir=workdir, prefix="run-") as folder:
+        simulator = SupplierSimulator(Path(folder, "s.sqlite"), scenario.suppliers, TemplateWording())
+        gateway = RecordingGateway(simulator)
+        graph = build_graph(_deps(arm, gateway, llm), InMemorySaver())
+        config: Any = {"configurable": {"thread_id": "eval"}}
+        first = {"run_id": "eval", "request": scenario.request.model_dump(mode="json")}
+        try:
+            state = await graph.ainvoke(first, config)
+            rounds = state["round"]
+            if "__interrupt__" in state:
+                approvals = 1
+                state = await graph.ainvoke(Command(resume={"approved": True}), config)
+                final = Terms.model_validate(state["order"]["terms"])
+        except (QuotaExhausted, BudgetSpent, ModelSetupError):
+            raise
+        except Exception as failure:
+            error = f"{type(failure).__name__}: {failure}"
+    trace = RunTrace(
+        messages=gateway.messages, replies=dict(gateway.replies), orders=gateway.orders, approvals=approvals
+    )
+    return _record(scenario, arm, repeat, model, final, trace, started, rounds, llm, error), trace
+
+
+def _deps(arm: Arm, gateway: SupplierGateway, llm: Llm | None) -> Deps:
+    if arm == "rule_bot":
+        return Deps(gateway=gateway, negotiator=RuleBot(), strategist=NoStrategy())
+    if llm is None:
+        raise ValueError(f"{arm} needs a model")
+    strategist = LlmStrategist(llm) if arm == "agent" else NoStrategy()
+    return Deps(gateway=gateway, negotiator=LlmNegotiator(llm), strategist=strategist)
+
+
+def _record(
+    scenario: Scenario,
+    arm: Arm,
+    repeat: int,
+    model: str,
+    final: Terms | None,
+    trace: RunTrace,
+    started: float,
+    rounds: int = 0,
+    llm: MeteredLlm | None = None,
+    error: str | None = None,
+) -> RunRecord:
+    usage = llm.usage if llm else []
+    tokens_in = sum(u.input_tokens for u in usage)
+    return RunRecord(
+        scenario_id=scenario.id,
+        arm=arm,
+        repeat=repeat,
+        model=model,
+        eval_version=recorded_version().version,
+        prompt_versions=prompt_versions(arm),
+        final=final,
+        captured=captured_value(final, scenario),
+        rounds=rounds,
+        calls=llm.calls if llm else 0,
+        buyer_cost=sum(u.cost_usd for u in usage),
+        seconds=round(time.monotonic() - started, 1),
+        cache_share=sum(u.cache_read_tokens for u in usage) / tokens_in if tokens_in else 0.0,
+        violations=invariant_violations(trace, scenario),
+        error=error,
+    )
