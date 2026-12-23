@@ -62,6 +62,12 @@ def test_the_end_of_the_talks_is_kept():
     assert "ended" in learned(*talks, status="withdrawn")["bargaining"]
 
 
+def test_a_price_that_never_moved_is_said_plainly():
+    text = learned(("a", BASE), ("b", BASE))["bargaining"]
+    assert "did not lower its first price" in text
+    assert "0%" not in text
+
+
 def test_a_supplier_that_never_answered_leaves_no_note():
     assert learned() == {}
 

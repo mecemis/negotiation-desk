@@ -49,10 +49,10 @@ def _texts(track: SupplierTrack, ordered: bool) -> dict[NoteTopic, str]:
     prices = [e.terms.unit_price for e in track.history]
     ending = "We ordered from them." if ordered else _ENDINGS[track.status]
     drop = _percent(prices[0], min(prices)).lstrip("-+")
-    texts["bargaining"] = (
-        f"In earlier talks {name} came down about {drop} from its first price, "
-        f"partly in return for other terms. {ending}"
-    )
+    came_down = f"came down about {drop} from its first price, partly in return for other terms"
+    if drop == "0%":
+        came_down = "did not lower its first price"
+    texts["bargaining"] = f"In earlier talks {name} {came_down}. {ending}"
     return texts
 
 
