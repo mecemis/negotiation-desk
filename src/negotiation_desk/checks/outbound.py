@@ -4,8 +4,10 @@ import re
 from decimal import Decimal
 from typing import Literal
 
+from pydantic import Field
+
 from negotiation_desk.checks.numbers import FoundNumber, find_numbers, numbers_in
-from negotiation_desk.domain.models import Frozen, NegotiatorAction, Request, Terms
+from negotiation_desk.domain.models import Claim, Frozen, NegotiatorAction, Request, Terms
 from negotiation_desk.domain.scoring import buyer_score, is_feasible
 from negotiation_desk.domain.text import describe, euros
 from negotiation_desk.domain.trades import break_even_price
@@ -54,6 +56,7 @@ class CheckContext(Frozen):
     supplier_names: list[str]
     target_price: int
     rounds_left: int
+    earlier: list[Terms] = Field(default_factory=list)  # everything this supplier has offered so far
 
 
 class Violation(Frozen):
@@ -165,8 +168,13 @@ def _numbers(action: NegotiatorAction, ctx: CheckContext) -> Violation | None:
     )
 
 
+def _declared_offers(claims: list[Claim], competing: list[Terms]) -> list[Terms]:
+    """Offers that fit every claim. Their other terms are true as well, so they may be named too."""
+    return [t for t in competing if claims and all(getattr(t, c.field) == c.value for c in claims)]
+
+
 def _is_known(number: FoundNumber, action: NegotiatorAction, ctx: CheckContext) -> bool:
-    known = _known_terms(action, ctx)
+    known = [*_known_terms(action, ctx), *ctx.earlier, *_declared_offers(action.claims, ctx.competing)]
     claims = action.claims
     money = {Decimal(t.unit_price) / 100 for t in known}
     money |= {price * ctx.request.quantity for price in money}

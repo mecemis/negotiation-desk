@@ -267,6 +267,7 @@ def _round_sends(state: RunState, request: Request, tracks: list[SupplierTrack])
             supplier_names=[t.supplier_id for t in tracks if t.supplier_id != track.supplier_id],
             target_price=views[track.supplier_id].target_price,
             rounds_left=views[track.supplier_id].rounds_left,
+            earlier=[exchange.terms for exchange in track.history],
         )
         view = views[track.supplier_id].model_dump(mode="json")
         sends.append(Send("negotiate", base | {"view": view, "check": check.model_dump(mode="json")}))

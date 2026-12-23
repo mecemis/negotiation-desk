@@ -119,8 +119,12 @@ def build_round_graph(deps: Deps) -> CompiledStateGraph[Any, Any, Any, Any]:
 def _rejected(state: RoundState, kind: str, violations: list[Violation]) -> Json:
     """Keeps the draft too, because it is the only way to see later why it was turned down."""
     rules = ", ".join(sorted({v.rule for v in violations}))
-    draft = (state["action"] or {}).get("message", "")
-    return _event(state, kind, rules) | {"draft": draft, "feedback": [v.feedback for v in violations]}
+    action = state["action"] or {}
+    return _event(state, kind, rules) | {
+        "draft": action.get("message", ""),
+        "claims": action.get("claims", []),
+        "feedback": [v.feedback for v in violations],
+    }
 
 
 def _event(state: RoundState, kind: str, detail: str) -> Json:

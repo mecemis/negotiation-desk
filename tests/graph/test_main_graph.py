@@ -246,3 +246,19 @@ async def test_endless_questions_stop_at_the_round_limit(gateway, request_):
     state = await start(desk(gateway, AsksFirst(99)), generous)
     assert state["round"] == 6
     assert state["__interrupt__"][0].value["reason"] == "rounds"
+
+
+class NamesTheFirstPrice(RuleBot):
+    """Mentions the opening price of the supplier in every offer."""
+
+    async def draft(self, view, feedback):
+        action, used = await super().draft(view, feedback)
+        if action.kind != "offer":
+            return action, used
+        opening = view.history[0].terms.unit_price
+        return action.model_copy(update={"message": f"You began at {opening / 100:.2f} EUR."}), used
+
+
+async def test_earlier_prices_of_a_supplier_reach_the_check(gateway, request_):
+    state = await start(desk(gateway, NamesTheFirstPrice()), request_)
+    assert not [e for e in state["events"] if e["kind"] == "rewrite"]
