@@ -1,0 +1,173 @@
+import json
+import sys
+
+import pytest
+from typer.testing import CliRunner
+
+from negotiation_desk.agents.llm_agent import AdviceList, NegotiatorDraft
+from negotiation_desk.cli import app
+from negotiation_desk.evals import runner
+from negotiation_desk.evals.judge import Verdict
+from negotiation_desk.evals.scenarios import load
+from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable, QuotaExhausted
+from tests.fakes import FakeLlm
+
+ASK = NegotiatorDraft(kind="ask", message="Is your payment time flexible?", terms=None, claims=[])
+ALL = ["opening", "rule_bot", "agent", "agent_no_strategy"]
+
+
+@pytest.fixture
+def llm(monkeypatch):
+    def use(**answers):
+        base = {
+            "negotiator": ASK,
+            "strategist": AdviceList(advice=[]),
+            "judge": Verdict(professionalism=4, consistency=5, comment="Fine."),
+        }
+        fake = FakeLlm(**(base | answers))
+        monkeypatch.setattr(runner, "create_llm", lambda model: fake)
+        return fake
+
+    monkeypatch.delenv("LANGSMITH_API_KEY", raising=False)
+    return use
+
+
+async def evaluate(tmp_path, arms=ALL, scenarios=2, repeats=2, max_calls=None, max_usd=None):
+    return await runner.run_eval(
+        arms, load("dev")[:scenarios], repeats, "ollama:qwen2.5:7b", max_calls, max_usd, tmp_path / "r.jsonl"
+    )
+
+
+def lines(tmp_path):
+    return [json.loads(line) for line in (tmp_path / "r.jsonl").read_text().splitlines()]
+
+
+async def test_runs_every_arm_scenario_and_repeat_once(tmp_path, llm):
+    llm()
+    summary = await evaluate(tmp_path)
+    keys = [(r["arm"], r["scenario_id"], r["repeat"]) for r in lines(tmp_path)]
+    assert len(keys) == len(set(keys)) == 2 + 2 + 4 + 4
+    assert not summary.partial
+    assert {row.arm: row.runs for row in summary.rows} == {
+        "opening": 2,
+        "rule_bot": 2,
+        "agent": 4,
+        "agent_no_strategy": 4,
+    }
+
+
+async def test_records_name_the_model_and_the_prompt_versions(tmp_path, llm):
+    llm()
+    await evaluate(tmp_path, arms=["agent", "agent_no_strategy"], scenarios=1, repeats=1)
+    with_strategy, without = lines(tmp_path)
+    assert with_strategy["model"] == "ollama:qwen2.5:7b"
+    assert any(p.startswith("strategist@") for p in with_strategy["prompt_versions"])
+    assert not any(p.startswith("strategist@") for p in without["prompt_versions"])
+
+
+async def test_strategist_is_only_called_in_the_full_agent(tmp_path, llm):
+    fake = llm()
+    await evaluate(tmp_path, arms=["agent_no_strategy"], scenarios=1, repeats=1)
+    assert fake.texts("strategist") == []
+
+
+async def test_restart_skips_finished_runs(tmp_path, llm):
+    llm()
+    await evaluate(tmp_path)
+    before, again = lines(tmp_path), llm()
+    summary = await evaluate(tmp_path)
+    assert again.calls == []
+    assert lines(tmp_path) == before
+    assert not summary.partial
+
+
+async def test_stops_at_max_calls_and_marks_the_summary_partial(tmp_path, llm):
+    fake = llm()
+    summary = await evaluate(tmp_path, arms=["agent"], max_calls=5)
+    assert summary.partial
+    assert len(fake.calls) <= 5
+    assert "5 calls" in summary.stopped_because
+
+
+async def test_stops_at_max_usd(tmp_path, llm):
+    llm()
+    summary = await evaluate(tmp_path, arms=["agent"], max_usd=0.003)
+    assert summary.partial
+
+
+async def test_quota_exhausted_keeps_finished_runs_and_does_not_score_the_open_one(tmp_path, llm):
+    llm(negotiator=QuotaExhausted("usage limit, resets 5pm"))
+    summary = await evaluate(tmp_path, arms=["rule_bot", "agent"], scenarios=1)
+    assert summary.partial
+    assert "resets 5pm" in summary.stopped_because
+    assert [r["arm"] for r in lines(tmp_path)] == ["rule_bot"]
+
+
+async def test_missing_login_stops_with_the_fix(tmp_path, llm):
+    llm(negotiator=ModelSetupError("Open `claude` once and log in."))
+    summary = await evaluate(tmp_path, arms=["agent"], scenarios=1)
+    assert summary.partial
+    assert "log in" in summary.stopped_because
+    assert not (tmp_path / "r.jsonl").exists()
+
+
+async def test_failed_run_counts_as_zero(tmp_path, llm):
+    llm(negotiator=ModelUnavailable("nonsense"))
+    summary = await evaluate(tmp_path, arms=["agent"], scenarios=1, repeats=1)
+    (record,) = lines(tmp_path)
+    assert record["captured"] == 0
+    assert "nonsense" in record["error"]
+    assert summary.rows[0].runs == 1
+
+
+async def test_results_from_another_model_are_not_pooled(tmp_path, llm):
+    llm()
+    await evaluate(tmp_path, arms=["rule_bot", "agent"], scenarios=1, repeats=1)
+    other = await runner.run_eval(
+        ["rule_bot", "agent"], load("dev")[:1], 1, "ollama:gemma3:4b", None, None, tmp_path / "r.jsonl"
+    )
+    assert {row.arm: row.runs for row in other.rows} == {"rule_bot": 1, "agent": 1}
+    assert len(lines(tmp_path)) == 3, "the rule bot does not depend on the model"
+
+
+async def test_works_without_langsmith(tmp_path, llm, monkeypatch):
+    monkeypatch.setitem(sys.modules, "langsmith", None)
+    llm()
+    assert not (await evaluate(tmp_path, scenarios=1, repeats=1)).partial
+
+
+async def test_judge_is_separate_from_the_result(tmp_path, llm):
+    fake = llm()
+    await evaluate(tmp_path, arms=["agent"], scenarios=1, repeats=2)
+    verdicts = await runner.judge_transcripts(tmp_path / "r.jsonl", "ollama:qwen2.5:7b")
+    assert len(verdicts) == 1, "one transcript per scenario"
+    assert len(fake.texts("judge")) == 1
+
+
+def desk(*args):
+    return CliRunner().invoke(app, ["eval", *args])
+
+
+def test_subscription_model_without_max_calls_is_refused(tmp_path, llm, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    fake = llm()
+    result = desk("--model", "claude-cli", "--arms", "agent", "--limit", "1")
+    assert result.exit_code == 1
+    assert "--max-calls" in result.output
+    assert fake.calls == []
+
+
+def test_command_prints_the_table(tmp_path, llm, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    llm()
+    result = desk("--model", "ollama", "--arms", "opening,rule_bot,agent", "--limit", "2", "--repeats", "1")
+    assert result.exit_code == 0, result.output
+    for word in ("rule_bot", "agent", "captured", "vs rule_bot"):
+        assert word in result.output
+
+
+def test_unknown_arm_is_refused(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    result = desk("--arms", "magic")
+    assert result.exit_code == 1
+    assert "magic" in result.output

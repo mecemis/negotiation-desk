@@ -1,8 +1,10 @@
 """The `desk` command."""
 
 import asyncio
+import os
 from collections.abc import Coroutine
-from typing import Annotated, Any
+from pathlib import Path
+from typing import Annotated, Any, cast, get_args
 
 import typer
 from langgraph.types import Command, StateSnapshot
@@ -10,9 +12,12 @@ from langgraph.types import Command, StateSnapshot
 from negotiation_desk import doctor as checks
 from negotiation_desk import report, runs
 from negotiation_desk.agents.intake import IntakeDraft, to_request
+from negotiation_desk.evals import runner
+from negotiation_desk.evals.harness import Arm
+from negotiation_desk.evals.scenarios import Split, load
 from negotiation_desk.graph.state import Json
 from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable
-from negotiation_desk.llm.factory import DEFAULT_MODEL
+from negotiation_desk.llm.factory import DEFAULT_MODEL, normalise
 from negotiation_desk.suppliers.gateway import SupplierUnavailable
 
 EXIT_REFUSED = 1
@@ -84,6 +89,61 @@ def doctor() -> None:
     """Check which models you can use. Costs nothing."""
     for check in asyncio.run(checks.run_checks()):
         typer.echo(f"  {'ok' if check.ready else '--'}  {check.provider:<11} {check.detail}")
+
+
+@app.command(name="eval")
+def evaluate(
+    split: Annotated[str, typer.Option(help="dev or test")] = "dev",
+    arms: Annotated[str, typer.Option()] = "opening,rule_bot,agent,agent_no_strategy",
+    model: Annotated[str, typer.Option(envvar="DESK_MODEL")] = DEFAULT_MODEL,
+    repeats: Annotated[int, typer.Option(min=1)] = 3,
+    limit: Annotated[int | None, typer.Option(min=1, help="Only the first N scenarios.")] = None,
+    max_calls: Annotated[int | None, typer.Option(min=1, help="Stop after this many model calls.")] = None,
+    max_usd: Annotated[float | None, typer.Option(help="Stop at this cost, at API prices.")] = None,
+    out: Annotated[Path | None, typer.Option(help="Results file. The same file continues.")] = None,
+    judge: Annotated[bool, typer.Option(help="Also let the model review the style.")] = False,
+) -> None:
+    """Measure the agent against the baselines."""
+    _run(_evaluate(split, arms.split(","), model, repeats, limit, max_calls, max_usd, out, judge))
+
+
+async def _evaluate(
+    split: str,
+    arms: list[str],
+    model: str,
+    repeats: int,
+    limit: int | None,
+    max_calls: int | None,
+    max_usd: float | None,
+    out: Path | None,
+    judge: bool,
+) -> None:
+    if split not in get_args(Split):
+        raise Refused(f"Unknown split '{split}'. Use dev or test.")
+    if unknown := set(arms) - set(get_args(Arm)):
+        raise Refused(f"Unknown arm: {', '.join(sorted(unknown))}. Use {', '.join(get_args(Arm))}.")
+    model = normalise(model)
+    needs_model = judge or bool(set(arms) & set(runner.LLM_ARMS))
+    if needs_model and max_calls is None and not model.startswith("ollama:"):
+        raise Refused(f"{model} uses your quota or money. Set a limit with --max-calls.")
+
+    scenarios = load(cast(Split, split))[:limit]
+    path = out or Path("evals", "results", f"{split}.jsonl")
+    summary = await runner.run_eval(
+        cast(list[Arm], arms), scenarios, repeats, model, max_calls, max_usd, path
+    )
+    typer.echo(runner.table(summary))
+    if judge and not summary.partial:
+        left = None if max_calls is None else max_calls - summary.calls
+        verdicts = await runner.judge_transcripts(path, model, left)
+        for verdict in verdicts:
+            scores = f"professionalism {verdict.professionalism}/5, consistency {verdict.consistency}/5"
+            typer.echo(f"  {scores}  {verdict.comment}")
+    if os.environ.get("LANGSMITH_API_KEY"):
+        from negotiation_desk.evals import langsmith_sync
+
+        await langsmith_sync.upload(summary.records, scenarios)
+        typer.echo("Results copied to LangSmith.")
 
 
 def main() -> None:

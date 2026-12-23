@@ -5,7 +5,15 @@ from importlib import resources
 
 from negotiation_desk.domain.models import Frozen
 
-PROMPT_NAMES = ("intake", "negotiator", "strategist", "injection", "supplier_topic", "supplier_wording")
+PROMPT_NAMES = (
+    "intake",
+    "negotiator",
+    "strategist",
+    "injection",
+    "supplier_topic",
+    "supplier_wording",
+    "judge",
+)
 
 
 class Prompt(Frozen):

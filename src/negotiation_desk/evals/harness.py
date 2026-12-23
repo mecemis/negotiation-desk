@@ -136,7 +136,8 @@ async def play(
     trace = RunTrace(
         messages=gateway.messages, replies=dict(gateway.replies), orders=gateway.orders, approvals=approvals
     )
-    return _record(scenario, arm, repeat, model, final, trace, started, rounds, llm, error), trace
+    used = model if llm else NO_MODEL
+    return _record(scenario, arm, repeat, used, final, trace, started, rounds, llm, error), trace
 
 
 def _deps(arm: Arm, gateway: SupplierGateway, llm: Llm | None) -> Deps:
