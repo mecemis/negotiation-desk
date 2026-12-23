@@ -10,6 +10,7 @@ from pathlib import Path
 import ollama
 
 from negotiation_desk.domain.models import Frozen
+from negotiation_desk.knowledge.store import EMBEDDING_MODEL
 from negotiation_desk.llm.factory import PROVIDER_DEFAULTS
 from negotiation_desk.llm.process import run_process
 
@@ -27,7 +28,8 @@ async def run_checks() -> list[Check]:
         await asyncio.gather(
             _cli("claude-cli", ["claude", "auth", "status"]),
             _cli("codex-cli", ["codex", "login", "status"]),
-            _ollama(),
+            _ollama("ollama", str(PROVIDER_DEFAULTS["ollama"])),
+            _ollama("memory", EMBEDDING_MODEL, " Until then notes are searched by words."),
             _api("anthropic", "ANTHROPIC_API_KEY"),
             _api("openai", "OPENAI_API_KEY"),
         )
@@ -48,16 +50,15 @@ async def _cli(provider: str, status_command: list[str]) -> Check:
     return Check(provider=provider, ready=True, detail="logged in")
 
 
-async def _ollama() -> Check:
-    model = PROVIDER_DEFAULTS["ollama"]
+async def _ollama(provider: str, model: str, otherwise: str = "") -> Check:
     try:
         async with asyncio.timeout(_TIMEOUT_S):
             listed = await ollama.AsyncClient().list()
     except (OSError, ollama.ResponseError):
-        return Check(provider="ollama", ready=False, detail="Ollama is not running")
-    if model not in {m.model for m in listed.models}:
-        return Check(provider="ollama", ready=False, detail=f"run `ollama pull {model}`")
-    return Check(provider="ollama", ready=True, detail=f"{model} is installed")
+        return Check(provider=provider, ready=False, detail=f"Ollama is not running.{otherwise}")
+    if not {model, f"{model}:latest"} & {m.model for m in listed.models}:
+        return Check(provider=provider, ready=False, detail=f"run `ollama pull {model}`.{otherwise}")
+    return Check(provider=provider, ready=True, detail=f"{model} is installed")
 
 
 async def _api(provider: str, key: str) -> Check:

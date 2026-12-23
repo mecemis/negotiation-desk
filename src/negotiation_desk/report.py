@@ -6,6 +6,7 @@ from negotiation_desk.domain.models import Offer, Request, Terms
 from negotiation_desk.domain.scoring import is_feasible
 from negotiation_desk.domain.text import euros
 from negotiation_desk.graph.state import Json
+from negotiation_desk.knowledge.notes import Note
 
 _STATUS = {"candidate": "agreed", "withdrawn": "ended", "dropped": "no longer answering"}
 
@@ -77,6 +78,14 @@ def _why(offer: Offer, tracks: list[Json], request: Request) -> str:
         else:
             reasons.append(f"{name} is cheaper but worse overall for your priorities.")
     return " ".join(reasons) or "It is the cheapest offer and the best one for your priorities."
+
+
+def notes_text(notes: list[Note]) -> str:
+    return "\n".join(f"{n.date}  {n.kind:<16}{n.id}\n  {n.text}" for n in notes) or "Nothing yet."
+
+
+def memory_problem_text(problem: str) -> str:
+    return f"Notes were searched by words only. {problem}"
 
 
 def questions_text(run_id: str, questions: list[str]) -> str:

@@ -13,11 +13,12 @@ async def test_reports_every_provider_without_running_a_model(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     checks = {c.provider: c for c in await doctor.run_checks()}
-    assert set(checks) == {"claude-cli", "codex-cli", "ollama", "anthropic", "openai"}
+    assert set(checks) == {"claude-cli", "codex-cli", "ollama", "memory", "anthropic", "openai"}
     assert not any(c.ready for c in checks.values())
     assert "not installed" in checks["claude-cli"].detail
     assert "not running" in checks["ollama"].detail
     assert "ANTHROPIC_API_KEY" in checks["anthropic"].detail
+    assert "searched by words" in checks["memory"].detail
 
 
 async def test_logged_in_cli_is_ready(tmp_path, monkeypatch):

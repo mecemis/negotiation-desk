@@ -1,12 +1,16 @@
 """Measures the search on its own: is a document about the subject among the first three?"""
 
 import tempfile
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from itertools import cycle
 from pathlib import Path
+from typing import get_args
 
 from negotiation_desk.domain.models import Frozen
 from negotiation_desk.evals.pool import Half, pool
 from negotiation_desk.knowledge.notes import Document, NoteTopic, read_documents
+from negotiation_desk.knowledge.recall import recall
 from negotiation_desk.knowledge.store import Memory, SearchMode, open_memory
 
 FIRST = 3
@@ -65,11 +69,19 @@ def load_questions() -> list[Question]:
     return [Question(supplier_id=s, topic=t, text=next(phrases[t])) for s in suppliers for t in _QUESTIONS]
 
 
-async def measure(mode: SearchMode, questions: list[Question], documents: list[Document]) -> RetrievalResult:
+@asynccontextmanager
+async def archive(documents: list[Document], mode: SearchMode) -> AsyncIterator[Memory]:
+    """A strict memory, because a silent fallback would falsify the measurement."""
     with tempfile.TemporaryDirectory(prefix="desk-") as folder:
         async with open_memory(Path(folder) / "memory.sqlite", mode, strict=True) as memory:
             await memory.add([d.as_note() for d in documents])
-            ranks = [await _rank(memory, q, documents) for q in questions]
+            yield memory
+
+
+async def measure(
+    memory: Memory, mode: SearchMode, questions: list[Question], documents: list[Document]
+) -> RetrievalResult:
+    ranks = [await _rank(memory.searching(mode), q, documents) for q in questions]
     return RetrievalResult(
         mode=mode,
         questions=len(questions),
@@ -89,3 +101,44 @@ def table(results: list[RetrievalResult]) -> str:
     for r in results:
         lines.append(f"{r.mode:<9}{r.hits / r.questions:>11.0%}{r.reciprocal_rank:>17.2f}")
     return "\n".join([*lines, f"{results[0].questions} questions, one supplier each"])
+
+
+class RecallResult(Frozen):
+    """What `recall` hands to a negotiator, for every supplier and subject that has a document."""
+
+    half: Half
+    subjects: int
+    current: int
+    outdated: int  # although a newer document corrects it
+    misleading: int  # outdated, and nothing in the archive says so
+
+
+async def measure_recall(memory: Memory, half: Half) -> RecallResult:
+    documents = {d.id: d for d in load_documents(half)}
+    subjects = {(d.supplier_id, d.topic) for d in documents.values() if d.topic}
+    corrected = {(d.supplier_id, d.topic) for d in documents.values() if d.state == "current"}
+    suppliers = dict.fromkeys(d.supplier_id for d in documents.values())
+    found = [documents[n.id] for s in suppliers for n in await recall(memory, s)]
+    old = [(d.supplier_id, d.topic) in corrected for d in found if d.state == "outdated"]
+    return RecallResult(
+        half=half,
+        subjects=len(subjects),
+        current=len({(d.supplier_id, d.topic) for d in found if d.state == "current"}),
+        outdated=sum(old),
+        misleading=len(old) - sum(old),
+    )
+
+
+def recall_line(r: RecallResult) -> str:
+    return (
+        f"given to the agent, {r.half}: {r.current} of {r.subjects} subjects with an up-to-date note, "
+        f"{r.outdated} outdated, {r.misleading} outdated without a correction"
+    )
+
+
+async def report() -> str:
+    documents = [*load_documents("dev"), *load_documents("test")]
+    async with archive(documents, "meaning") as memory:
+        results = [await measure(memory, m, load_questions(), documents) for m in get_args(SearchMode)]
+        lines = [recall_line(await measure_recall(memory, half)) for half in get_args(Half)]
+    return "\n".join([table(results), *lines])

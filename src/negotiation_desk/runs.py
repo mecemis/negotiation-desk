@@ -17,6 +17,8 @@ from negotiation_desk.agents.rule_bot import RuleBot
 from negotiation_desk.domain.models import Frozen
 from negotiation_desk.graph.main import build_graph
 from negotiation_desk.graph.state import Deps
+from negotiation_desk.knowledge.notes import demo_documents
+from negotiation_desk.knowledge.store import Memory, open_memory
 from negotiation_desk.llm.client import LangChainLlm, Llm
 from negotiation_desk.llm.factory import DEFAULT_MODEL, create_model, max_parallel, normalise
 from negotiation_desk.suppliers.economics import SupplierProfile
@@ -37,6 +39,7 @@ class RunSettings(Frozen):
     live_wording: bool = False
     offline: bool = False
     strategist: bool = False
+    memory: bool = False
 
 
 class UnknownRun(Exception):  # noqa: N818
@@ -72,8 +75,28 @@ def default_profiles() -> list[SupplierProfile]:
 async def open_desk(settings: RunSettings) -> AsyncIterator[Graph]:
     HOME.mkdir(exist_ok=True)
     llm = None if settings.offline else create_llm(settings)
-    async with _storage() as saver:
-        yield build_graph(_deps(settings, llm), saver)
+    async with _storage() as saver, _memory(settings) as memory:
+        yield build_graph(_deps(settings, llm, memory), saver)
+
+
+@asynccontextmanager
+async def _memory(settings: RunSettings) -> AsyncIterator[Memory | None]:
+    if not settings.memory:
+        yield None
+        return
+    async with open_archive() as memory:
+        yield memory
+
+
+@asynccontextmanager
+async def open_archive() -> AsyncIterator[Memory]:
+    """The desk's memory. It starts with the documents of the demo suppliers."""
+    HOME.mkdir(exist_ok=True)
+    async with open_memory(HOME / "memory.sqlite") as memory:
+        stored = {n.id for p in default_profiles() for n in await memory.notes(p.id)}
+        if missing := [d.as_note() for d in demo_documents() if d.id not in stored]:
+            await memory.add(missing)
+        yield memory
 
 
 @asynccontextmanager
@@ -106,7 +129,7 @@ async def _storage() -> AsyncIterator[AsyncSqliteSaver]:
         yield saver
 
 
-def _deps(settings: RunSettings, llm: Llm | None) -> Deps:
+def _deps(settings: RunSettings, llm: Llm | None, memory: Memory | None) -> Deps:
     wording: Wording = TemplateWording()
     if llm and settings.live_wording:
         wording = LlmWording(llm, on_usage=lambda _: None)
@@ -117,4 +140,5 @@ def _deps(settings: RunSettings, llm: Llm | None) -> Deps:
         strategist=LlmStrategist(llm) if llm and settings.strategist else NoStrategy(),
         screen_llm=llm,
         intake_llm=llm,
+        memory=memory,
     )

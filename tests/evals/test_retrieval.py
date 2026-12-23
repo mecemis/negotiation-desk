@@ -1,4 +1,13 @@
-from negotiation_desk.evals.retrieval import Question, load_questions, measure, table
+from negotiation_desk.evals.retrieval import (
+    Question,
+    archive,
+    load_documents,
+    load_questions,
+    measure,
+    measure_recall,
+    recall_line,
+    table,
+)
 from negotiation_desk.knowledge.notes import Document
 
 
@@ -30,11 +39,23 @@ async def test_hits_and_rank_are_counted():
         Question(supplier_id="x", topic="warranty", text="warranty costs"),
         Question(supplier_id="x", topic="payment", text="what about credit"),
     ]
-    result = await measure("words", questions, DOCUMENTS)
+    async with archive(DOCUMENTS, "words") as memory:
+        result = await measure(memory, "words", questions, DOCUMENTS)
     assert (result.questions, result.hits, result.reciprocal_rank) == (2, 1, 0.5)
 
 
 async def test_the_table_names_every_mode():
-    result = await measure("words", [Question(supplier_id="x", topic="warranty", text="warranty")], DOCUMENTS)
+    questions = [Question(supplier_id="x", topic="warranty", text="warranty")]
+    async with archive(DOCUMENTS, "words") as memory:
+        result = await measure(memory, "words", questions, DOCUMENTS)
     assert "words" in table([result])
     assert "100%" in table([result])
+
+
+async def test_recall_is_measured_by_what_the_notes_are_about():
+    documents = load_documents("dev")
+    async with archive(documents, "words") as memory:
+        result = await measure_recall(memory, "dev")
+    assert result.subjects == 20
+    assert 15 <= result.current <= 19, "one subject has nothing but an outdated document"
+    assert f"{result.current} of 20" in recall_line(result)

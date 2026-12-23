@@ -12,11 +12,12 @@ from langgraph.types import Command, StateSnapshot
 from negotiation_desk import doctor as checks
 from negotiation_desk import report, runs
 from negotiation_desk.agents.intake import IntakeDraft, to_request
-from negotiation_desk.evals import runner, screening
+from negotiation_desk.evals import retrieval, runner, screening
 from negotiation_desk.evals.attacks import Half
 from negotiation_desk.evals.harness import LLM_ARMS, Arm, BudgetSpent
 from negotiation_desk.evals.scenarios import Split, load
 from negotiation_desk.graph.state import Json
+from negotiation_desk.knowledge.store import MemoryUnavailable
 from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable
 from negotiation_desk.llm.factory import DEFAULT_MODEL, normalise
 from negotiation_desk.suppliers.gateway import SupplierUnavailable
@@ -41,6 +42,7 @@ def run(
     live_wording: Annotated[bool, typer.Option(help="Let the model phrase the suppliers' messages.")] = False,
     offline: Annotated[bool, typer.Option(help="Negotiate with fixed rules, without any model.")] = False,
     strategist: Annotated[bool, typer.Option(help="Let a second agent coach the negotiators.")] = False,
+    memory: Annotated[bool, typer.Option(help="Use and extend what the desk knows about suppliers.")] = False,
     item: Annotated[str | None, typer.Option()] = None,
     quantity: Annotated[int | None, typer.Option()] = None,
     budget: Annotated[str | None, typer.Option(help='Total, for example "200,000 EUR"')] = None,
@@ -53,6 +55,7 @@ def run(
         live_wording=live_wording,
         offline=offline,
         strategist=strategist,
+        memory=memory,
     )
     draft = IntakeDraft(
         item=item, quantity=quantity, budget_text=budget, latest_delivery_days=days, emphasis=[]
@@ -91,6 +94,21 @@ def show(run_id: RunId) -> None:
 
 
 @app.command()
+def notes(
+    supplier: Annotated[str, typer.Argument(help="For example corvus")],
+    ask: Annotated[str | None, typer.Option(help="Only the notes that answer this question.")] = None,
+) -> None:
+    """Show what the desk knows about a supplier."""
+    _run(_notes(supplier, ask))
+
+
+@app.command(name="retrieval")
+def measure_retrieval() -> None:
+    """Measure the search for notes, by words and by meaning. Free, needs Ollama."""
+    _run(_retrieval())
+
+
+@app.command()
 def doctor() -> None:
     """Check which models you can use. Costs nothing."""
     for check in asyncio.run(checks.run_checks()):
@@ -121,6 +139,27 @@ def screen(
 ) -> None:
     """Measure how many attacks the screening catches. Free without --model."""
     _run(_screen(split, model, max_calls))
+
+
+async def _notes(supplier: str, ask: str | None) -> None:
+    known = [p.id for p in runs.default_profiles()]
+    if supplier not in known:
+        raise Refused(f"No supplier called {supplier}. Use one of: {', '.join(known)}.")
+    async with runs.open_archive() as memory:
+        if ask:
+            found = [m.note for m in await memory.search(supplier, ask, limit=retrieval.FIRST)]
+        else:
+            found = sorted(await memory.notes(supplier), key=lambda n: n.date, reverse=True)
+        typer.echo(report.notes_text(found))
+        if memory.problem:
+            typer.echo(report.memory_problem_text(memory.problem))
+
+
+async def _retrieval() -> None:
+    try:
+        typer.echo(await retrieval.report())
+    except MemoryUnavailable as error:
+        raise Refused(str(error)) from error
 
 
 async def _screen(split: str, model: str | None, max_calls: int | None) -> None:
@@ -259,6 +298,8 @@ async def _advance(graph: runs.Graph, run_id: str, start: Any) -> None:
     try:
         # "sync" writes each checkpoint before the next step, so a crash cannot lose a drafted message.
         async for update in graph.astream(start, config, stream_mode="updates", durability="sync"):
+            for event in (update.get("recall") or {}).get("events", []):
+                typer.echo(report.memory_problem_text(event["detail"]))
             if collected := update.get("collect"):
                 typer.echo("\n" + report.round_text(collected["round"], collected["tracks"]))
     except (ModelUnavailable, ModelSetupError, SupplierUnavailable) as error:

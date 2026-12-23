@@ -34,6 +34,10 @@ class Memory:
         self._strict = strict
         self.problem: str | None = None  # why it searched by words although it should not
 
+    def searching(self, mode: SearchMode) -> "Memory":
+        """The same notes, searched in another way."""
+        return Memory(self._store, mode, self._strict)
+
     async def add(self, notes: list[Note]) -> None:
         if self._mode == "words":
             return await self._put(notes, embedded=False)
