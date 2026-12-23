@@ -16,8 +16,85 @@ You describe what you need, for example "200 laptops, at most €200,000, delive
 - **Runs survive crashes.** State is checkpointed, and message and order IDs prevent duplicates.
 - **Results are measured.** The agent is compared with a rule-based bot and with simply taking the first offer.
 
+## Quick start
+
+You need [uv](https://docs.astral.sh/uv/). This runs without any model, account or key:
+
+```bash
+git clone https://github.com/mecemis/negotiation-desk.git
+cd negotiation-desk
+uv sync
+uv run desk run --offline --item laptops --quantity 200 --budget "200,000 EUR" --days 21
+uv run desk approve <run id from the output>
+```
+
+With a model, you can write what you need in your own words:
+
+```bash
+uv run desk doctor      # which models can this computer use?
+uv run desk run "200 laptops, at most 200,000 EUR, within 3 weeks. Warranty matters."
+```
+
+The built-in suppliers sell business laptops for roughly 900 to 1,100 EUR.
+
+### Models
+
+No API key is needed. Choose with `--model` or the `DESK_MODEL` variable:
+
+| `--model` | Needs | Default model |
+|---|---|---|
+| `claude-cli` (default) | Claude Code, logged in | `claude-haiku-5-5` |
+| `codex-cli` | Codex CLI, logged in | `gpt-6-luna` |
+| `ollama` | Ollama, running | `qwen2.5:7b` |
+| `anthropic` | `ANTHROPIC_API_KEY`, `uv sync --extra anthropic` | `claude-haiku-5-5` |
+| `openai:<model>` | `OPENAI_API_KEY`, `uv sync --extra openai` | none |
+
+Any model of a provider works, for example `--model ollama:gemma3:4b`. The CLI options use your subscription's quota.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `desk run "..."` | Starts a negotiation. With `--strategist`, a second agent coaches the negotiators |
+| `desk answer RUN "..."` | Answers a question about the request |
+| `desk approve RUN` | Places the order |
+| `desk reject RUN --reason "..."` | Reopens the negotiation for up to two rounds |
+| `desk resume RUN` | Continues after a crash, an outage or a used-up quota |
+| `desk show RUN` | Shows where a run stands |
+| `desk eval` | Measures the agent against the baselines |
+
+## How it is measured
+
+Every supplier's costs are known to the simulator, so the best possible deal can be computed. Captured value is 0% at the best opening offer and 100% at that deal. The agent is compared with a rule-based bot on the same scenarios, and broken rules are counted separately. See [ADR 3](docs/adr/0003-simulator-decides-in-code.md).
+
+20 test scenarios with Claude Haiku 5.5, which the prompts were not tuned on:
+
+| | Captured value | Against the rule bot (95% interval) | Broken rules |
+|---|---|---|---|
+| Rule bot | 38% | | 0 |
+| **Agent** | **63%** | **+25% (+15% to +34%)** | 0 |
+| Agent with a strategist that coaches every negotiator | 54% | +16% (+8% to +25%) | 0 |
+
+Independent negotiators came out ahead of the coached ones, at about half the price per run, so the strategist is [off by default](docs/adr/0004-strategist-is-optional.md). [All results and how to read them](evals/results/README.md).
+
+```bash
+uv run desk eval --split dev --arms opening,rule_bot            # free
+uv run desk eval --split dev --limit 3 --model ollama            # local model
+```
+
+With `LANGSMITH_API_KEY` set and `uv sync --extra langsmith`, results are also copied to LangSmith. Set `LANGSMITH_TRACING=true` to trace every step.
+
+## Decisions
+
+- [Negotiate in rounds in one shared graph](docs/adr/0001-rounds-in-a-shared-graph.md)
+- [Code enforces the limits, not the prompt](docs/adr/0002-code-enforces-limits.md)
+- [The supplier simulator decides in code](docs/adr/0003-simulator-decides-in-code.md)
+- [The strategist is optional](docs/adr/0004-strategist-is-optional.md)
+
+The [design document](docs/superpowers/specs/2026-12-23-negotiation-desk-design.md) has the full picture (in Turkish for now).
+
 ## Status
 
-Stage 1 is in progress. No API key is needed: it can run on your local Claude Code or Codex login, on Ollama, or on an API key if you prefer. See the [design document](docs/superpowers/specs/2026-12-23-negotiation-desk-design.md) (in Turkish for now).
+The core is built and measured. Next come attack tests, retrieval over purchasing documents, and a web interface.
 
 All suppliers are fictional and simulated.

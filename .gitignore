@@ -12,3 +12,6 @@ htmlcov/
 *.sqlite
 *.sqlite-*
 .DS_Store
+.desk/
+.desk/
+*.transcripts.jsonl

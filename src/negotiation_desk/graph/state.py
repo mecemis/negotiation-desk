@@ -1,0 +1,82 @@
+"""Graph state. Channels hold plain JSON data, because that is what survives a checkpoint unchanged."""
+
+import operator
+from dataclasses import dataclass
+from typing import Annotated, Any, Literal, TypedDict
+
+from negotiation_desk.agents.policy import NegotiatorPolicy, Strategist
+from negotiation_desk.llm.client import Llm
+from negotiation_desk.suppliers.gateway import SupplierGateway
+
+Json = dict[str, Any]
+Outcome = Literal["replied", "accepted", "candidate", "withdrawn", "missed"]
+JsonLog = Annotated[list[Json], operator.add]
+
+
+@dataclass(frozen=True)
+class Deps:
+    gateway: SupplierGateway
+    negotiator: NegotiatorPolicy
+    strategist: Strategist
+    screen_llm: Llm | None = None
+    intake_llm: Llm | None = None
+
+
+class QuoteInput(TypedDict):
+    run_id: str
+    supplier_id: str
+    round: int
+    request: Json
+
+
+class RoundInput(TypedDict):
+    run_id: str
+    supplier_id: str
+    round: int
+    view: Json
+    check: Json
+
+
+class RoundResult(TypedDict):
+    supplier_id: str
+    round: int
+    outcome: Outcome
+    asked: bool  # we asked a question instead of making an offer
+    terms: Json | None
+    exchange: Json | None
+    usage: list[Json]
+    events: list[Json]
+
+
+class RoundState(RoundInput, total=False):
+    attempts: int
+    feedback: list[str]
+    action: Json | None
+    reply: Json | None
+    outcome: Outcome
+    usage: JsonLog
+    events: JsonLog
+    result: RoundResult
+
+
+class RunState(TypedDict, total=False):
+    run_id: str
+    settings: Json
+    request_text: str
+    questions: list[str]
+    asked: int
+    request: Json | None
+    tracks: list[Json]
+    round: int
+    max_rounds: int
+    best_scores: list[float | None]
+    strategies: dict[str, str]
+    rejections: int
+    rejection_reason: str | None
+    results: JsonLog
+    usage: JsonLog
+    events: JsonLog
+    stop: str | None
+    outcome: Literal["ordered", "no_deal"]
+    reason: str
+    order: Json
