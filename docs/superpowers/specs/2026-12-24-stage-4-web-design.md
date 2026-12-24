@@ -1,6 +1,6 @@
 # 4. aşama: web ekranı ve public hazırlığı
 
-**Durum:** onay bekliyor, 2026-12-24. Ana tasarım: [Negotiation Desk](2026-12-23-negotiation-desk-design.md)
+**Durum:** onaylandı, 2026-12-24. Ana tasarım: [Negotiation Desk](2026-12-23-negotiation-desk-design.md)
 
 ## Amaç
 Repoya gelen biri, hiçbir şey kurmadan gerçek bir pazarlığı izleyip projeyi bir dakikada anlasın. Projeyi kuran biri aynı ekrandan kendi pazarlığını başlatıp siparişi onaylasın.
