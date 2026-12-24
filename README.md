@@ -76,7 +76,7 @@ Any model of a provider works, for example `--model ollama:gemma3:4b`. The CLI o
 
 | Command | What it does |
 |---|---|
-| `desk web` | Opens the page on your computer. Only this computer can reach it |
+| `desk web` | Opens the page on your computer. Only this computer can reach it. It also shows the outcome of what you do in the terminal, but use one of the two at a time for the same run |
 | `desk run "..."` | Starts a negotiation. With `--strategist`, a second agent coaches the negotiators. With `--no-memory`, supplier notes are neither read nor written |
 | `desk answer RUN "..."` | Answers a question about the request |
 | `desk approve RUN` | Places the order |
