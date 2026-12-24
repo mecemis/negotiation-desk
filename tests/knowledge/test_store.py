@@ -1,3 +1,5 @@
+import asyncio
+
 import pytest
 
 from negotiation_desk.knowledge.store import MemoryUnavailable, open_memory
@@ -89,3 +91,10 @@ async def test_notes_stored_without_ollama_are_found_by_meaning_later(path, note
     async with open_memory(path, "meaning", MeaningByTheme(), dims=3) as memory:
         assert (await memory.search("corvus", "guarantee", limit=1))[0].note.id == "c-1"
         assert len(await memory.notes("corvus")) == 4
+
+
+async def test_closing_the_memory_leaves_no_task_behind(path, notes):
+    before = asyncio.all_tasks()
+    async with open_memory(path, "words") as memory:
+        await memory.add(notes)
+    assert asyncio.all_tasks() == before

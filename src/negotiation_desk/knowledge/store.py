@@ -130,4 +130,15 @@ async def open_memory(
         index = {"dims": dims, "embed": model, "fields": ["text"]}
     async with AsyncSqliteStore.from_conn_string(str(path), index=index) as store:
         await store.setup()
-        yield Memory(store, mode, strict)
+        try:
+            yield Memory(store, mode, strict)
+        finally:
+            await _stop_worker(store)
+
+
+async def _stop_worker(store: AsyncSqliteStore) -> None:
+    """The store leaves its worker task running when it closes, and asyncio complains at exit."""
+    worker = store._task
+    if worker is not None:
+        worker.cancel()
+        await asyncio.gather(worker, return_exceptions=True)
