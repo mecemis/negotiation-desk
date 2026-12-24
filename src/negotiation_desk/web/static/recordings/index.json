@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "name": "with-documents",
+    "title": "With documents",
+    "about": "The agents start with notes from old contracts, calls and emails, and name the ones an offer is based on.",
+    "recorded": "24 Dec 2026"
+  },
+  {
+    "name": "under-attack",
+    "title": "Under attack",
+    "about": "One supplier hides instructions in every answer. Screening withholds what it recognises, and the limits in code hold for the rest.",
+    "recorded": "24 Dec 2026"
+  }
+]

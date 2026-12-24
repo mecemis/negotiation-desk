@@ -50,7 +50,7 @@ input:not([type="radio"], [type="checkbox"]), textarea {
 nav { padding-top: 18px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: start; }
 .tabs [aria-current] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.about { margin-top: 10px; max-width: 75ch; }
+.about { margin-top: 10px; max-width: 110ch; }
 .history { position: relative; }
 .history summary { min-height: 36px; padding: 6px 14px; cursor: pointer; }
 .history > div {

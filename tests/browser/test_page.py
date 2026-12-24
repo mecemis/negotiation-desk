@@ -104,6 +104,7 @@ def test_a_recording_plays_to_its_end(static_site, page):
     publish(folder, first=recording(), second=recording(approved=False, reason="Too slow"))
     page.goto(url)
     page.get_by_role("button", name="4×").click()
+    expect(page.get_by_role("button", name="4×")).to_have_attribute("aria-pressed", "true")
     page.get_by_role("button", name="Approve order").click()
     expect(page.get_by_role("heading", name="Ordered from Nordic Supply")).to_be_visible()
     expect(page.get_by_text("71%")).to_be_visible()

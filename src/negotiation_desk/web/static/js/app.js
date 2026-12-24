@@ -8,6 +8,7 @@ import { boardView, deskView, requestView } from "./view.js";
 
 const LIVE = document.querySelector('meta[name="desk-mode"]').content === "live";
 const SPEEDS = [1, 2, 4];
+const HOW_TO_RUN = "https://github.com/mecemis/negotiation-desk#quick-start";
 const NEAR_END_PX = 40;
 const STATUS = {
   question: "has a question", proposal: "waits for you", stopped: "stopped", finished: "finished",
@@ -77,7 +78,7 @@ function controls(player) {
       : h("button", { "data-action": playing ? "pause" : "play", "data-key": "play", disabled: idle }, playing ? "Pause" : "Play"),
     h("button", { "data-action": "skip", disabled: idle }, "Skip ahead"),
     h("div", { class: "speeds", role: "group", "aria-label": "Speed" },
-      SPEEDS.map((s) => h("button", { "data-speed": s, "aria-pressed": s === page.speed }, `${s}×`))),
+      SPEEDS.map((s) => h("button", { "data-speed": s, "aria-pressed": String(s === page.speed) }, `${s}×`))),
     h("progress", { max: 1, value: player.progress, "aria-label": "Progress" }),
     h("span", { class: "hint" }, `Recorded ${page.recordings.find((r) => r.name === page.selected)?.recorded ?? ""}`));
 }
@@ -87,7 +88,7 @@ function allowed() {
   const next = page.player.awaiting;
   const approve = next?.approved === true;
   const hint = !next ? null
-    : approve ? "In this recording the buyer approved. Run the desk on your computer to decide for yourself."
+    : approve ? ["In this recording the buyer approved. To decide for yourself, ", h("a", { href: HOW_TO_RUN }, "run the desk on your computer"), "."]
       : `In this recording the buyer rejected: “${next.reason}”`;
   return { approve, reject: Boolean(next) && !approve, hint, recorded: true };
 }
