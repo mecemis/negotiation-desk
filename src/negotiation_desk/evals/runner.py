@@ -15,6 +15,7 @@ from negotiation_desk.evals.harness import (
     STOPS,
     Arm,
     Budget,
+    EarlierPurchaseFailed,
     MeteredLlm,
     code_fingerprint,
     play,
@@ -92,6 +93,7 @@ async def run_eval(
     budget = Budget(max_calls, max_usd)
     llm = create_llm(model) if any(j.arm in LLM_ARMS for j in queue) else None
     stops: list[str] = []
+    skipped: list[str] = []
 
     async def worker(workdir: Path) -> None:
         while queue and not stops:
@@ -102,6 +104,9 @@ async def run_eval(
             except STOPS as stop:
                 stops.append(str(stop))
                 return
+            except EarlierPurchaseFailed as failure:
+                skipped.append(str(failure))  # no record, so the next command plays it again
+                continue
             _append(out, record.model_dump(mode="json"))
             if job.arm in LLM_ARMS:
                 _append(_transcripts(out), _transcript_line(record, trace))
@@ -121,7 +126,7 @@ async def run_eval(
         effects=_effects(records),
         calls=budget.calls,
         partial=len(records) < len(jobs),
-        stopped_because=stops[0] if stops else None,
+        stopped_because=next(iter(stops + skipped), None),
     )
 
 

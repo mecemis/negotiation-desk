@@ -9,6 +9,7 @@ license-files = ["LICENSE"]
 dependencies = [
     "aiosqlite>=0.20",
     "langchain-core>=1.9,<2",
+    "httpx>=0.27,<1",
     "langchain-ollama>=1.2,<2",
     "langgraph>=1.3,<2",
     "langgraph-checkpoint-sqlite>=3.2,<4",

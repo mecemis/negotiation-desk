@@ -1,5 +1,6 @@
 import asyncio
 
+import httpx
 import pytest
 
 from negotiation_desk.knowledge.store import MemoryUnavailable, open_memory
@@ -65,6 +66,17 @@ async def test_a_strict_memory_says_what_is_missing(path, notes):
     async with open_memory(path, "meaning", OllamaIsDown(), dims=3, strict=True) as memory:
         with pytest.raises(MemoryUnavailable, match="ollama pull bge-m3"):
             await memory.add(notes)
+
+
+@pytest.mark.parametrize("error", [httpx.ReadError("closed"), httpx.RemoteProtocolError("no answer")])
+async def test_a_connection_lost_during_a_request_counts_as_down(path, notes, error):
+    async with open_memory(path, "meaning", MeaningByTheme(), dims=3) as memory:
+        await memory.add(notes[:1])
+    async with open_memory(path, "meaning", OllamaIsDown(error), dims=3) as memory:
+        assert (await memory.search("corvus", "warranty", limit=1))[0].note.id == "c-1"
+        await memory.add(notes[1:])
+        assert len(await memory.notes("corvus")) == 4
+        assert "ollama pull bge-m3" in memory.problem
 
 
 async def test_without_ollama_notes_are_kept_and_found_by_words(path, notes):

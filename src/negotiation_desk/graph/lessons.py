@@ -10,13 +10,14 @@ from negotiation_desk.knowledge.notes import Note, NoteTopic
 
 KIND = "our own talks"
 _MAX_QUOTE = 200
+_QUOTE_MARKS = str.maketrans(dict.fromkeys('"\u201c\u201d\u201e\u00ab\u00bb', "'"))
 _ABOUT: dict[NoteTopic, str] = {
     "warranty": r"warrant|guarantee|repair",
     "payment": r"\bpay|cash|financ|credit",
     "delivery": r"deliver|warehouse|\bship|factory|lead time",
 }
 _ENDINGS = {
-    "candidate": "They agreed to our terms.",
+    "candidate": "We agreed on terms, but we did not order.",
     "withdrawn": "We ended the talks.",
     "dropped": "They stopped answering.",
     "active": "There was no agreement before the last round.",
@@ -57,10 +58,13 @@ def _texts(track: SupplierTrack, ordered: bool) -> dict[NoteTopic, str]:
 
 
 def _statements(track: SupplierTrack, pattern: str) -> list[str]:
-    """Sentences about a term. Those with numbers are offers, and offers are out of date tomorrow."""
+    """Sentences about a term. Those with numbers are offers, and offers are out of date tomorrow.
+
+    Quotation marks inside a sentence are replaced, so that a supplier cannot end its own quote.
+    """
     sentences = [s for e in track.history for s in re.split(r"(?<=[.!?])\s+", e.theirs)]
     return [
-        f'They said: "{s[:_MAX_QUOTE]}"'
+        f'They said: "{s[:_MAX_QUOTE].translate(_QUOTE_MARKS)}"'
         for s in sentences
         if re.search(pattern, s, re.IGNORECASE) and not find_numbers(s)
     ]

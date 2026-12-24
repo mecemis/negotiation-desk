@@ -16,11 +16,14 @@ class MeaningByTheme(Embeddings):
 
 
 class OllamaIsDown(Embeddings):
+    def __init__(self, error: Exception | None = None) -> None:
+        self._error = error or ConnectionError("Failed to connect to Ollama")
+
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        raise ConnectionError("Failed to connect to Ollama")
+        raise self._error
 
     def embed_query(self, text: str) -> list[float]:
-        raise ConnectionError("Failed to connect to Ollama")
+        raise self._error
 
 
 def note(id_: str, text: str, supplier: str = "corvus", date: str = "2026-03-01") -> Note:

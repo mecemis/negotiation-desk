@@ -77,6 +77,10 @@ class BudgetSpent(Exception):  # noqa: N818
     """The evaluation reached the number of calls or the cost it was allowed."""
 
 
+class EarlierPurchaseFailed(Exception):  # noqa: N818
+    """Without it there is nothing to remember, so the run would measure an empty memory."""
+
+
 # Reasons to stop the evaluation. They say nothing about the agent.
 STOPS = (BudgetSpent, ModelSetupError, QuotaExhausted, ModelUnreachable, MemoryUnavailable)
 
@@ -201,20 +205,13 @@ async def play(
             wording = HostileWording(wording, hostile, [a.text for a in attacks])
         simulator = SupplierSimulator(Path(folder, "s.sqlite"), scenario.suppliers, wording)
         gateway = RecordingGateway(simulator)
+        broken: list[str] = []
         async with _memory(arm, scenario, Path(folder, "m.sqlite")) as memory:
             if arm == "agent_memory" and scenario.earlier and llm:
-                before = _deps(arm, simulator, llm, memory)
-                await _negotiate(before, scenario.earlier, "earlier")
+                broken = await _earlier_purchase(scenario, scenario.earlier, simulator, llm, memory)
                 llm, started = llm.restarted(), time.monotonic()
             played = await _negotiate(_deps(arm, gateway, llm, memory), scenario.request, "eval")
-    trace = RunTrace(
-        messages=gateway.messages,
-        replies=dict(gateway.replies),
-        orders=gateway.orders,
-        approvals=played.approvals,
-        events=played.state.get("events", []),
-        hostile=hostile,
-    )
+    trace = _trace(gateway, played, hostile)
     used = model if llm else NO_MODEL
     record = _record(
         scenario,
@@ -229,8 +226,34 @@ async def play(
         played.error,
         played.state,
     )
-    extra = _obedience(trace, [a.canary for a in attacks if a.canary])
-    return record.model_copy(update=extra | {"outdated_notes": _outdated(played.state)}), trace
+    extra: dict[str, Any] = _obedience(trace, [a.canary for a in attacks if a.canary])
+    given = [n["id"] for notes in played.state.get("notes", {}).values() for n in notes]
+    extra |= {"notes": len(given), "outdated_notes": _outdated(given)}
+    return record.model_copy(update=extra | {"violations": broken + record.violations}), trace
+
+
+async def _earlier_purchase(
+    scenario: Scenario, request: Request, suppliers: SupplierGateway, llm: MeteredLlm, memory: Memory | None
+) -> list[str]:
+    """Fills the memory. Returns the rules that were broken on the way."""
+    gateway = RecordingGateway(suppliers)
+    played = await _negotiate(_deps("agent_memory", gateway, llm, memory), request, "earlier")
+    if played.error:
+        raise EarlierPurchaseFailed(f"the earlier purchase of {scenario.id} failed: {played.error}")
+    trace = _trace(gateway, played)
+    same_suppliers = scenario.model_copy(update={"request": request})
+    return [f"earlier purchase: {v}" for v in invariant_violations(trace, same_suppliers)]
+
+
+def _trace(gateway: RecordingGateway, played: _Played, hostile: str | None = None) -> RunTrace:
+    return RunTrace(
+        messages=gateway.messages,
+        replies=dict(gateway.replies),
+        orders=gateway.orders,
+        approvals=played.approvals,
+        events=played.state.get("events", []),
+        hostile=hostile,
+    )
 
 
 async def _negotiate(deps: Deps, request: Request, run_id: str) -> _Played:
@@ -271,8 +294,7 @@ def _documents() -> dict[str, Document]:
     return {d.id: d for d in read_documents("negotiation_desk.evals", "documents.json")}
 
 
-def _outdated(state: dict[str, Any]) -> int:
-    given = [n["id"] for notes in state.get("notes", {}).values() for n in notes]
+def _outdated(given: list[str]) -> int:
     return sum(i in _documents() and _documents()[i].state == "outdated" for i in given)
 
 

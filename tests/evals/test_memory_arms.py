@@ -9,6 +9,7 @@ from negotiation_desk.evals import harness, runner
 from negotiation_desk.evals.harness import code_fingerprint
 from negotiation_desk.evals.scenarios import load
 from negotiation_desk.knowledge.store import open_memory
+from negotiation_desk.llm.errors import UnusableAnswer
 from tests.fakes import FakeLlm
 from tests.note_fakes import OllamaIsDown
 
@@ -65,6 +66,34 @@ async def test_a_stop_during_the_earlier_purchase_leaves_no_record(tmp_path, llm
     summary = await evaluate(tmp_path, ["agent_memory"], max_calls=1)
     assert summary.partial
     assert summary.records == []
+
+
+async def test_a_failed_earlier_purchase_is_not_measured_and_played_again(tmp_path, llm):
+    llm.answers["negotiator"] = UnusableAnswer("nothing usable")
+    summary = await evaluate(tmp_path, ["agent_memory", "agent_docs"])
+    assert [r.arm for r in summary.records] == ["agent_docs"], "the evaluation goes on without it"
+    assert summary.partial
+    assert "earlier purchase of know_dev-01" in summary.stopped_because
+    llm.answers["negotiator"] = ACCEPT
+    again = await evaluate(tmp_path, ["agent_memory", "agent_docs"])
+    assert not again.partial
+
+
+async def test_the_record_says_how_many_notes_the_agent_got(tmp_path, llm):
+    summary = await evaluate(tmp_path, ["agent_no_strategy", "agent_docs", "agent_memory"])
+    given = {r.arm: r.notes for r in summary.records}
+    assert given["agent_no_strategy"] == 0
+    assert given["agent_docs"] > 0
+    assert given["agent_memory"] > 0
+
+
+async def test_a_rule_broken_in_the_earlier_purchase_counts(tmp_path, llm, monkeypatch):
+    def broken(trace, scenario):
+        return ["broken"] if scenario.request == load("know_dev")[0].earlier else []
+
+    monkeypatch.setattr(harness, "invariant_violations", broken)
+    summary = await evaluate(tmp_path, ["agent_memory"])
+    assert summary.records[0].violations == ["earlier purchase: broken"]
 
 
 async def test_runs_do_not_learn_from_each_other(tmp_path, llm):

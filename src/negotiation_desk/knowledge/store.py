@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 from typing import Literal
 
+import httpx
 import ollama
 from langchain_core.embeddings import Embeddings
 from langchain_ollama import OllamaEmbeddings
@@ -110,7 +111,7 @@ def _only(supplier_id: str) -> dict[str, str]:
 def _explained() -> Iterator[None]:
     try:
         yield
-    except (ConnectionError, ollama.ResponseError) as error:
+    except (ConnectionError, httpx.TransportError, ollama.ResponseError) as error:
         raise MemoryUnavailable(
             f"Search by meaning needs Ollama and its model: ollama pull {EMBEDDING_MODEL}"
         ) from error
