@@ -263,3 +263,21 @@ def test_notes_work_before_the_first_run():
 def test_retrieval_needs_ollama():
     output = desk("retrieval", code=1)
     assert "ollama pull bge-m3" in output
+
+
+def test_web_opens_the_page_with_the_chosen_model(monkeypatch):
+    from negotiation_desk.web import server
+
+    served = []
+    monkeypatch.setattr(server, "serve", lambda *args: served.append(args))
+    desk("web", "--model", "ollama", "--no-browser", "--port", "9000")
+    assert served == [("ollama:qwen2.5:7b", 9000, False)]
+    assert "Unknown model" in desk("web", "--model", "gemini:x", code=1)
+
+
+def test_web_without_its_packages_says_what_to_install(monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "uvicorn", None)
+    monkeypatch.delitem(sys.modules, "negotiation_desk.web.server", raising=False)
+    assert "uv sync --extra web" in desk("web", code=1)

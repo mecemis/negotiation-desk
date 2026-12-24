@@ -4,7 +4,7 @@ import asyncio
 import os
 from collections.abc import Coroutine
 from pathlib import Path
-from typing import Annotated, Any, Literal, cast, get_args
+from typing import Annotated, Any, Literal, NoReturn, cast, get_args
 
 import typer
 from langgraph.types import Command, StateSnapshot
@@ -99,6 +99,23 @@ def notes(
 ) -> None:
     """Show what the desk knows about a supplier."""
     _run(_notes(supplier, ask))
+
+
+@app.command()
+def web(
+    model: Annotated[str, typer.Option(envvar="DESK_MODEL")] = DEFAULT_MODEL,
+    port: Annotated[int, typer.Option(min=1, max=65535)] = 8808,
+    browser: Annotated[bool, typer.Option(help="Open the page.")] = True,
+) -> None:
+    """Negotiate in the browser. Only this computer can reach the page."""
+    try:
+        from negotiation_desk.web import server
+    except ModuleNotFoundError as error:
+        _fail(f"The page needs one more step: uv sync --extra web ({error.name} is missing)")
+    try:
+        server.serve(normalise(model), port, browser)
+    except ModelSetupError as error:
+        _fail(str(error))
 
 
 @app.command(name="retrieval")
@@ -240,7 +257,7 @@ def _run(command: Coroutine[Any, Any, None]) -> None:
         _fail(str(error))
 
 
-def _fail(message: str) -> None:
+def _fail(message: str) -> NoReturn:
     typer.echo(message, err=True)
     raise typer.Exit(EXIT_REFUSED)
 
@@ -307,3 +324,7 @@ def _print_state(run_id: str, snapshot: StateSnapshot) -> None:
         typer.echo(report.proposal_text(run_id, state, waiting))
     if cost := report.usage_text(state.get("usage", [])):
         typer.echo(cost)
+
+
+if __name__ == "__main__":
+    main()

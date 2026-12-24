@@ -21,6 +21,7 @@ dependencies = [
 anthropic = ["langchain-anthropic>=1.9,<2"]
 openai = ["langchain-openai>=1.8,<2"]
 langsmith = ["langsmith>=0.18"]
+web = ["fastapi>=0.135,<1", "uvicorn>=0.35,<1"]
 
 [project.scripts]
 desk = "negotiation_desk.cli:main"
@@ -28,6 +29,7 @@ desk = "negotiation_desk.cli:main"
 [dependency-groups]
 dev = [
     "mypy>=1.13",
+    "playwright==1.62.0",
     "pytest>=8.3",
     "pytest-asyncio>=0.25",
     "pytest-cov>=6",
@@ -44,7 +46,8 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "--import-mode=importlib"
+addopts = "--import-mode=importlib -m 'not browser'"
+markers = ["browser: needs Chromium, run with -m browser"]
 
 [tool.coverage.run]
 branch = true

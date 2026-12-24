@@ -146,13 +146,7 @@ async def open_archive() -> AsyncIterator[Memory]:
 @asynccontextmanager
 async def open_run(run_id: str, model: str | None = None) -> AsyncIterator[Graph]:
     """Reopens an existing run with the settings it was started with, or a model chosen since then."""
-    if not (HOME / "checkpoints.sqlite").exists():
-        raise UnknownRun(run_id)
-    async with _storage() as saver:
-        stored = await saver.aget_tuple(run_config(run_id))  # type: ignore[arg-type]
-    if stored is None:
-        raise UnknownRun(run_id)
-    settings = RunSettings.model_validate(stored.checkpoint["channel_values"]["settings"])
+    settings = await _stored_settings(run_id)
     chosen = HOME / "models" / f"{run_id}.txt"  # outside the graph: a stopped run must resume unchanged
     if model:
         changed = settings.model_copy(update={"model": model})
@@ -165,6 +159,23 @@ async def open_run(run_id: str, model: str | None = None) -> AsyncIterator[Graph
         settings = settings.model_copy(update={"model": chosen.read_text("utf-8")})
     async with open_desk(settings) as graph:
         yield graph
+
+
+async def read_state(run_id: str) -> StateSnapshot:
+    """Where a run stands. Needs no model, so it also works while none can be reached."""
+    settings = await _stored_settings(run_id)
+    async with open_desk(settings.model_copy(update={"offline": True, "memory": False})) as graph:
+        return await graph.aget_state(run_config(run_id))  # type: ignore[arg-type]
+
+
+async def _stored_settings(run_id: str) -> RunSettings:
+    if not (HOME / "checkpoints.sqlite").exists():
+        raise UnknownRun(run_id)
+    async with _storage() as saver:
+        stored = await saver.aget_tuple(run_config(run_id))  # type: ignore[arg-type]
+    if stored is None:
+        raise UnknownRun(run_id)
+    return RunSettings.model_validate(stored.checkpoint["channel_values"]["settings"])
 
 
 @asynccontextmanager
