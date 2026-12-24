@@ -79,7 +79,7 @@ def test_a_negotiation_from_the_form_to_the_order(desk, page):
     expect(page.get_by_text("Nothing is ordered yet.")).to_be_visible()
     expect(page.locator(".supplier")).to_have_count(4)
 
-    page.get_by_role("button", name="Reject").click()
+    page.get_by_role("button", name="Reject", exact=True).click()
     page.get_by_label("What should be better?").fill("A longer warranty")
     page.get_by_role("button", name="Send them back").click()
     expect(page.get_by_text("“A longer warranty”")).to_be_visible()
@@ -112,7 +112,7 @@ def test_a_recording_plays_to_its_end(static_site, page):
     page.get_by_role("button", name="Second").click()
     page.get_by_role("button", name="Skip ahead").click()
     expect(page.get_by_role("button", name="Approve order")).to_have_count(0)
-    page.get_by_role("button", name="Reject").click()
+    page.get_by_role("button", name="Reject", exact=True).click()
     expect(page.locator(".remark.you")).to_contain_text("Too slow")
     assert page.url.endswith("#second")
 
@@ -152,12 +152,12 @@ def test_the_keyboard_keeps_its_place(desk, page):
 
     page.get_by_label("Fixed rules, no model").check()
     page.get_by_role("button", name="Start negotiating").click()
-    page.get_by_role("button", name="Reject").focus()
+    page.get_by_role("button", name="Reject", exact=True).focus()
     page.keyboard.press("Enter")
     expect(page.get_by_label("What should be better?")).to_be_focused()
     page.get_by_role("button", name="Cancel").focus()
     page.keyboard.press("Enter")
-    expect(page.get_by_role("button", name="Reject")).to_be_focused()
+    expect(page.get_by_role("button", name="Reject", exact=True)).to_be_focused()
 
 
 def test_a_talk_scrolled_to_its_top_stays_there(static_site, page):
