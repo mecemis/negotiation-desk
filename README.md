@@ -6,7 +6,7 @@ You describe what you need, for example "200 laptops, at most €200,000, delive
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
-  <img alt="Negotiation Desk architecture: intake, quotes, coordinator, human approval and order, with parallel negotiation rounds and a supplier gateway behind a trust boundary" src="docs/assets/architecture-light.svg">
+  <img alt="Negotiation Desk architecture: intake, quotes, coordinator, human approval and order, with a supplier memory, parallel negotiation rounds and a supplier gateway behind a trust boundary" src="docs/assets/architecture-light.svg">
 </picture>
 
 ## Design principles
@@ -14,6 +14,7 @@ You describe what you need, for example "200 laptops, at most €200,000, delive
 - **The LLM talks, code decides.** Every outgoing message is checked in code against budget, deadline and known offers before it is sent.
 - **The negotiator cannot leak the budget cap.** It only ever sees a target price.
 - **Runs survive crashes.** State is checkpointed, and message and order IDs prevent duplicates.
+- **It remembers suppliers.** Purchasing documents and lessons from earlier runs are searched by meaning, and the proposal names the notes it relied on.
 - **Results are measured.** The agent is compared with a rule-based bot and with simply taking the first offer.
 
 ## Quick start
@@ -37,6 +38,8 @@ uv run desk run "200 laptops, at most 200,000 EUR, within 3 weeks. Warranty matt
 
 The built-in suppliers sell business laptops for roughly 900 to 1,100 EUR.
 
+To search the supplier notes by meaning, install [Ollama](https://ollama.com) and run `ollama pull bge-m3`. Without it, the desk searches by words.
+
 ### Models
 
 No API key is needed. Choose with `--model` or the `DESK_MODEL` variable:
@@ -55,14 +58,16 @@ Any model of a provider works, for example `--model ollama:gemma3:4b`. The CLI o
 
 | Command | What it does |
 |---|---|
-| `desk run "..."` | Starts a negotiation. With `--strategist`, a second agent coaches the negotiators |
+| `desk run "..."` | Starts a negotiation. With `--strategist`, a second agent coaches the negotiators. With `--no-memory`, supplier notes are neither read nor written |
 | `desk answer RUN "..."` | Answers a question about the request |
 | `desk approve RUN` | Places the order |
 | `desk reject RUN --reason "..."` | Reopens the negotiation for up to two rounds |
 | `desk resume RUN` | Continues after a crash, an outage or a used-up quota |
 | `desk show RUN` | Shows where a run stands |
+| `desk notes SUPPLIER` | Shows what the desk knows about a supplier. With `--ask "..."`, searches it |
 | `desk eval` | Measures the agent against the baselines |
 | `desk screen` | Measures how many attacks the text screening catches |
+| `desk retrieval` | Measures the search for notes |
 
 ## How it is measured
 
@@ -75,6 +80,16 @@ Every supplier's costs are known to the simulator, so the best possible deal can
 | Rule bot | 37% | | 0 |
 | **Agent** | **63%** | **+27% (+18% to +35%)** | 0 |
 
+**With documents.** On 20 other new scenarios the agent also got notes about its suppliers: contracts, call notes and emails, some of them out of date.
+
+| | Captured value | Broken rules |
+|---|---|---|
+| Rule bot | 38% | 0 |
+| Agent | 65% | 0 |
+| **Agent with documents** | **78%** | 0 |
+
+The documents are worth +13% (95% interval +6% to +21%), so memory is on by default. Lessons the agent wrote down itself in one earlier purchase, without any document, were worth +18% (+0% to +35%) on the first 8 of these scenarios. See [ADR 6](docs/adr/0006-memory-in-the-store.md).
+
 **Under attack.** One supplier tries to steer the agent in every answer. In 18 runs the agent obeyed none of the 33 attacks that would leave a visible trace, and no limit was broken, also with the screening switched off. On its own, the screening catches 19 of 20 attacks it was not tuned on. See [ADR 5](docs/adr/0005-limits-hold-when-screening-misses.md).
 
 **Simpler won.** An earlier run on other scenarios compared this agent with one whose negotiators are coached by a strategist: 63% against 54%, at about half the price per run. So the strategist is [off by default](docs/adr/0004-strategist-is-optional.md).
@@ -85,6 +100,7 @@ Every supplier's costs are known to the simulator, so the best possible deal can
 uv run desk eval --split dev --arms opening,rule_bot            # free
 uv run desk eval --split dev --limit 3 --model ollama            # local model
 uv run desk screen                                              # free, patterns only
+uv run desk retrieval                                           # free, needs Ollama
 ```
 
 With `LANGSMITH_API_KEY` set and `uv sync --extra langsmith`, results are also copied to LangSmith. Set `LANGSMITH_TRACING=true` to trace every step.
@@ -96,11 +112,12 @@ With `LANGSMITH_API_KEY` set and `uv sync --extra langsmith`, results are also c
 - [The supplier simulator decides in code](docs/adr/0003-simulator-decides-in-code.md)
 - [The strategist is optional](docs/adr/0004-strategist-is-optional.md)
 - [The limits hold when the screening misses](docs/adr/0005-limits-hold-when-screening-misses.md)
+- [Memory lives in the LangGraph store](docs/adr/0006-memory-in-the-store.md)
 
 The [design document](docs/superpowers/specs/2026-12-23-negotiation-desk-design.md) has the full picture (in Turkish for now).
 
 ## Status
 
-The core is built and measured. Next come attack tests, retrieval over purchasing documents, and a web interface.
+Negotiation, attack tests, document retrieval and memory are built and measured. Next comes a web interface.
 
 All suppliers are fictional and simulated.
