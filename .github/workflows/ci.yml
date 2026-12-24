@@ -28,3 +28,19 @@ jobs:
         run: |
           uv run desk run --offline --item laptops --quantity 200 --budget "200,000 EUR" --days 21 | tee run.txt
           uv run desk approve "$(head -1 run.txt)"
+
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test tests/web/js/*.test.mjs
+      - run: uv sync --locked --all-extras
+      - run: uv run playwright install --with-deps --only-shell chromium
+      - run: uv run pytest -q -m browser tests/browser

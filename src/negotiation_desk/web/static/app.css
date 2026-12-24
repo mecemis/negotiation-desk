@@ -87,7 +87,8 @@ main { padding-block: 20px 28px; }
 }
 .supplier.picked { border-color: var(--you); box-shadow: 0 0 0 1px var(--you); }
 .supplier header { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px; }
-.withdrawn .standing, .dropped .standing, .withdrawn .chart, .dropped .chart { opacity: 0.55; }
+.withdrawn .standing, .dropped .standing { color: var(--soft); }
+.withdrawn .chart svg, .dropped .chart svg { opacity: 0.5; }
 .tag { padding: 1px 8px; border-radius: 6px; background: var(--sunk); font-size: 0.8rem; white-space: nowrap; }
 .tag.you { background: var(--you-bg); color: var(--you-ink); font-weight: 600; }
 .tag.code { background: var(--code-bg); color: var(--code-ink); }
@@ -157,7 +158,7 @@ cite { display: block; font-style: normal; font-weight: 600; }
   .top, nav, main, .panel, .problem { padding-inline: 14px; }
   .counters { text-align: left; }
   .talk { height: 320px; }
-  #desk { position: static; }
+  #desk { max-height: 55vh; overflow: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .writing { animation: breathe 1.4s ease-in-out infinite alternate; }

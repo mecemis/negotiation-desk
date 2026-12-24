@@ -1,0 +1,36 @@
+name: Pages
+
+# The public page: static files that play recorded negotiations. Skipped while the repository is private.
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/negotiation_desk/web/static/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: src/negotiation_desk/web/static
+      - id: deployment
+        uses: actions/deploy-pages@v5
