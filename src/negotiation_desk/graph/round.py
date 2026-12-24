@@ -87,6 +87,7 @@ def build_round_graph(deps: Deps) -> CompiledStateGraph[Any, Any, Any, Any]:
             if reply
             else None
         )
+        sources = [_event(state, "sources", ", ".join(action.sources))] if action.sources else []
         closing = [_event(state, "closing", action.kind) | {"message": action.message}]
         result = RoundResult(
             supplier_id=state["supplier_id"],
@@ -96,7 +97,7 @@ def build_round_graph(deps: Deps) -> CompiledStateGraph[Any, Any, Any, Any]:
             terms=reply.terms.model_dump(mode="json") if reply else None,
             exchange=exchange.model_dump(mode="json") if exchange else None,
             usage=state.get("usage", []),
-            events=[*state.get("events", []), *(closing if action.kind in _CLOSING else [])],
+            events=[*state.get("events", []), *sources, *(closing if action.kind in _CLOSING else [])],
         )
         return {"result": result}
 

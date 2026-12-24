@@ -7,6 +7,7 @@ from typing import Annotated, Any, Literal, TypedDict
 from negotiation_desk.agents.policy import NegotiatorPolicy, Strategist
 from negotiation_desk.checks.inbound import ScreenedReply, screen_reply
 from negotiation_desk.domain.models import SupplierReply
+from negotiation_desk.knowledge.store import Memory
 from negotiation_desk.llm.client import Llm, Usage
 from negotiation_desk.suppliers.gateway import SupplierGateway
 
@@ -25,6 +26,7 @@ class Deps:
     strategist: Strategist
     screen_llm: Llm | None = None
     intake_llm: Llm | None = None
+    memory: Memory | None = None
     max_cost_usd: float = MAX_COST_USD
     screening: bool = True  # only an evaluation turns this off, to see what happens when it misses
 
@@ -78,6 +80,7 @@ class RunState(TypedDict, total=False):
     questions: list[str]
     asked: int
     request: Json | None
+    notes: dict[str, list[Json]]  # what we knew about each supplier when the run began
     tracks: list[Json]
     round: int
     max_rounds: int

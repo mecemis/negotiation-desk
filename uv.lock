@@ -1052,6 +1052,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiosqlite" },
+    { name = "httpx" },
     { name = "langchain-core" },
     { name = "langchain-ollama" },
     { name = "langgraph" },
@@ -1084,6 +1085,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "aiosqlite", specifier = ">=0.20" },
+    { name = "httpx", specifier = ">=0.27,<1" },
     { name = "langchain-anthropic", marker = "extra == 'anthropic'", specifier = ">=1.9,<2" },
     { name = "langchain-core", specifier = ">=1.9,<2" },
     { name = "langchain-ollama", specifier = ">=1.2,<2" },

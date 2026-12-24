@@ -86,6 +86,7 @@ class NegotiatorAction(Frozen):
     message: str
     terms: Terms | None = None
     claims: list[Claim] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)  # ids of the notes it relies on
 
     @model_validator(mode="after")
     def _offer_has_terms(self) -> Self:

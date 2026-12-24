@@ -6,7 +6,7 @@ from typer.testing import CliRunner
 
 from negotiation_desk import runs
 from negotiation_desk.agents.intake import IntakeDraft
-from negotiation_desk.agents.llm_agent import AdviceList, NegotiatorDraft
+from negotiation_desk.agents.llm_agent import AdviceList, InformedDraft
 from negotiation_desk.checks.inbound import InjectionVerdict
 from negotiation_desk.cli import app
 from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable
@@ -30,6 +30,7 @@ OFFLINE = [
 def workdir(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("DESK_MODEL", raising=False)
+    monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:1")
     monkeypatch.delenv("DESK_FALLBACK_MODEL", raising=False)
     return tmp_path
 
@@ -105,7 +106,9 @@ def test_run_without_any_request_explains_itself():
 INTAKE = IntakeDraft(
     item="laptops", quantity=200, budget_text="240.000 €", latest_delivery_days=21, emphasis=[]
 )
-QUESTION = NegotiatorDraft(kind="ask", message="Is your payment time flexible?", terms=None, claims=[])
+QUESTION = InformedDraft(
+    kind="ask", message="Is your payment time flexible?", terms=None, claims=[], sources=[]
+)
 
 
 def use(monkeypatch, llm):
@@ -213,3 +216,50 @@ def test_resume_forgets_a_model_that_cannot_start(monkeypatch):
     run = run_id(desk("run", "200 laptops ..."))
     desk("resume", run, "--model", "openai:gpt-x", code=1)
     desk("reject", run, "--reason", "Too expensive")
+
+
+def test_memory_starts_with_the_archive_and_grows_with_every_run():
+    output = desk(*OFFLINE, "--memory")
+    assert "ollama pull bge-m3" in output, "says that it searches by words"
+    before = desk("notes", "corvus")
+    assert before.count("corvus-0") == 4
+    assert "our own talks" not in before
+    run = run_id(output)
+    desk("approve", run)
+    after = desk("notes", "corvus")
+    assert f"{run}-corvus-bargaining" in after
+    assert after.count("corvus-0") == 4
+
+
+@pytest.mark.parametrize(
+    ("command", "used"),
+    [
+        (["run", "200 laptops ..."], True),
+        (["run", "200 laptops ...", "--no-memory"], False),
+        (OFFLINE, False),  # fixed rules do not read notes
+        ([*OFFLINE, "--memory"], True),
+    ],
+)
+def test_memory_is_on_whenever_a_model_negotiates(workdir, monkeypatch, command, used):
+    monkeypatch.setattr(runs, "create_llm", lambda settings: answers())
+    desk(*command)
+    assert (workdir / ".desk" / "memory.sqlite").exists() == used
+
+
+def test_notes_can_be_searched():
+    desk(*OFFLINE, "--memory")
+    lines = desk("notes", "corvus", "--ask", "How much is one more year of warranty?")
+    assert "warranty" in lines.split("\n")[1]
+
+
+def test_notes_about_an_unknown_supplier():
+    assert "atlas, nordic, vertex, corvus" in desk("notes", "acme", code=1)
+
+
+def test_notes_work_before_the_first_run():
+    assert "corvus-01" in desk("notes", "corvus")
+
+
+def test_retrieval_needs_ollama():
+    output = desk("retrieval", code=1)
+    assert "ollama pull bge-m3" in output

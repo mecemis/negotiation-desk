@@ -2,8 +2,11 @@
 
 from typing import Protocol
 
+from pydantic import Field
+
 from negotiation_desk.domain.models import Frozen, NegotiatorAction, RequestBrief, Terms
 from negotiation_desk.domain.trades import TradeValues
+from negotiation_desk.knowledge.notes import Note
 from negotiation_desk.llm.client import Usage
 
 
@@ -30,6 +33,7 @@ class SupplierView(Frozen):
     strategy: str | None = None
     trade_values: TradeValues | None = None
     rejection: str | None = None  # why the buyer turned down the last result, without amounts
+    notes: list[Note] = Field(default_factory=list)  # what our files say about this supplier
 
 
 class NegotiatorPolicy(Protocol):

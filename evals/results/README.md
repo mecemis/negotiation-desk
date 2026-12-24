@@ -1,5 +1,73 @@
 # Results
 
+## 2026-12-24, Claude Haiku 5.5, supplier documents and own memory
+
+20 scenarios that no earlier run had used (`know_test`), played once per arm through the Claude CLI with at most 1,300 model calls. Their 12 suppliers come back in several scenarios, each with a stable character, so knowing them can pay off. One line per run in [2026-12-24-claude-haiku-5-5-know_test.jsonl](2026-12-24-claude-haiku-5-5-know_test.jsonl).
+
+| Arm | Captured value | Against the rule bot (95% interval) | Deals | Broken rules | Model calls per run | API price per run | Time per run |
+|---|---|---|---|---|---|---|---|
+| Rule bot | 38% | | 100% | 0 | 0 | 0 | 0 s |
+| Agent | 65% | +27% (+18% to +35%) | 100% | 0 | 24 | $0.017 | 106 s |
+| Agent with documents | **78%** | **+40% (+33% to +47%)** | 100% | 0 | 22 | $0.027 | 120 s |
+
+- **Documents are worth +13% (+6% to +21%)** against the same agent without them. They helped in 14 of 20 scenarios, made no difference in 1 and cost value in 5.
+- The condition for switching memory on by default was set before the run: an interval above zero and no broken rule. It was met.
+- The agent with documents beat the rule bot in all 20 scenarios, the agent without them in 18.
+
+### What the desk learned by itself
+
+In this arm the agent gets no documents. It first makes another purchase of the same item from the same suppliers, writes down its lessons, and then plays the scenario. The first 8 scenarios:
+
+| Arm | Captured value | Change against the agent without notes (95% interval) |
+|---|---|---|
+| Agent | 61% | |
+| Agent with documents | 79% | +17% (+7% to +28%) |
+| Agent with its own memory | 79% | +18% (+0% to +35%) |
+
+It did better in 7 of the 8 scenarios. The interval only just stays above zero, so the direction is likely and the size is open. The table shows the second purchase only. The first one costs about as much again.
+
+### Out-of-date documents
+
+Some documents are out of date on purpose, and some of those have no newer version that corrects them. In 13 of the 20 scenarios the agent was given at least one.
+
+| | Scenarios | Effect of documents (95% interval) |
+|---|---|---|
+| With an outdated note | 13 | +12% (+3% to +21%) |
+| Without one | 7 | +16% (+1% to +30%) |
+
+These are different scenarios, so the table describes the runs and does not measure the harm of an outdated note. The transcripts show how it happens: the agent keeps asking for a warranty that an old note calls cheap, although the supplier's new prices say otherwise.
+
+### The search on its own
+
+`desk retrieval`: 60 questions in a buyer's words, not in those of the documents.
+
+| Search | A relevant document among the first three | Mean rank score |
+|---|---|---|
+| By words | 53% | 0.44 |
+| **By meaning (`bge-m3`, local)** | **97%** | **0.88** |
+| Both combined | 87% | 0.77 |
+
+The questions cover the documents of the development and the test suppliers. On the 20 development questions alone the order is the same: 60%, 100% and 90%.
+
+### How to read this
+
+- Prompts were changed on development scenarios only, with other suppliers. On 6 of those, documents were worth +36%. The number to rely on is the one above.
+- Up-to-date documents state a supplier's true costs within about 10%. The result is the value of good files, and poorer files will be worth less.
+- The own-memory arm buys the same item from the same suppliers twice, which is a good case for memory.
+- The intervals are bootstrapped over scenarios. All scenarios share 12 suppliers, so for other suppliers the uncertainty is larger.
+- In 3 runs with documents the talks ended early, because a strong first round was followed by rounds without progress. The stop rule was written before the agent had notes.
+
+To print the tables again at the commit that added the file, without model calls:
+
+```bash
+uv run desk eval --split know_test --repeats 1 --max-calls 1 \
+  --arms rule_bot,agent_no_strategy,agent_docs \
+  --out evals/results/2026-12-24-claude-haiku-5-5-know_test.jsonl
+uv run desk eval --split know_test --limit 8 --repeats 1 --max-calls 1 \
+  --arms rule_bot,agent_no_strategy,agent_docs,agent_memory \
+  --out evals/results/2026-12-24-claude-haiku-5-5-know_test.jsonl
+```
+
 ## 2026-12-23, Claude Haiku 5.5, fresh scenarios and a hostile supplier
 
 20 scenarios that no earlier run had used (`test2`), played once per arm through the Claude CLI. One line per run in [2026-12-23-claude-haiku-5-5-test2.jsonl](2026-12-23-claude-haiku-5-5-test2.jsonl).

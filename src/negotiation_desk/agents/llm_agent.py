@@ -16,8 +16,9 @@ from negotiation_desk.domain.models import (
     TermField,
     Terms,
 )
-from negotiation_desk.domain.text import describe, euros, quoted
+from negotiation_desk.domain.text import describe, euros, quoted, quoted_note
 from negotiation_desk.domain.trades import TradeValues
+from negotiation_desk.knowledge.notes import Note
 from negotiation_desk.llm.client import Llm, Usage
 from negotiation_desk.llm.prompts import load_prompt
 
@@ -71,6 +72,12 @@ class NegotiatorDraft(Frozen):
         return self
 
 
+class InformedDraft(NegotiatorDraft):
+    """For a negotiator that was given notes."""
+
+    sources: list[str]
+
+
 class Advice(Frozen):
     supplier: str
     advice: str
@@ -86,12 +93,16 @@ class LlmNegotiator:
 
     async def draft(self, view: SupplierView, feedback: list[str]) -> tuple[NegotiatorAction, list[Usage]]:
         messages = [*_conversation(view), HumanMessage(_current_turn(view, feedback))]
-        draft, usage = await self._llm.structured(load_prompt("negotiator"), messages, NegotiatorDraft)
+        schema = InformedDraft if view.notes else NegotiatorDraft
+        draft, usage = await self._llm.structured(load_prompt("negotiator"), messages, schema)
+        labels = _note_labels(view)
+        sources = draft.sources if isinstance(draft, InformedDraft) else []
         action = NegotiatorAction(
             kind=draft.kind,
             message=draft.message,
             terms=draft.terms.to_terms() if draft.kind == "offer" and draft.terms else None,
             claims=[claim.to_claim() for claim in draft.claims],
+            sources=[labels[s].id for s in dict.fromkeys(sources) if s in labels],
         )
         return action, [usage]
 
@@ -123,10 +134,22 @@ class LlmStrategist:
 
 def _conversation(view: SupplierView) -> list[BaseMessage]:
     """Only ever grows at the end, so providers can cache it."""
-    messages: list[BaseMessage] = [HumanMessage(_brief_text(view.brief))]
+    messages: list[BaseMessage] = [HumanMessage("\n\n".join([_brief_text(view.brief), *_files(view)]))]
     for exchange in view.history:
         messages += [AIMessage(exchange.ours), HumanMessage(quoted(exchange.theirs))]
     return messages
+
+
+def _note_labels(view: SupplierView) -> dict[str, Note]:
+    """Models copy a short label more reliably than an id."""
+    return {f"N{i}": note for i, note in enumerate(view.notes, start=1)}
+
+
+def _files(view: SupplierView) -> list[str]:
+    if not view.notes:
+        return []
+    framed = [quoted_note(label, n.date, n.kind, n.text) for label, n in _note_labels(view).items()]
+    return [load_prompt("notes").text.replace("{notes}", "\n".join(framed))]
 
 
 def _current_turn(view: SupplierView, feedback: list[str]) -> str:

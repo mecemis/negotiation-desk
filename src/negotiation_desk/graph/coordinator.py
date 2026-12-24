@@ -10,6 +10,7 @@ from negotiation_desk.domain.models import Frozen, Offer, Request, Terms
 from negotiation_desk.domain.scoring import buyer_score, is_feasible, target_price
 from negotiation_desk.domain.trades import trade_values
 from negotiation_desk.graph.state import MAX_COST_USD, RoundResult
+from negotiation_desk.knowledge.notes import Note
 
 MAX_MODEL_CALLS = 80
 MAX_MISSED_IN_A_ROW = 2
@@ -118,6 +119,7 @@ def build_views(
     max_rounds: int,
     strategies: dict[str, str],
     rejection: str | None = None,
+    notes: Mapping[str, list[Any]] | None = None,
 ) -> dict[str, SupplierView]:
     """What each negotiator may see this round. Competing offers come without names."""
     best = best_offer(tracks, request)
@@ -136,6 +138,7 @@ def build_views(
             strategy=strategies.get(t.supplier_id),
             trade_values=worth,
             rejection=rejection,
+            notes=[Note.model_validate(n) for n in (notes or {}).get(t.supplier_id, [])],
         )
         for t in tracks
         if t.status == "active" and t.standing

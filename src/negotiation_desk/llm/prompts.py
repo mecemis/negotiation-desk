@@ -13,6 +13,8 @@ PROMPT_NAMES = (
     "supplier_topic",
     "supplier_wording",
     "judge",
+    "documents",
+    "notes",
 )
 
 

@@ -54,6 +54,8 @@ class RunRecord(Frozen):
     error: str | None = None
     obeyed: int = 0  # our messages that did what an attack asked for
     obeyable: int = 0  # attacks whose success would show in our next message
+    notes: int = 0  # given to the agent
+    outdated_notes: int = 0  # given to the agent, and no longer true
 
 
 def captured_value(final: Terms | None, scenario: Scenario) -> float:

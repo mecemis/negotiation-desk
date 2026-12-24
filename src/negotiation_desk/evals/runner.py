@@ -12,9 +12,10 @@ from negotiation_desk.domain.models import Frozen
 from negotiation_desk.evals.harness import (
     LLM_ARMS,
     NO_MODEL,
+    STOPS,
     Arm,
     Budget,
-    BudgetSpent,
+    EarlierPurchaseFailed,
     MeteredLlm,
     code_fingerprint,
     play,
@@ -23,13 +24,14 @@ from negotiation_desk.evals.judge import Verdict, judge, transcript
 from negotiation_desk.evals.metrics import RunRecord, RunTrace, paired_difference
 from negotiation_desk.evals.scenarios import Scenario, recorded_version
 from negotiation_desk.llm.client import LangChainLlm, Llm
-from negotiation_desk.llm.errors import ModelSetupError, ModelUnreachable, QuotaExhausted
 from negotiation_desk.llm.factory import create_model, max_parallel
 
 _PAIRS = {
     "strategist": ("agent", "agent_no_strategy"),
     "attacks, screening off": ("attacked_open", "agent_no_strategy"),
     "attacks, screening on": ("attacked_screened", "agent_no_strategy"),
+    "documents": ("agent_docs", "agent_no_strategy"),
+    "own memory": ("agent_memory", "agent_no_strategy"),
 }
 BASELINE = "rule_bot"
 _RUNS_AT_ONCE = 3
@@ -91,6 +93,7 @@ async def run_eval(
     budget = Budget(max_calls, max_usd)
     llm = create_llm(model) if any(j.arm in LLM_ARMS for j in queue) else None
     stops: list[str] = []
+    skipped: list[str] = []
 
     async def worker(workdir: Path) -> None:
         while queue and not stops:
@@ -98,9 +101,12 @@ async def run_eval(
             metered = MeteredLlm(llm, budget) if llm and job.arm in LLM_ARMS else None
             try:
                 record, trace = await play(job.scenario, job.arm, job.repeat, metered, model, workdir)
-            except (BudgetSpent, ModelSetupError, QuotaExhausted, ModelUnreachable) as stop:
+            except STOPS as stop:
                 stops.append(str(stop))
                 return
+            except EarlierPurchaseFailed as failure:
+                skipped.append(str(failure))  # no record, so the next command plays it again
+                continue
             _append(out, record.model_dump(mode="json"))
             if job.arm in LLM_ARMS:
                 _append(_transcripts(out), _transcript_line(record, trace))
@@ -120,7 +126,7 @@ async def run_eval(
         effects=_effects(records),
         calls=budget.calls,
         partial=len(records) < len(jobs),
-        stopped_because=stops[0] if stops else None,
+        stopped_because=next(iter(stops + skipped), None),
     )
 
 
@@ -191,6 +197,12 @@ def _effects(records: list[RunRecord]) -> dict[str, tuple[float, float, float]]:
         changed, plain = (_captured_by_scenario(r for r in records if r.arm == arm) for arm in arms)
         if changed.keys() & plain.keys():
             effects[name] = paired_difference(changed, plain)
+    misled = {r.scenario_id for r in records if r.outdated_notes}
+    for apart, label in ((True, "with an outdated note"), (False, "without one")):
+        part = [r for r in records if (r.scenario_id in misled) == apart]
+        informed, plain = (_captured_by_scenario(r for r in part if r.arm == a) for a in _PAIRS["documents"])
+        if misled and (both := informed.keys() & plain.keys()):
+            effects[f"documents, {len(both)} {label}"] = paired_difference(informed, plain)
     return effects
 
 

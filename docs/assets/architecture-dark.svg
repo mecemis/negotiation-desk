@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 1076" width="1360" height="1076" role="img" aria-labelledby="t d" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-<title id="t">Negotiation Desk architecture</title><desc id="d">A request flows through intake, quote collection, a coordinator, human approval and ordering. The coordinator runs parallel negotiation rounds, one per supplier. Every outgoing and incoming message is checked, and suppliers sit behind a gateway across a trust boundary.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 1168" width="1360" height="1168" role="img" aria-labelledby="t d" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Negotiation Desk architecture</title><desc id="d">A request flows through intake, quote collection, a coordinator, human approval and ordering. The coordinator runs parallel negotiation rounds, one per supplier. A memory holds notes about each supplier: they reach the negotiators through the coordinator, and every run adds what it learned. Every outgoing and incoming message is checked, and suppliers sit behind a gateway across a trust boundary.</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9AA3B5"/></marker><linearGradient id="mf" x1="0" y1="0" x2="1" y2="0"><stop offset=".35" stop-color="#17332F"/><stop offset="1" stop-color="#2A2444"/></linearGradient><linearGradient id="ms" x1="0" y1="0" x2="1" y2="0"><stop offset=".35" stop-color="#3DB59B"/><stop offset="1" stop-color="#9C82F0"/></linearGradient></defs>
-<rect width="1360" height="1076" rx="16" fill="#12151C"/>
+<rect width="1360" height="1168" rx="16" fill="#12151C"/>
 <text x="40" y="56" font-size="30" font-weight="700" fill="#EDEFF4" text-anchor="start" >Negotiation Desk</text>
 <text x="40" y="82" font-size="15" font-weight="400" fill="#A3ABBA" text-anchor="start" >Agents negotiate with several suppliers at once. Code enforces the limits. A human signs the deal.</text>
 <rect x="938" y="42" width="16" height="16" rx="4" fill="#2A2444" stroke="#9C82F0" stroke-width="1.6"/>
@@ -12,8 +12,17 @@
 <text x="1143" y="55" font-size="13" font-weight="550" fill="#A3ABBA" text-anchor="start" >You</text>
 <rect x="1206" y="42" width="16" height="16" rx="4" fill="#222938" stroke="#66748F" stroke-width="1.6"/>
 <text x="1229" y="55" font-size="13" font-weight="550" fill="#A3ABBA" text-anchor="start" >Supplier side</text>
-<rect x="40" y="108" width="1280" height="208" rx="16" fill="#1A1F29" stroke="#343B4A"/>
+<rect x="40" y="108" width="1280" height="300" rx="16" fill="#1A1F29" stroke="#343B4A"/>
 <text x="64" y="134" font-size="14" font-weight="650" fill="#A3ABBA" text-anchor="start" >Main graph</text>
+<rect x="72" y="150" width="1216" height="56" rx="12" fill="#17332F" stroke="#3DB59B" stroke-width="1.6"/>
+<text x="88" y="172" font-size="11" font-weight="700" fill="#86DDCA" text-anchor="start" letter-spacing="0.8">CODE</text>
+<text x="88" y="193" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Supplier memory</text>
+<text x="244" y="193" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Purchasing documents and lessons from earlier runs, in the LangGraph store. Searched by meaning, one supplier at a time.</text>
+<path d="M560 206V270" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="550" y="238" font-size="13" font-weight="550" fill="#EDEFF4" text-anchor="end" >notes on each supplier</text>
+<path d="M1182 272V208" fill="none" stroke="#9AA3B5" stroke-width="2" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="1172" y="238" font-size="13" font-weight="550" fill="#EDEFF4" text-anchor="end" >what we learned</text>
+<g transform="translate(0 92)">
 <rect x="72" y="180" width="186" height="104" rx="12" fill="#2A2444" stroke="#9C82F0" stroke-width="1.6"/>
 <text x="88" y="202" font-size="11" font-weight="700" fill="#C3B2FF" text-anchor="start" letter-spacing="0.8">LLM</text>
 <text x="88" y="224" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Intake</text>
@@ -112,7 +121,7 @@
 <text x="779.5" y="914" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Gives little ground</text>
 <rect x="986.0" y="866" width="206" height="68" rx="12" fill="#222938" stroke="#66748F" stroke-width="1.6" stroke-dasharray="5 5"/>
 <text x="1002.0" y="894" font-size="17" font-weight="650" fill="#EDEFF4" text-anchor="start" >Hostile</text>
-<text x="1002.0" y="914" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Prompt injection, stage 2</text>
+<text x="1002.0" y="914" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Adds prompt injections</text>
 <rect x="72" y="980" width="360" height="64" rx="12" fill="#161A23" stroke="#343B4A"/>
 <text x="88" y="1006" font-size="15" font-weight="650" fill="#EDEFF4" text-anchor="start" >SQLite checkpoints</text>
 <text x="88" y="1027" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Resumes after a crash, no repeats</text>
@@ -122,4 +131,5 @@
 <rect x="856" y="980" width="360" height="64" rx="12" fill="#161A23" stroke="#343B4A"/>
 <text x="872" y="1006" font-size="15" font-weight="650" fill="#EDEFF4" text-anchor="start" >Evaluation</text>
 <text x="872" y="1027" font-size="13" font-weight="400" fill="#A3ABBA" text-anchor="start" >Agent vs rule-based bot vs first offer</text>
+</g>
 </svg>

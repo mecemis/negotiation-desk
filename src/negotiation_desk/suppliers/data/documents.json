@@ -1,0 +1,162 @@
+[
+ {
+  "id": "atlas-01",
+  "supplier_id": "atlas",
+  "date": "2026-05-13",
+  "kind": "contract clause",
+  "text": "Clause 7.2, Warranty Extension. For Atlas Trade, each additional year of warranty coverage beyond the standard period increases the unit price by about 5%. The buyer may elect this extension in writing before the order is confirmed, and the adjustment applies to all units listed in Schedule A.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "5%"
+ },
+ {
+  "id": "atlas-02",
+  "supplier_id": "atlas",
+  "date": "2026-01-13",
+  "kind": "call note",
+  "text": "Called Maria at Atlas Trade this morning about the spring order. Asked what happens if we take 30 more days to pay. She said it adds about 1% to the unit price, so she'd rather we keep the standard term. I'll note it on the file and check with finance before we reply.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "1%"
+ },
+ {
+  "id": "atlas-03",
+  "supplier_id": "atlas",
+  "date": "2026-05-05",
+  "kind": "review",
+  "text": "Atlas Trade Annual Review, 2026. Overall the supplier met our expectations this year and communication was clear. One point to watch: every day of faster delivery adds about 1.0% to the unit price, so we should plan orders with enough lead time. Overall rating: satisfactory. Recommended for continued use.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.0%"
+ },
+ {
+  "id": "atlas-04",
+  "supplier_id": "atlas",
+  "date": "2025-07-20",
+  "kind": "call note",
+  "text": "Quick call with Tomas at Atlas Trade. Reminded him that in earlier talks they came down about 12% from their first price, and he agreed that was a fair starting point. We'll pick up the rest of the discussion when the sample batch arrives next week.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "12%"
+ },
+ {
+  "id": "nordic-01",
+  "supplier_id": "nordic",
+  "date": "2026-06-02",
+  "kind": "service record",
+  "text": "Service record, Nordic Supply account, warehouse receiving desk. Logged a request on 14 March for extended coverage. Confirmed that for Nordic Supply, one more year of warranty adds about 1% to the unit price. File updated and forwarded to purchasing. No physical inspection was needed for this entry.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "1%"
+ },
+ {
+  "id": "nordic-02",
+  "supplier_id": "nordic",
+  "date": "2026-04-02",
+  "kind": "email summary",
+  "text": "Email from Lena Berg at Nordic Supply, received Monday. She wrote that for Nordic Supply, 30 more days to pay add about 3% to the unit price. She asked us to confirm by Friday whether we want that option. Our team will review the figures and reply with a decision before the end of the week.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "3%"
+ },
+ {
+  "id": "nordic-03",
+  "supplier_id": "nordic",
+  "date": "2026-03-10",
+  "kind": "email summary",
+  "text": "Email from Erik Dahl at Nordic Supply, sent to our logistics mailbox. He explained that for Nordic Supply, every day of faster delivery adds about 0.4% to the unit price. He attached the weekly shipping calendar and asked us to tell him which dates we need. No reply has gone out yet.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.4%"
+ },
+ {
+  "id": "nordic-04",
+  "supplier_id": "nordic",
+  "date": "2026-08-11",
+  "kind": "service record",
+  "text": "Service record, Nordic Supply file, logged by the purchasing support desk. Entry notes that in earlier talks Nordic Supply came down about 14% from its first price. The reduction was recorded against the spring quotation and the supporting documents are stored in the shared folder. No further action is required at this time.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "14%"
+ },
+ {
+  "id": "vertex-01",
+  "supplier_id": "vertex",
+  "date": "2026-07-31",
+  "kind": "service record",
+  "text": "Service record, Vertex Express, logged by the dispatch team at the north depot. Vehicle and pallet checks completed without issue. For Vertex Express, one more year of warranty adds about 2% to the unit price. This was recorded for the account file and the shipment paperwork was signed by the duty officer.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "2%"
+ },
+ {
+  "id": "vertex-02",
+  "supplier_id": "vertex",
+  "date": "2026-01-29",
+  "kind": "email summary",
+  "text": "Email from Priya Nair at Vertex Express, sent Tuesday morning. She wrote that for Vertex Express, 30 more days to pay add about 1% to the unit price. She added that the revised offer sheet is attached and asked for comments by the end of next week. Our buyer will check the sheet and respond.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "1%"
+ },
+ {
+  "id": "vertex-03",
+  "supplier_id": "vertex",
+  "date": "2026-03-13",
+  "kind": "email summary",
+  "text": "From: Dana Whitfield, procurement lead. Dana wrote to the team after reviewing the latest Vertex Express quote. She confirmed that for Vertex Express, every day of faster delivery adds about 1.3% to the unit price, so we should weigh speed against cost before choosing a schedule. She asked Priya to share the comparison table by Friday and copied the warehouse lead on the message.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "1.3%"
+ },
+ {
+  "id": "vertex-04",
+  "supplier_id": "vertex",
+  "date": "2026-02-21",
+  "kind": "call note",
+  "text": "Quick call with Tomas at Vertex Express this morning. I reminded him that in earlier talks Vertex Express came down about 14% from its first price, so we are holding them to that level. He said the figure stands and he would check with his manager about the sample pallets. I will follow up next Tuesday after the lunch break.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "14%"
+ },
+ {
+  "id": "corvus-01",
+  "supplier_id": "corvus",
+  "date": "2025-01-18",
+  "kind": "call note",
+  "text": "Called Helen at Corvus Systems about the controller boards. For Corvus Systems, one more year of warranty adds about 2% to the unit price. She will send the figures in writing. I told her we need the breakdown before the board meeting. Left a voicemail for the logistics desk too, since the crates still sit in the yard.",
+  "topic": "warranty",
+  "state": "current",
+  "percent": "2%"
+ },
+ {
+  "id": "corvus-02",
+  "supplier_id": "corvus",
+  "date": "2026-05-27",
+  "kind": "call note",
+  "text": "Spoke with Helen again about payment. For Corvus Systems, 30 more days to pay add about 1% to the unit price. She said she would need to clear it with finance first. I asked for the revised sheet by end of month. Noted the call on the file so Maya can pick it up while I am away on Thursday.",
+  "topic": "payment",
+  "state": "current",
+  "percent": "1%"
+ },
+ {
+  "id": "corvus-03",
+  "supplier_id": "corvus",
+  "date": "2025-06-02",
+  "kind": "service record",
+  "text": "Service log, bay 4, Corvus Systems cabinet units. Inspection completed and units logged at the north dock. For Corvus Systems, every day of faster delivery adds about 0.7% to the unit price, as recorded in the supplier schedule. No damage found on arrival. Handover signed by night shift supervisor Ravi Patel at the end of the shift.",
+  "topic": "delivery",
+  "state": "current",
+  "percent": "0.7%"
+ },
+ {
+  "id": "corvus-04",
+  "supplier_id": "corvus",
+  "date": "2025-07-16",
+  "kind": "contract clause",
+  "text": "Clause 7.3, Pricing Adjustment. The parties record that in earlier negotiations Corvus Systems came down about 5% from its first price. This reduction is reflected in the schedule annexed to this agreement and shall not be reopened without written consent from both parties. Any further revisions are governed by Clause 7.4.",
+  "topic": "bargaining",
+  "state": "current",
+  "percent": "5%"
+ }
+]

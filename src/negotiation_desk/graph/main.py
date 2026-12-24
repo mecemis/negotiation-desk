@@ -1,5 +1,6 @@
 """The main graph: quotes, negotiation rounds in parallel, a human decision, one order."""
 
+from datetime import date
 from typing import Any
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -24,8 +25,10 @@ from negotiation_desk.graph.coordinator import (
     ranked_offers,
     stop_reason,
 )
+from negotiation_desk.graph.lessons import lessons
 from negotiation_desk.graph.round import build_round_graph
 from negotiation_desk.graph.state import Deps, Json, QuoteInput, RoundInput, RoundResult, RunState
+from negotiation_desk.knowledge.recall import recall
 from negotiation_desk.llm.client import Usage
 from negotiation_desk.suppliers.gateway import OrderRequest, SupplierUnavailable
 
@@ -69,10 +72,20 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
             "usage": spent,
         }
 
-    def after_intake(state: RunState) -> str | list[Send]:
+    def after_intake(state: RunState) -> str:
         if not state["questions"]:
-            return _round_sends(state, *_load(state))
+            return "recall"
         return "ask_user" if state.get("asked", 0) < MAX_QUESTIONS else "report"
+
+    async def recall_notes(state: RunState) -> Json:
+        if deps.memory is None:
+            return {"notes": {}}
+        notes = {i: await recall(deps.memory, i) for i in deps.gateway.supplier_ids()}
+        event = {"kind": "memory", "supplier_id": "", "round": 0, "detail": deps.memory.problem}
+        return {
+            "notes": {i: [n.model_dump(mode="json") for n in found] for i, found in notes.items()},
+            "events": [event] if deps.memory.problem else [],
+        }
 
     async def ask_user(state: RunState) -> Json:
         # Its own node: a resumed node starts over, and intake would pay for its model call again.
@@ -159,7 +172,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
     def next_step(state: RunState) -> str | list[Send]:
         request, tracks = _load(state)
         if state.get("stop"):
-            return "approve" if best_offer(tracks, request) else "report"
+            return "approve" if best_offer(tracks, request) else "learn"
         return _round_sends(state, request, tracks)
 
     async def approve(state: RunState) -> Json:
@@ -188,7 +201,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
     def after_approval(state: RunState) -> str:
         if state.get("rejection_reason") is None:
             return "order"
-        return "coordinate" if state["rejections"] <= MAX_REJECTIONS else "report"
+        return "coordinate" if state["rejections"] <= MAX_REJECTIONS else "learn"
 
     async def order(state: RunState) -> Json:
         request, tracks = _load(state)
@@ -204,6 +217,15 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
             )
         )
         return {"order": confirmation.model_dump(mode="json")}
+
+    async def learn(state: RunState) -> Json:
+        """Before the report, because a run with an outcome counts as finished and is not resumed."""
+        if deps.memory and state.get("tracks"):
+            _, tracks = _load(state)
+            ordered_from = (state.get("order") or {}).get("supplier_id")
+            today = date.today().isoformat()
+            await deps.memory.add(lessons(state["run_id"], today, tracks, ordered_from))
+        return {}
 
     async def report(state: RunState) -> Json:
         if state.get("order"):
@@ -224,16 +246,20 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any]) -> CompiledS
     graph.add_node("coordinate", coordinate)
     graph.add_node("approve", approve)
     graph.add_node("order", order)
+    graph.add_node("recall", recall_notes)
+    graph.add_node("learn", learn)
     graph.add_node("report", report)
     graph.add_edge(START, "intake")
-    graph.add_conditional_edges("intake", after_intake, ["quote", "ask_user", "report"])
+    graph.add_conditional_edges("intake", after_intake, ["recall", "ask_user", "report"])
+    graph.add_conditional_edges("recall", lambda s: _round_sends(s, *_load(s)), ["quote"])
     graph.add_edge("ask_user", "intake")
     graph.add_edge("quote", "collect")
     graph.add_edge("negotiate", "collect")
     graph.add_edge("collect", "coordinate")
-    graph.add_conditional_edges("coordinate", next_step, ["quote", "negotiate", "approve", "report"])
-    graph.add_conditional_edges("approve", after_approval, ["order", "coordinate", "report"])
-    graph.add_edge("order", "report")
+    graph.add_conditional_edges("coordinate", next_step, ["quote", "negotiate", "approve", "learn"])
+    graph.add_conditional_edges("approve", after_approval, ["order", "coordinate", "learn"])
+    graph.add_edge("order", "learn")
+    graph.add_edge("learn", "report")
     graph.add_edge("report", END)
     return graph.compile(checkpointer=checkpointer).with_config(recursion_limit=_MAX_STEPS)
 
@@ -253,6 +279,7 @@ def _round_sends(state: RunState, request: Request, tracks: list[SupplierTrack])
         state["max_rounds"],
         state.get("strategies") or {},
         state.get("rejection_reason"),
+        state.get("notes"),
     )
     sends = []
     for track in (t for t in tracks if t.status == "active"):

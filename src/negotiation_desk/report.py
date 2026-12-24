@@ -6,6 +6,7 @@ from negotiation_desk.domain.models import Offer, Request, Terms
 from negotiation_desk.domain.scoring import is_feasible
 from negotiation_desk.domain.text import euros
 from negotiation_desk.graph.state import Json
+from negotiation_desk.knowledge.notes import Note
 
 _STATUS = {"candidate": "agreed", "withdrawn": "ended", "dropped": "no longer answering"}
 
@@ -44,11 +45,22 @@ def proposal_text(run_id: str, state: dict[str, Any], proposal: Json) -> str:
             _row(offer.supplier_id, offer.terms, ""),
             "",
             f"Why {_name(offer.supplier_id)}: {_why(offer, state['tracks'], request)}",
+            *_files_used(offer.supplier_id, state),
             "",
             "Nothing is ordered yet.",
             f'  desk approve {run_id}   |   desk reject {run_id} --reason "..."',
         ]
     )
+
+
+def _files_used(supplier_id: str, state: dict[str, Any]) -> list[str]:
+    events = [
+        e for e in state.get("events", []) if e["kind"] == "sources" and e["supplier_id"] == supplier_id
+    ]
+    used = {id_ for e in events for id_ in e["detail"].split(", ")}
+    notes = [n for n in state.get("notes", {}).get(supplier_id, []) if n["id"] in used]
+    listed = ", ".join(f"{n['kind']} of {n['date']} ({n['id']})" for n in notes)
+    return [f"From our files: {listed}"] if notes else []
 
 
 def _why(offer: Offer, tracks: list[Json], request: Request) -> str:
@@ -66,6 +78,14 @@ def _why(offer: Offer, tracks: list[Json], request: Request) -> str:
         else:
             reasons.append(f"{name} is cheaper but worse overall for your priorities.")
     return " ".join(reasons) or "It is the cheapest offer and the best one for your priorities."
+
+
+def notes_text(notes: list[Note]) -> str:
+    return "\n".join(f"{n.date}  {n.kind:<16}{n.id}\n  {n.text}" for n in notes) or "Nothing yet."
+
+
+def memory_problem_text(problem: str) -> str:
+    return f"Notes were searched by words only. {problem}"
 
 
 def questions_text(run_id: str, questions: list[str]) -> str:
