@@ -162,3 +162,10 @@ async def test_an_open_question_is_an_event(use):
     last = (await play(runs.RunSettings(), draft=empty))[-1]
     assert last["type"] == "question"
     assert "deadline" in last["questions"][0]
+
+
+async def test_a_very_long_deadline_is_not_searched_day_by_day():
+    patient = DRAFT.model_copy(update={"latest_delivery_days": 1_000})
+    finished = (await play(draft=patient, decision={"approved": True}))[-1]
+    assert finished["outcome"] == "ordered"
+    assert finished["captured"] is None

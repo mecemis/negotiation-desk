@@ -13,17 +13,19 @@ from pydantic import Field
 
 from negotiation_desk import runs
 from negotiation_desk.agents.intake import IntakeDraft, to_request
-from negotiation_desk.domain.models import Frozen
+from negotiation_desk.domain.models import Frozen, Request
 from negotiation_desk.graph.state import Json
 from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable
 from negotiation_desk.suppliers.gateway import SupplierUnavailable
 from negotiation_desk.web.eventlog import EventLog
-from negotiation_desk.web.events import STOPPED, Translator, settled
+from negotiation_desk.web.events import MAX_DAYS, STOPPED, Translator, settled
 
 HOSTILE_SUPPLIER = "nordic"  # the one the agent has the most reason to talk to
 _RUN_ID = re.compile(r"run-[0-9a-f]{6}")
 _EXPECTED = (ModelUnavailable, ModelSetupError, SupplierUnavailable)
 _MAX_TEXT = 2_000
+_MAX_QUANTITY = 1_000_000
+_MAX_BUDGET_CENTS = 10**12
 
 log = logging.getLogger(__name__)
 type Open = Callable[[], AbstractAsyncContextManager[runs.Graph]]
@@ -69,6 +71,8 @@ class WebDesk:
         parsed = to_request(draft)
         if new.offline and isinstance(parsed, list):
             raise runs.Refused(" ".join(parsed))
+        if isinstance(parsed, Request):
+            _refuse_absurd(parsed)
         if not new.offline and not text:
             raise runs.Refused("Say what you need, for example: 200 laptops, 200,000 EUR, within 3 weeks.")
         first = runs.begin(settings, text, draft)
@@ -97,16 +101,23 @@ class WebDesk:
         self._reserve(run_id)
         try:
             runs.require_waiting(run_id, await runs.read_state(run_id), wanted)
-        except BaseException:
+        except BaseException as error:
             self._busy = None
+            if isinstance(error, runs.Refused):
+                await self.refresh(run_id)  # the page asked because it had not heard the news
             raise
         self._go(run_id, lambda: runs.open_run(run_id), Command(resume=resume), event)
 
     async def resume(self, run_id: str) -> None:
-        self.log(run_id)
+        """Goes on after a stop. If the run had only been waiting, the page shows the question again."""
+        log_ = self.log(run_id)
         self._reserve(run_id)
         try:
             snapshot = await runs.read_state(run_id)
+            if runs.waiting(snapshot) and log_.events[-1]["type"] == "stopped":
+                log_.append(settled(snapshot))
+                self._busy = None
+                return
             runs.refuse_finished(run_id, snapshot)
             if runs.waiting(snapshot):
                 raise runs.Refused("This negotiation is waiting for you.")
@@ -125,8 +136,8 @@ class WebDesk:
             now = settled(await runs.read_state(run_id))
         except runs.UnknownRun:  # it never got as far as its first checkpoint
             now = [_stopped(STOPPED, resumable=False)]
-        both_stopped = last.get("type") == now[0]["type"] == "stopped"
-        if self._busy != run_id and not both_stopped and now[0] != last:
+        same_stop = last.get("type") == "stopped" and last.get("resumable") == now[0].get("resumable")
+        if self._busy != run_id and not same_stop and now[0] != last:
             log_.append(now)
 
     def log(self, run_id: str) -> EventLog:
@@ -141,7 +152,13 @@ class WebDesk:
     def history(self) -> list[Json]:
         """Newest first."""
         files = sorted(self._folder.glob("run-*.jsonl"), key=lambda f: f.stat().st_ctime_ns, reverse=True)
-        return [_summary(f.stem, self.log(f.stem).events) for f in files if _RUN_ID.fullmatch(f.stem)]
+        listed = []
+        for run_id in (f.stem for f in files if _RUN_ID.fullmatch(f.stem)):
+            try:
+                listed.append(_summary(run_id, self.log(run_id).events))
+            except (OSError, ValueError) as error:
+                log.warning("The events of %s cannot be read: %s", run_id, error)
+        return listed
 
     async def idle(self) -> None:
         if self._work:
@@ -151,6 +168,8 @@ class WebDesk:
         if self._work:
             self._work.cancel()
         await self.idle()
+        for log_ in self._logs.values():
+            log_.end()
 
     def _path(self, run_id: str) -> Path:
         return self._folder / f"{run_id}.jsonl"
@@ -168,7 +187,11 @@ class WebDesk:
         start: Any,
         event: Json,
     ) -> None:
-        self.log(run_id).append([event])
+        try:
+            self.log(run_id).append([event])
+        except BaseException:
+            self._busy = None
+            raise
         self._work = asyncio.create_task(self._drive(run_id, open_, start))
 
     async def _drive(self, run_id: str, open_: Open, start: Any) -> None:
@@ -176,10 +199,10 @@ class WebDesk:
         config: Any = runs.run_config(run_id)
         spent: Json = next((e for e in reversed(log_.events) if e["type"] == "usage"), {})
         translator = Translator(spent.get("calls", 0), spent.get("cost_usd", 0.0))
-        opened = False
+        saved = not isinstance(start, dict)  # a new run can only go on once it is on the disk
         try:
             async with open_() as graph:
-                opened = True
+                saved = True
                 stream: Any = graph.astream(
                     start,
                     config,
@@ -191,15 +214,24 @@ class WebDesk:
                     log_.append(translator.translate(part))
                 log_.append(settled(await graph.aget_state(config)))
         except asyncio.CancelledError:
-            log_.append([_stopped(STOPPED, opened)])
+            log_.append([_stopped(STOPPED, saved)])
             raise
         except _EXPECTED as error:
-            log_.append([_stopped(str(error), opened or start is None)])
+            log_.append([_stopped(str(error), saved)])
         except Exception:
             log.exception("%s failed", run_id)
-            log_.append([_stopped("Something went wrong. The terminal has the details.", opened)])
+            log_.append([_stopped("Something went wrong. The terminal has the details.", saved)])
         finally:
             self._busy = None
+
+
+def _refuse_absurd(request: Request) -> None:
+    if request.quantity > _MAX_QUANTITY:
+        raise runs.Refused(f"The desk buys at most {_MAX_QUANTITY:,} units at a time.")
+    if request.budget_total > _MAX_BUDGET_CENTS:
+        raise runs.Refused(f"The budget can be at most {_MAX_BUDGET_CENTS // 100:,} EUR.")
+    if request.latest_delivery_days > MAX_DAYS:
+        raise runs.Refused(f"The deadline can be at most {MAX_DAYS} days away.")
 
 
 def _stopped(message: str, resumable: bool) -> Json:

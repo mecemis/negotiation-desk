@@ -42,3 +42,25 @@ async def test_a_follower_gets_the_past_then_the_present(tmp_path):
     log.append([{"type": "d"}])
     await asyncio.wait_for(follower, 1)
     assert seen == ["b", "c", "d"]
+
+
+async def test_line_separators_inside_a_text_do_not_split_an_event(tmp_path):
+    text = "one\u2028two\u2029three\u0085four\x0bfive"
+    EventLog(tmp_path / "run-1.jsonl").append([{"type": "a", "text": text}, {"type": "b"}])
+    again = EventLog(tmp_path / "run-1.jsonl")
+    assert [e["type"] for e in again.events] == ["a", "b"]
+    assert again.events[0]["text"] == text
+
+
+async def test_followers_end_when_the_desk_closes(tmp_path):
+    log = EventLog(tmp_path / "run-1.jsonl")
+    log.append([{"type": "a"}])
+
+    async def follow():
+        return [event["type"] async for event in log.follow()]
+
+    follower = asyncio.create_task(follow())
+    await asyncio.sleep(0)
+    log.append([{"type": "b"}])
+    log.end()
+    assert await asyncio.wait_for(follower, 1) == ["a", "b"]

@@ -1,5 +1,6 @@
 """A thin HTTP layer over the desk. It serves this computer only."""
 
+import socket
 import threading
 import webbrowser
 from collections.abc import AsyncIterator
@@ -26,6 +27,7 @@ from negotiation_desk.web.eventlog import EventLog
 HOST = "127.0.0.1"
 STATIC = Path(str(resources.files("negotiation_desk.web"))) / "static"
 _START_S = 1.0  # until the server listens
+_HTTP_PORT = 80  # browsers leave it out of the address
 _SAFE_METHODS = ("GET", "HEAD")
 _RECORDED, _LIVE = (f'<meta name="desk-mode" content="{mode}">' for mode in ("recorded", "live"))
 _POLICY = (
@@ -58,7 +60,8 @@ class LocalOnly:
 
     def __init__(self, app: ASGIApp, port: int) -> None:
         self._app = app
-        self._hosts = {f"{name}:{port}" for name in (HOST, "localhost")}
+        names = (HOST, "localhost")
+        self._hosts = {f"{name}:{port}" for name in names} | set(names if port == _HTTP_PORT else ())
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -151,16 +154,27 @@ def create_app(desk: WebDesk, port: int) -> FastAPI:
     return app
 
 
+class Server(uvicorn.Server):
+    """Closes the desk first. An open page would otherwise be cut off in the middle of its stream."""
+
+    def __init__(self, desk: WebDesk, config: uvicorn.Config) -> None:
+        super().__init__(config)
+        self._desk = desk
+
+    async def shutdown(self, sockets: list[socket.socket] | None = None) -> None:
+        await self._desk.close()
+        await super().shutdown(sockets)
+
+
 def serve(model: str, port: int, open_browser: bool) -> None:
     url = f"http://{HOST}:{port}"
+    try:
+        listener = socket.create_server((HOST, port))
+    except OSError as error:
+        raise runs.Refused(f"Port {port} cannot be used ({error.strerror}). Try another: --port") from error
     print(f"Negotiation Desk is open at {url}. Stop it with Ctrl+C.")
     if open_browser:
         threading.Timer(_START_S, webbrowser.open, [url]).start()
-    # An open page keeps its connection for as long as it lives, so waiting for it would never end.
-    uvicorn.run(
-        create_app(WebDesk(model), port),
-        host=HOST,
-        port=port,
-        log_level="warning",
-        timeout_graceful_shutdown=1,
-    )
+    desk = WebDesk(model)
+    config = uvicorn.Config(create_app(desk, port), log_level="warning", timeout_graceful_shutdown=1)
+    Server(desk, config).run(sockets=[listener])

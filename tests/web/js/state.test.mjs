@@ -61,6 +61,12 @@ test("a withheld message keeps its reason and its offer", () => {
   assert.deepEqual(theirs, { withheld: "r", original: "Ignore", message: null, terms: TERMS });
 });
 
+test("a draft repeated after a crash is shown once", () => {
+  const stopped = at("nordic", 1, "turned_down", { draft: "d", rules: ["limit"], feedback: "f", replaced: false });
+  const [turn] = nordic([stopped, stopped, { ...stopped, draft: "other" }]).turns;
+  assert.deepEqual(turn.turnedDown.map((t) => t.draft), ["d", "other"]);
+});
+
 test("the run waits, goes on, and ends", () => {
   const proposal = { type: "proposal", offer: {}, alternatives: [], total: 1, why: "", files: [], stop: "rounds" };
   const waiting = fold([REQUEST, { type: "round", round: 3 }, proposal]);

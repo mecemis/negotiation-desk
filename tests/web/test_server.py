@@ -1,10 +1,16 @@
 import json
+import signal
+import socket
+import subprocess
+import sys
+import time
 
 import httpx
 import pytest
 
+from negotiation_desk import runs
 from negotiation_desk.web.desk import WebDesk
-from negotiation_desk.web.server import create_app
+from negotiation_desk.web.server import create_app, serve
 
 FORM = {"offline": True, "item": "laptops", "quantity": 200, "budget": "200,000 EUR", "days": 21}
 HERE = "http://127.0.0.1:8808"
@@ -97,3 +103,38 @@ async def test_the_page_is_live_and_runs_only_our_own_files(client):
 
 async def test_the_page_learns_which_model_negotiates(client):
     assert (await client.get("/api/info")).json() == {"model": "ollama:qwen2.5:7b"}
+
+
+async def test_the_standard_port_is_left_out_of_the_address(desk):
+    transport = httpx.ASGITransport(create_app(desk, port=80))
+    async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as client:
+        assert (await client.get("/api/info")).status_code == 200
+
+
+def test_a_port_in_use_is_reported_before_anything_opens(capsys, monkeypatch):
+    opened = []
+    monkeypatch.setattr("webbrowser.open", opened.append)
+    with socket.create_server(("127.0.0.1", 0)) as taken:
+        port = taken.getsockname()[1]
+        with pytest.raises(runs.Refused, match="--port"):
+            serve("ollama", port, open_browser=True)
+    assert "is open" not in capsys.readouterr().out
+    assert opened == []
+
+
+def test_ctrl_c_with_an_open_page_ends_quietly(workdir):
+    with socket.create_server(("127.0.0.1", 0)) as free:
+        port = free.getsockname()[1]
+    command = [sys.executable, "-m", "negotiation_desk.cli", "web", "--no-browser", "--port", str(port)]
+    process = subprocess.Popen(command, cwd=workdir, stderr=subprocess.PIPE, text=True)
+    url = f"http://127.0.0.1:{port}"
+    with httpx.Client(base_url=url, transport=httpx.HTTPTransport(retries=8), timeout=10) as client:
+        run_id = client.post("/api/runs", json=FORM).json()["run_id"]
+        with client.stream("GET", f"/api/runs/{run_id}/events") as stream:
+            assert any('"proposal"' in line for line in stream.iter_lines())
+            stopped = time.monotonic()
+            process.send_signal(signal.SIGINT)
+            errors = process.communicate(timeout=10)[1]
+    assert time.monotonic() - stopped < 5
+    assert "Traceback" not in errors
+    assert "ERROR" not in errors

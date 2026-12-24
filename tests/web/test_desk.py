@@ -1,5 +1,7 @@
 import asyncio
+import shutil
 import sqlite3
+from contextlib import asynccontextmanager
 
 import pytest
 from typer.testing import CliRunner
@@ -10,6 +12,7 @@ from negotiation_desk.checks.inbound import InjectionVerdict
 from negotiation_desk.cli import app
 from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable
 from negotiation_desk.web.desk import NewRun, WebDesk
+from negotiation_desk.web.eventlog import EventLog
 from tests.fakes import FakeLlm
 from tests.web.conftest import DRAFT
 
@@ -137,13 +140,14 @@ async def test_a_bug_is_logged_and_never_leaves_the_page_waiting(desk, use, capl
     assert "secret detail" in caplog.text
 
 
-async def test_a_desk_closed_in_the_middle_goes_on_without_repeating_itself(desk, use, workdir):
-    gate = asyncio.Event()
+@asynccontextmanager
+async def working_in_round_2(desk, use):
+    """A run whose model takes forever from the second round on."""
 
     class Slow(FakeLlm):
         async def structured(self, prompt, messages, schema):
             if len(self.texts("negotiator")) >= 6:
-                await gate.wait()
+                await asyncio.Event().wait()
             return await super().structured(prompt, messages, schema)
 
     use(Slow(intake=ROOMY, negotiator=ASK, injection=FINE))
@@ -152,19 +156,43 @@ async def test_a_desk_closed_in_the_middle_goes_on_without_repeating_itself(desk
         async for event in desk.log(run_id).follow():
             if event["type"] == "writing" and event["round"] == 2:
                 break
-    await desk.close()
-    assert types(desk, run_id)[-1] == "stopped"
+    yield run_id
 
-    use(llm())
+
+async def ends_with_one_order(run_id, workdir):
     again = WebDesk("ollama")
+    await again.refresh(run_id)
+    assert again.log(run_id).events[-1]["resumable"]
     await again.resume(run_id)
     await until(again, run_id, "proposal")
-    sent = [(e["supplier"], e["round"]) for e in again.log(run_id).events if e["type"] == "reply"]
-    assert len(sent) == len(set(sent))
+    await again.decide(run_id, approved=True)
+    await until(again, run_id, "finished")
+    for type_ in ("sent", "reply"):
+        told = [(e["supplier"], e["round"]) for e in again.log(run_id).events if e["type"] == type_]
+        assert len(told) == len(set(told)), type_
+    assert orders(workdir) == 1
     await again.close()
 
 
-async def test_a_killed_desk_shows_the_run_as_stopped(desk, workdir):
+async def test_a_desk_closed_in_the_middle_goes_on_without_repeating_itself(desk, use, workdir):
+    async with working_in_round_2(desk, use) as run_id:
+        await desk.close()
+    assert types(desk, run_id)[-1] == "stopped"
+    use(llm())
+    await ends_with_one_order(run_id, workdir)
+
+
+async def test_a_killed_desk_goes_on_without_repeating_itself(desk, use, workdir, monkeypatch):
+    async with working_in_round_2(desk, use) as run_id:
+        after_the_kill = workdir / "after"  # what is on the disk at this moment, and nothing else
+        shutil.copytree(workdir / ".desk", after_the_kill / ".desk")
+    await desk.close()
+    monkeypatch.chdir(after_the_kill)
+    use(llm())
+    await ends_with_one_order(run_id, after_the_kill)
+
+
+async def test_a_log_behind_its_checkpoint_catches_up(desk, workdir):
     run_id = await desk.start(OFFLINE)
     await until(desk, run_id, "proposal")
     path = workdir / ".desk" / "events" / f"{run_id}.jsonl"
@@ -172,7 +200,73 @@ async def test_a_killed_desk_shows_the_run_as_stopped(desk, workdir):
     path.write_text("".join(lines[:-1]))
     again = WebDesk("ollama")
     await again.refresh(run_id)
-    assert types(again, run_id)[-1] == "proposal", "the checkpoint knows better than the torn log"
+    assert types(again, run_id)[-1] == "proposal"
+
+
+async def test_continue_survives_a_desk_that_cannot_open(desk, use, monkeypatch):
+    use(llm(negotiator=ModelUnavailable("usage limit reached")))
+    run_id = await desk.start(WITH_MODEL)
+    await until(desk, run_id, "stopped")
+
+    def broken(settings):
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr(runs, "create_llm", broken)
+    await desk.resume(run_id)
+    assert (await until(desk, run_id, "stopped", count=2))["resumable"]
+
+
+async def test_an_old_stop_without_a_way_on_is_corrected(desk, use):
+    use(llm(negotiator=ModelUnavailable("usage limit reached")))
+    run_id = await desk.start(WITH_MODEL)
+    await until(desk, run_id, "stopped")
+    desk.log(run_id).append([{"type": "stopped", "message": "m", "resumable": False}])
+    await desk.refresh(run_id)
+    assert desk.log(run_id).events[-1]["resumable"]
+
+
+async def test_an_approval_the_model_could_not_take_can_be_given_again(desk, use, monkeypatch, workdir):
+    use(llm())
+    run_id = await desk.start(WITH_MODEL)
+    await until(desk, run_id, "proposal")
+
+    def broken(settings):
+        raise ModelSetupError("Open `claude` once and log in.")
+
+    monkeypatch.setattr(runs, "create_llm", broken)
+    await desk.decide(run_id, approved=True)
+    assert (await until(desk, run_id, "stopped"))["resumable"]
+    assert orders(workdir) == 0
+    use(llm())
+    await desk.resume(run_id)
+    await until(desk, run_id, "proposal", count=2)
+    await desk.decide(run_id, approved=True)
+    await until(desk, run_id, "finished")
+    assert orders(workdir) == 1
+
+
+async def test_a_log_that_cannot_be_written_does_not_block_the_next_run(desk, monkeypatch):
+    with monkeypatch.context() as patch:
+        patch.setattr(EventLog, "append", lambda *_: (_ for _ in ()).throw(PermissionError("read only")))
+        with pytest.raises(PermissionError):
+            await desk.start(OFFLINE)
+    await until(desk, await desk.start(OFFLINE), "proposal")
+
+
+async def test_one_unreadable_file_does_not_hide_the_other_runs(desk, workdir):
+    run_id = await desk.start(OFFLINE)
+    await until(desk, run_id, "proposal")
+    (workdir / ".desk" / "events" / "run-abcdef.jsonl").write_text("not json\n")
+    assert [r["run_id"] for r in desk.history()] == [run_id]
+
+
+async def test_absurd_numbers_are_refused_in_plain_words(desk):
+    with pytest.raises(runs.Refused, match="at most 1,000,000 units"):
+        await desk.start(OFFLINE.model_copy(update={"quantity": 10**20, "budget": f"{10**24} EUR"}))
+    with pytest.raises(runs.Refused, match="budget"):
+        await desk.start(OFFLINE.model_copy(update={"budget": f"{10**24} EUR"}))
+    with pytest.raises(runs.Refused, match="365 days"):
+        await desk.start(OFFLINE.model_copy(update={"days": 60_000}))
 
 
 async def test_approved_in_the_terminal_shows_on_the_page(desk, workdir):
@@ -182,7 +276,6 @@ async def test_approved_in_the_terminal_shows_on_the_page(desk, workdir):
     assert "PO-" in result.output
     with pytest.raises(runs.Refused, match="already finished"):
         await desk.decide(run_id, approved=True)
-    await desk.refresh(run_id)
     assert desk.log(run_id).events[-1]["order"]["order_id"].startswith("PO-")
     before = len(desk.log(run_id).events)
     await desk.refresh(run_id)

@@ -136,3 +136,41 @@ def test_a_small_screen_needs_no_sideways_scrolling(desk, page):
     page.get_by_role("button", name="Start negotiating").click()
     expect(page.get_by_text("Nothing is ordered yet.")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth") <= 360
+
+
+def test_the_keyboard_keeps_its_place(desk, page):
+    page.goto(desk)
+    page.get_by_label("What do you need?").fill("50 chairs")
+    page.get_by_label("One supplier tries").check()
+    page.get_by_label("AI agent").focus()
+    page.keyboard.press("ArrowDown")
+    expect(page.get_by_label("Total budget in euros")).to_be_visible()
+    expect(page.get_by_label("Fixed rules, no model")).to_be_focused()
+    expect(page.get_by_label("One supplier tries")).to_be_checked()
+    page.keyboard.press("ArrowUp")
+    expect(page.get_by_label("What do you need?")).to_have_value("50 chairs")
+
+    page.get_by_label("Fixed rules, no model").check()
+    page.get_by_role("button", name="Start negotiating").click()
+    page.get_by_role("button", name="Reject").focus()
+    page.keyboard.press("Enter")
+    expect(page.get_by_label("What should be better?")).to_be_focused()
+    page.get_by_role("button", name="Cancel").focus()
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("button", name="Reject")).to_be_focused()
+
+
+def test_a_talk_scrolled_to_its_top_stays_there(static_site, page):
+    folder, url = static_site
+    long = recording()
+    talk = {"type": "reply", "supplier": "nordic", "message": "word " * 200, "terms": TERMS}
+    long["events"][4:4] = [talk | {"round": n} for n in range(1, 9)]
+    long = {"events": [e | {"seq": i, "at": i * 400} for i, e in enumerate(long["events"], start=1)]}
+    publish(folder, long=long)
+    page.goto(url)
+    replies = page.locator(".theirs")
+    expect(replies.nth(4)).to_be_attached()
+    assert page.evaluate("document.querySelector('.talk').scrollTop") > 0
+    page.evaluate("document.querySelector('.talk').scrollTop = 0")
+    expect(replies.nth(6)).to_be_attached()
+    assert page.evaluate("document.querySelector('.talk').scrollTop") == 0

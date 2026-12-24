@@ -169,14 +169,14 @@ function proposalView(state, { approve, reject, rejecting, hint }) {
         h("p", {}, h("strong", {}, "Nothing is ordered yet.")),
         h("div", { class: "row" },
           approve && h("button", { class: "primary", "data-action": "approve" }, "Approve order"),
-          reject && h("button", { "data-action": "reject" }, "Reject")),
+          reject && h("button", { "data-action": "reject", "data-focus": true }, "Reject")),
         hint && h("p", { class: "hint" }, hint))));
 }
 
 function rejectForm() {
   return h("form", { class: "actions", "data-form": "reject", "data-key": "reject" },
     h("label", { for: "reason" }, "What should be better?"),
-    h("input", { id: "reason", name: "reason", required: true, maxlength: 500, autocomplete: "off", placeholder: "For example: a longer warranty" }),
+    h("input", { id: "reason", "data-focus": true, name: "reason", required: true, maxlength: 500, autocomplete: "off", placeholder: "For example: a longer warranty" }),
     h("div", { class: "row" },
       h("button", { class: "primary" }, "Send them back"),
       h("button", { type: "button", "data-action": "keep" }, "Cancel")));

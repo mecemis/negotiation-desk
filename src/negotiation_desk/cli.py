@@ -114,7 +114,7 @@ def web(
         _fail(f"The page needs one more step: uv sync --extra web ({error.name} is missing)")
     try:
         server.serve(normalise(model), port, browser)
-    except ModelSetupError as error:
+    except (ModelSetupError, runs.Refused) as error:
         _fail(str(error))
 
 

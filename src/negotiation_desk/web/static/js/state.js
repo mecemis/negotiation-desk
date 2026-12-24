@@ -54,7 +54,7 @@ const HANDLERS = {
 
   writing: (state, event) => onSupplier(state, event, (s) => ({ ...s, writing: event.attempt })),
   turned_down: (state, event) =>
-    onTurn(state, event, (turn) => ({
+    onTurn(state, event, (turn) => turn.turnedDown.some((t) => t.draft === event.draft) ? {} : ({ // repeated after a crash
       turnedDown: [
         ...turn.turnedDown,
         { draft: event.draft, rules: event.rules, feedback: event.feedback, replaced: event.replaced },

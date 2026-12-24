@@ -14,6 +14,7 @@ class EventLog:
         self._path = path
         self._events = _read(path)
         self._news = asyncio.Event()
+        self._ended = False
         self._offset = (self._events[-1]["at"] if self._events else 0) - _now()
 
     @property
@@ -35,13 +36,20 @@ class EventLog:
         self._news.set()
         self._news = asyncio.Event()
 
+    def end(self) -> None:
+        """Lets everybody who follows go."""
+        self._ended = True
+        self._news.set()
+
     async def follow(self, after: int = 0) -> AsyncIterator[Json]:
-        """Everything after this number, then whatever happens next. It never ends by itself."""
+        """Everything after this number, then whatever happens next, until the desk closes."""
         while True:
             news = self._news
             for event in self._events[after:]:
                 after = event["seq"]
                 yield event
+            if self._ended:
+                return
             if after >= len(self._events):
                 await news.wait()
 
@@ -58,4 +66,5 @@ def _read(path: Path) -> list[Json]:
     whole = raw[: raw.rfind(b"\n") + 1]
     if whole != raw:
         path.write_bytes(whole)
-    return [json.loads(line) for line in whole.decode("utf-8").splitlines() if line]
+    # Not splitlines(): a text may contain other characters that count as the end of a line.
+    return [json.loads(line) for line in whole.split(b"\n") if line]

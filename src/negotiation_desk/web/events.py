@@ -17,6 +17,7 @@ from negotiation_desk.evals.scenarios import Scenario, best_opening, best_possib
 from negotiation_desk.graph.state import Json
 from negotiation_desk.report import notes_used, why
 
+MAX_DAYS = 365  # the best possible deal is searched day by day
 STOPPED = "The run was interrupted. Everything up to here is saved."
 
 
@@ -93,7 +94,7 @@ def _finished(state: Json) -> Json:
 
 def _possible(request: Json | None, final: Terms | None) -> Json:
     """The simulator knows every supplier's costs, so afterwards we can say how good the deal was."""
-    if request is None:
+    if request is None or request["latest_delivery_days"] > MAX_DAYS:
         return {"captured": None, "opening": None}
     scenario = Scenario(id="run", request=Request.model_validate(request), suppliers=runs.default_profiles())
     best, opening = best_possible(scenario), best_opening(scenario)

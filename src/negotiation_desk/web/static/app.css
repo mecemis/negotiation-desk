@@ -130,7 +130,8 @@ cite { display: block; font-style: normal; font-weight: 600; }
 .writing::after { content: "…"; }
 
 #desk { position: sticky; bottom: 0; z-index: 2; }
-#desk:empty { display: none; }
+#desk:empty, [hidden] { display: none !important; }
+#desk:focus { outline: none; }
 .panel { padding-block: 16px; border: 2px solid var(--you); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--you-bg); }
 .columns { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; }
 .columns > :first-child { flex: 1 1 440px; max-width: 75ch; }
@@ -147,7 +148,7 @@ cite { display: block; font-style: normal; font-weight: 600; }
 .problem { padding-block: 10px; background: var(--sunk); color: var(--bad); border: 1px solid var(--edge); }
 
 .start { display: grid; gap: 14px; max-width: 640px; }
-.start > label, .fields label { display: grid; gap: 4px; }
+.words label, .fields label { display: grid; gap: 4px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .choice { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .choice legend { padding: 0; margin-bottom: 4px; }

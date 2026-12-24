@@ -25,6 +25,7 @@ const page = {
 // Showing
 
 let planned = false;
+const shown = new WeakSet(); // the talks that have been scrolled to their end once
 
 function render() {
   if (planned) return;
@@ -37,6 +38,7 @@ function render() {
 
 function draw() {
   const atEnd = new Set([...document.querySelectorAll(".talk")].filter(isAtEnd));
+  const deciding = deskNode.contains(document.activeElement);
   const { state } = page;
   show(runsNode, navigation());
   show(requestNode, page.selected ? requestView(state) : LIVE && startForm(page.offline, page.model));
@@ -46,8 +48,11 @@ function draw() {
     page.selected && deskView(state, allowed()));
   document.body.classList.toggle("busy", page.busy);
   for (const talk of document.querySelectorAll(".talk")) {
-    if (atEnd.has(talk) || !talk.scrollTop) talk.scrollTop = talk.scrollHeight;
+    if (atEnd.has(talk) || !shown.has(talk)) talk.scrollTop = talk.scrollHeight;
+    shown.add(talk);
   }
+  // The panel changes under the keyboard. Without this, the next Tab would start at the top of the page.
+  if (deciding && !deskNode.contains(document.activeElement)) (deskNode.querySelector("[data-focus]") ?? deskNode).focus();
 }
 
 const isAtEnd = (node) => node.scrollHeight - node.scrollTop - node.clientHeight < NEAR_END_PX;
