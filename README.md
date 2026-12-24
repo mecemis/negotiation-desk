@@ -4,6 +4,17 @@ AI agents that negotiate a company purchase with several suppliers at the same t
 
 You describe what you need, for example "200 laptops, at most €200,000, delivered within 3 weeks". The agents negotiate in rounds, compare the offers and use one supplier's offer as leverage with another. The run then pauses, and nothing is ordered until you approve.
 
+**[Watch a recorded negotiation](https://mecemis.github.io/negotiation-desk/)** in your browser. Nothing to install.
+
+<a href="https://mecemis.github.io/negotiation-desk/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/page-dark.png">
+    <img alt="The page during a negotiation: four suppliers side by side, each with its offer, its price over the rounds and the talks, and a recommendation waiting for approval" src="docs/assets/page-light.png">
+  </picture>
+</a>
+
+## Architecture
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
   <img alt="Negotiation Desk architecture: intake, quotes, coordinator, human approval and order, with a supplier memory, parallel negotiation rounds and a supplier gateway behind a trust boundary" src="docs/assets/architecture-light.svg">
@@ -29,7 +40,14 @@ uv run desk run --offline --item laptops --quantity 200 --budget "200,000 EUR" -
 uv run desk approve <run id from the output>
 ```
 
-With a model, you can write what you need in your own words:
+Or do the same in the browser:
+
+```bash
+uv sync --extra web
+uv run desk web
+```
+
+With a model, you can write what you need in your own words, on the page or in the terminal:
 
 ```bash
 uv run desk doctor      # which models can this computer use?
@@ -58,6 +76,7 @@ Any model of a provider works, for example `--model ollama:gemma3:4b`. The CLI o
 
 | Command | What it does |
 |---|---|
+| `desk web` | Opens the page on your computer. Only this computer can reach it. It also shows the outcome of what you do in the terminal, but use one of the two at a time for the same run |
 | `desk run "..."` | Starts a negotiation. With `--strategist`, a second agent coaches the negotiators. With `--no-memory`, supplier notes are neither read nor written |
 | `desk answer RUN "..."` | Answers a question about the request |
 | `desk approve RUN` | Places the order |
@@ -113,11 +132,17 @@ With `LANGSMITH_API_KEY` set and `uv sync --extra langsmith`, results are also c
 - [The strategist is optional](docs/adr/0004-strategist-is-optional.md)
 - [The limits hold when the screening misses](docs/adr/0005-limits-hold-when-screening-misses.md)
 - [Memory lives in the LangGraph store](docs/adr/0006-memory-in-the-store.md)
+- [The public page plays recorded runs](docs/adr/0007-recorded-runs-on-the-public-page.md)
 
-The [design document](docs/superpowers/specs/2026-12-23-negotiation-desk-design.md) has the full picture (in Turkish for now).
+The [design document](docs/design.md) has the full picture.
 
-## Status
+## Development
 
-Negotiation, attack tests, document retrieval and memory are built and measured. Next comes a web interface.
+```bash
+uv sync --all-extras
+uv run ruff check . && uv run mypy && uv run pytest -n auto
+node --test tests/web/js/*.test.mjs                               # the logic of the page
+uv run playwright install --only-shell chromium && uv run pytest -m browser tests/browser
+```
 
 All suppliers are fictional and simulated.

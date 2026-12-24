@@ -44,8 +44,8 @@ def proposal_text(run_id: str, state: dict[str, Any], proposal: Json) -> str:
             f"Recommendation: {_name(offer.supplier_id)}, {total} for {request.quantity} x {request.item}",
             _row(offer.supplier_id, offer.terms, ""),
             "",
-            f"Why {_name(offer.supplier_id)}: {_why(offer, state['tracks'], request)}",
-            *_files_used(offer.supplier_id, state),
+            f"Why {_name(offer.supplier_id)}: {why(offer, state['tracks'], request)}",
+            *_files_line(offer.supplier_id, state),
             "",
             "Nothing is ordered yet.",
             f'  desk approve {run_id}   |   desk reject {run_id} --reason "..."',
@@ -53,17 +53,22 @@ def proposal_text(run_id: str, state: dict[str, Any], proposal: Json) -> str:
     )
 
 
-def _files_used(supplier_id: str, state: dict[str, Any]) -> list[str]:
+def notes_used(supplier_id: str, state: dict[str, Any]) -> list[Json]:
+    """The notes our messages to this supplier relied on."""
     events = [
         e for e in state.get("events", []) if e["kind"] == "sources" and e["supplier_id"] == supplier_id
     ]
     used = {id_ for e in events for id_ in e["detail"].split(", ")}
-    notes = [n for n in state.get("notes", {}).get(supplier_id, []) if n["id"] in used]
+    return [n for n in state.get("notes", {}).get(supplier_id, []) if n["id"] in used]
+
+
+def _files_line(supplier_id: str, state: dict[str, Any]) -> list[str]:
+    notes = notes_used(supplier_id, state)
     listed = ", ".join(f"{n['kind']} of {n['date']} ({n['id']})" for n in notes)
     return [f"From our files: {listed}"] if notes else []
 
 
-def _why(offer: Offer, tracks: list[Json], request: Request) -> str:
+def why(offer: Offer, tracks: list[Json], request: Request) -> str:
     reasons = []
     for track in tracks:
         terms = _standing(track)
