@@ -4,22 +4,22 @@ import asyncio
 import os
 from collections.abc import Coroutine
 from pathlib import Path
-from typing import Annotated, Any, cast, get_args
+from typing import Annotated, Any, Literal, cast, get_args
 
 import typer
 from langgraph.types import Command, StateSnapshot
 
 from negotiation_desk import doctor as checks
 from negotiation_desk import report, runs
-from negotiation_desk.agents.intake import IntakeDraft, to_request
+from negotiation_desk.agents.intake import IntakeDraft
 from negotiation_desk.evals import retrieval, runner, screening
 from negotiation_desk.evals.attacks import Half
 from negotiation_desk.evals.harness import LLM_ARMS, MEMORY_ARMS, Arm, BudgetSpent
 from negotiation_desk.evals.scenarios import Split, load
-from negotiation_desk.graph.state import Json
 from negotiation_desk.knowledge.store import MemoryUnavailable
 from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable
 from negotiation_desk.llm.factory import DEFAULT_MODEL, normalise
+from negotiation_desk.runs import Refused
 from negotiation_desk.suppliers.gateway import SupplierUnavailable
 
 EXIT_REFUSED = 1
@@ -28,10 +28,6 @@ EXIT_SAVED = 2
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="AI agents that negotiate a purchase.")
 RunId = Annotated[str, typer.Argument(metavar="RUN", help="For example run-7f3a1c")]
 ModelOption = Annotated[str | None, typer.Option(help="Continue with another model.")]
-
-
-class Refused(Exception):  # noqa: N818
-    """The command makes no sense right now. The message says why."""
 
 
 @app.command()
@@ -250,40 +246,25 @@ def _fail(message: str) -> None:
 
 
 async def _start(settings: runs.RunSettings, text: str | None, draft: IntakeDraft) -> None:
-    runs.check_models(settings)
-    first: Json = {"settings": settings.model_dump(mode="json"), "request_text": text or ""}
-    parsed = to_request(draft)
-    if not isinstance(parsed, list):
-        first["request"] = parsed.model_dump(mode="json")
-    elif settings.offline:
-        raise Refused(f"Offline mode needs --item, --quantity, --budget and --days. {' '.join(parsed)}")
-    elif not text:
-        raise Refused('Say what you need: desk run "200 laptops, 200,000 EUR, within 3 weeks"')
+    first = runs.begin(settings, text, draft)
     run_id = runs.new_run_id()
     async with runs.open_desk(settings) as graph:
         typer.echo(run_id)
         await _advance(graph, run_id, first | {"run_id": run_id})
 
 
-async def _continue(run_id: str, command: Command[Any], waiting_for: str) -> None:
+async def _continue(run_id: str, command: Command[Any], waiting_for: Literal["questions", "offer"]) -> None:
     async with runs.open_run(run_id) as graph:
         snapshot = await graph.aget_state(runs.run_config(run_id))  # type: ignore[arg-type]
-        _refuse_finished(run_id, snapshot)
-        waiting = _waiting(snapshot)
-        if waiting is None:
-            raise Refused(f"{run_id} was stopped on the way. Continue with: desk resume {run_id}")
-        if waiting_for not in waiting:
-            actual = "an answer" if "questions" in waiting else "your approval"
-            wanted = "an answer" if waiting_for == "questions" else "your approval"
-            raise Refused(f"{run_id} is not waiting for {wanted}. It is waiting for {actual}.")
+        runs.require_waiting(run_id, snapshot, waiting_for)
         await _advance(graph, run_id, command)
 
 
 async def _resume(run_id: str, model: str | None) -> None:
     async with runs.open_run(run_id, model) as graph:
         snapshot = await graph.aget_state(runs.run_config(run_id))  # type: ignore[arg-type]
-        _refuse_finished(run_id, snapshot)
-        if _waiting(snapshot) is None:
+        runs.refuse_finished(run_id, snapshot)
+        if runs.waiting(snapshot) is None:
             await _advance(graph, run_id, None)
         else:
             _print_state(run_id, snapshot)
@@ -314,17 +295,8 @@ async def _advance(graph: runs.Graph, run_id: str, start: Any) -> None:
     _print_state(run_id, await graph.aget_state(config))
 
 
-def _refuse_finished(run_id: str, snapshot: StateSnapshot) -> None:
-    if outcome := snapshot.values.get("outcome"):
-        raise Refused(f"{run_id} is already finished: {outcome.replace('_', ' ')}.")
-
-
-def _waiting(snapshot: StateSnapshot) -> Json | None:
-    return next((i.value for task in snapshot.tasks for i in task.interrupts), None)
-
-
 def _print_state(run_id: str, snapshot: StateSnapshot) -> None:
-    state, waiting = snapshot.values, _waiting(snapshot)
+    state, waiting = snapshot.values, runs.waiting(snapshot)
     if state.get("outcome"):
         typer.echo(report.result_text(state))
     elif waiting is None:
