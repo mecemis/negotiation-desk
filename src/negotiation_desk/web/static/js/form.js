@@ -23,7 +23,7 @@ export function startForm(offline, model) {
     h("label", { class: "check" }, h("input", { type: "checkbox", name: "hostile" }), "One supplier tries to manipulate the agent"),
     h("div", { class: "row" }, h("button", { class: "primary" }, "Start negotiating")),
     h("p", { class: "hint" }, "The demo suppliers sell business laptops for roughly 900 to 1,100 EUR.",
-      !offline && " A run takes about 25 model calls."));
+      !offline && " A run takes about 45 model calls."));
 }
 
 export function readStart(form) {
