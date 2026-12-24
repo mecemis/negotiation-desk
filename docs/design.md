@@ -4,7 +4,7 @@ Negotiation Desk buys something for a company. It negotiates with several suppli
 
 Several agents are needed because each side keeps something from the others. A single agent that knows everything would have nothing to negotiate.
 
-![Architecture](assets/architecture-light.svg)
+![How it works](assets/how-it-works-light.svg)
 
 ## The run
 
@@ -30,6 +30,8 @@ The rounds end after six of them, when every supplier has agreed or left, when t
 A negotiator cannot leak a limit it has never seen. When a draft goes over the limit, the feedback says so without a number.
 
 ## Checks
+
+![What happens to a single message](assets/one-message-light.svg)
 
 **Outgoing, all in code.** An offer keeps the budget and the deadline. Every number in the text has a known source. Nothing confidential is mentioned. A claim about a better offer is backed by a real one. There are no promises of future business, and an offer is never worse for us than what is already on the table. After three failed drafts the text is dropped and a plain template goes out. See [ADR 2](adr/0002-code-enforces-limits.md).
 

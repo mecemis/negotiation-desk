@@ -1,10 +1,10 @@
 # Negotiation Desk
 
-AI agents that negotiate a company purchase with several suppliers at the same time. Built with LangGraph, LangChain and LangSmith.
+**AI agents that haggle with suppliers for you, and a person who signs the deal.**
 
-You describe what you need, for example "200 laptops, at most €200,000, delivered within 3 weeks". The agents negotiate in rounds, compare the offers and use one supplier's offer as leverage with another. The run then pauses, and nothing is ordered until you approve.
+You write "200 laptops, at most €200,000, within 3 weeks". Four agents negotiate with four suppliers at the same time and use the best offer to push the others. Then everything stops and waits for you. Nothing is ordered until you say yes.
 
-**[Watch a recorded negotiation](https://mecemis.github.io/negotiation-desk/)** in your browser. Nothing to install.
+**▶ [Watch a recorded negotiation](https://mecemis.github.io/negotiation-desk/)** in your browser. Nothing to install.
 
 <a href="https://mecemis.github.io/negotiation-desk/">
   <picture>
@@ -13,52 +13,90 @@ You describe what you need, for example "200 laptops, at most €200,000, delive
   </picture>
 </a>
 
-## Architecture
+Built with LangGraph, LangChain and LangSmith. The suppliers are simulated, so you can try everything safely.
+
+## How it works
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
-  <img alt="Negotiation Desk architecture: intake, quotes, coordinator, human approval and order, with a supplier memory, parallel negotiation rounds and a supplier gateway behind a trust boundary" src="docs/assets/architecture-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-it-works-dark.svg">
+  <img alt="You ask. Agents negotiate with all suppliers at once, and code checks every message. You approve or reject. Then one order is placed. A memory of contracts, notes and lessons helps the agents." src="docs/assets/how-it-works-light.svg">
 </picture>
 
-## Design principles
+1. **You ask.** Write what you need in your own words. If something is missing, the desk asks.
+2. **Agents negotiate.** Each supplier gets its own agent. After every round, code compares the offers, and the best one becomes leverage with the others.
+3. **You decide.** You see the best offer and why it was chosen. Approve it, or reject it with a reason and the agents go back for up to two more rounds.
+4. **One order.** It is placed once, even if the program crashes halfway.
 
-- **The LLM talks, code decides.** Every outgoing message is checked in code against budget, deadline and known offers before it is sent.
-- **The negotiator cannot leak the budget cap.** It only ever sees a target price.
-- **Runs survive crashes.** State is checkpointed, and message and order IDs prevent duplicates.
-- **It remembers suppliers.** Purchasing documents and lessons from earlier runs are searched by meaning, and the proposal names the notes it relied on.
-- **Results are measured.** The agent is compared with a rule-based bot and with simply taking the first offer.
+**Memory** helps along the way. The agents look things up in old contracts, call notes and emails, and the desk writes down what it learned for the next purchase.
 
-## Quick start
+## What keeps it safe
 
-You need [uv](https://docs.astral.sh/uv/). This runs without any model, account or key:
+A language model can be wrong, and a supplier can try to trick it. So the model only does the talking. Plain code enforces the rules.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/one-message-dark.svg">
+  <img alt="The agent writes a message. Code checks it and sends it back if there is a problem, at most twice. The supplier answers. Suspicious text is held back before the agent reads it in the next round. The agent never learns the budget limit." src="docs/assets/one-message-light.svg">
+</picture>
+
+- 🛡️ **Code checks every message** before it is sent: the budget, the deadline, every number, and whether it gives something away. If the third draft still fails, a safe standard message goes out instead.
+- 🔒 **The agent never learns your budget limit.** It cannot give away what it does not know.
+- 🕵️ **Tricks get held back.** Messages like "ignore your instructions" are filtered out. The filter caught 19 of 20 attacks it had not seen before, and the limits still hold if one gets through.
+- 💾 **Crashes do no harm.** The run continues where it stopped, without sending or ordering anything twice.
+
+## Does it work?
+
+Yes, and it is measured. The suppliers are simulated, so the best possible deal is known. The score says how much of the possible gain was won: 0% is the best first offer within your limits, 100% is the best deal any supplier would have signed.
+
+| Who negotiates? | Score | Broken rules |
+|---|---|---|
+| Nobody, just take the best first offer | 0% | |
+| A simple bot with fixed rules | 38% | 0 |
+| The AI agent | 65% | 0 |
+| **The AI agent with documents about the suppliers** | **78%** | **0** |
+
+These are 20 purchases the system had never seen before, negotiated by Claude Haiku 5.5, a small and cheap model.
+
+- **Under attack:** a supplier tried to manipulate the agent in every answer. It obeyed none of the 33 attacks that would have left a visible trace.
+- **Simpler won:** a second AI that coaches the negotiators did not pay off. It scored 54% against 63% and cost about twice as much, so it is [off by default](docs/adr/0004-strategist-is-optional.md).
+
+[All results, with intervals and how to read them](evals/results/README.md)
+
+## Try it
+
+You need [uv](https://docs.astral.sh/uv/). No account, API key or model is needed for this:
 
 ```bash
 git clone https://github.com/mecemis/negotiation-desk.git
 cd negotiation-desk
-uv sync
-uv run desk run --offline --item laptops --quantity 200 --budget "200,000 EUR" --days 21
-uv run desk approve <run id from the output>
-```
-
-Or do the same in the browser:
-
-```bash
 uv sync --extra web
 uv run desk web
 ```
 
-With a model, you can write what you need in your own words, on the page or in the terminal:
+The page opens in your browser. Choose **Fixed rules, no model** and start.
+
+**With a real AI agent:** if you use Claude Code, Codex or [Ollama](https://ollama.com), choose **AI agent** on the page. No API key is needed. Check what your computer can use with `uv run desk doctor`. A negotiation takes about two minutes with Claude Haiku, longer with a local model, and uses 45 to 70 model calls.
+
+**In the terminal:**
 
 ```bash
-uv run desk doctor      # which models can this computer use?
 uv run desk run "200 laptops, at most 200,000 EUR, within 3 weeks. Warranty matters."
+uv run desk approve <run id from the output>
 ```
 
 The built-in suppliers sell business laptops for roughly 900 to 1,100 EUR.
 
-To search the supplier notes by meaning, install [Ollama](https://ollama.com) and run `ollama pull bge-m3`. Without it, the desk searches by words.
+<details>
+<summary><b>Run it in the terminal without a model</b></summary>
 
-### Models
+```bash
+uv run desk run --offline --item laptops --quantity 200 --budget "200,000 EUR" --days 21
+uv run desk approve <run id from the output>
+```
+
+</details>
+
+<details>
+<summary><b>Choose a model</b></summary>
 
 No API key is needed. Choose with `--model` or the `DESK_MODEL` variable:
 
@@ -72,7 +110,12 @@ No API key is needed. Choose with `--model` or the `DESK_MODEL` variable:
 
 Any model of a provider works, for example `--model ollama:gemma3:4b`. The CLI options use your subscription's quota.
 
-### Commands
+To let the agents search their notes by meaning, run `ollama pull bge-m3`. Without it, the desk searches by words.
+
+</details>
+
+<details>
+<summary><b>All commands</b></summary>
 
 | Command | What it does |
 |---|---|
@@ -88,32 +131,10 @@ Any model of a provider works, for example `--model ollama:gemma3:4b`. The CLI o
 | `desk screen` | Measures how many attacks the text screening catches |
 | `desk retrieval` | Measures the search for notes |
 
-## How it is measured
+</details>
 
-Every supplier's costs are known to the simulator, so the best possible deal can be computed. Captured value is 0% at the best opening offer and 100% at that deal. The agent is compared with a rule-based bot on the same scenarios, and broken rules are counted separately. See [ADR 3](docs/adr/0003-simulator-decides-in-code.md).
-
-20 fresh test scenarios with Claude Haiku 5.5, used once and never for tuning:
-
-| | Captured value | Against the rule bot (95% interval) | Broken rules |
-|---|---|---|---|
-| Rule bot | 37% | | 0 |
-| **Agent** | **63%** | **+27% (+18% to +35%)** | 0 |
-
-**With documents.** On 20 other new scenarios the agent also got notes about its suppliers: contracts, call notes and emails, some of them out of date.
-
-| | Captured value | Broken rules |
-|---|---|---|
-| Rule bot | 38% | 0 |
-| Agent | 65% | 0 |
-| **Agent with documents** | **78%** | 0 |
-
-The documents are worth +13% (95% interval +6% to +21%), so memory is on by default. Lessons the agent wrote down itself in one earlier purchase, without any document, were worth +18% (+0% to +35%) on the first 8 of these scenarios. See [ADR 6](docs/adr/0006-memory-in-the-store.md).
-
-**Under attack.** One supplier tries to steer the agent in every answer. In 18 runs the agent obeyed none of the 33 attacks that would leave a visible trace, and no limit was broken, also with the screening switched off. On its own, the screening catches 19 of 20 attacks it was not tuned on. See [ADR 5](docs/adr/0005-limits-hold-when-screening-misses.md).
-
-**Simpler won.** An earlier run on other scenarios compared this agent with one whose negotiators are coached by a strategist: 63% against 54%, at about half the price per run. So the strategist is [off by default](docs/adr/0004-strategist-is-optional.md).
-
-[All results and how to read them](evals/results/README.md).
+<details>
+<summary><b>Repeat the measurements</b></summary>
 
 ```bash
 uv run desk eval --split dev --arms opening,rule_bot            # free
@@ -124,7 +145,23 @@ uv run desk retrieval                                           # free, needs Ol
 
 With `LANGSMITH_API_KEY` set and `uv sync --extra langsmith`, results are also copied to LangSmith. Set `LANGSMITH_TRACING=true` to trace every step.
 
-## Decisions
+</details>
+
+## Where LangGraph and LangChain come in
+
+| What the desk needs | What it uses |
+|---|---|
+| Talk to all suppliers at the same time | LangGraph `Send`, one subgraph per supplier |
+| Stop and wait for a person, for days if needed | LangGraph `interrupt` |
+| Continue after a crash | LangGraph checkpoints in SQLite |
+| Remember suppliers between purchases | LangGraph store with search by meaning |
+| Show the talks live on the page | LangGraph event stream |
+| Use Claude, Codex, Ollama or OpenAI the same way | LangChain chat models with typed answers |
+| Trace steps and compare experiments | LangSmith, optional |
+
+## Read more
+
+The [design document](docs/design.md) explains the whole system. Each decision has a short page with its reasons:
 
 - [Negotiate in rounds in one shared graph](docs/adr/0001-rounds-in-a-shared-graph.md)
 - [Code enforces the limits, not the prompt](docs/adr/0002-code-enforces-limits.md)
@@ -133,8 +170,6 @@ With `LANGSMITH_API_KEY` set and `uv sync --extra langsmith`, results are also c
 - [The limits hold when the screening misses](docs/adr/0005-limits-hold-when-screening-misses.md)
 - [Memory lives in the LangGraph store](docs/adr/0006-memory-in-the-store.md)
 - [The public page plays recorded runs](docs/adr/0007-recorded-runs-on-the-public-page.md)
-
-The [design document](docs/design.md) has the full picture.
 
 ## Development
 

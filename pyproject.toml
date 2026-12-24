@@ -63,6 +63,7 @@ ignore = ["RUF001", "RUF003", "ASYNC240"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ASYNC230"]
+"docs/assets/diagrams.py" = ["E501"]  # drawings
 
 [tool.mypy]
 strict = true
