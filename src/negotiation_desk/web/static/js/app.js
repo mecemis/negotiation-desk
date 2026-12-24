@@ -8,7 +8,7 @@ import { boardView, deskView, requestView } from "./view.js";
 
 const LIVE = document.querySelector('meta[name="desk-mode"]').content === "live";
 const SPEEDS = [1, 2, 4];
-const HOW_TO_RUN = "https://github.com/mecemis/negotiation-desk#quick-start";
+const HOW_TO_RUN = "https://github.com/mecemis/negotiation-desk#try-it";
 const NEAR_END_PX = 40;
 const STATUS = {
   question: "has a question", proposal: "waits for you", stopped: "stopped", finished: "finished",

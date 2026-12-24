@@ -23,5 +23,5 @@ Somebody who finds the project should see a negotiation within a minute, without
 ## Consequences
 
 - The public page costs nothing to run and cannot be abused.
-- Visitors watch and approve, but cannot change the request. The page points them to the quick start.
+- Visitors watch and approve, but cannot change the request. The page shows them how to run it themselves.
 - A new kind of step in the graph stays invisible on the page until the web layer translates it.

@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 626" width="1120" height="626" role="img" aria-labelledby="t d" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">How Negotiation Desk works</title><desc id="d">You say what you need. One AI agent for each supplier negotiates, all at the same time and for up to six rounds. Code checks every message and compares the offers. You approve or reject. Only then is one order placed. A memory of contracts, notes and lessons helps the agents.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4A5060"/></marker><linearGradient id="both"><stop offset=".3" stop-color="#E1F4EF"/><stop offset=".9" stop-color="#F0EBFE"/></linearGradient></defs>
+<rect width="1120" height="626" rx="16" fill="#FBFAF7"/>
+<rect x="34" y="124" width="206" height="196" rx="14" fill="#FFF0D6" stroke="#B96F06" stroke-width="1.6"/>
+<circle cx="34" cy="124" r="15" fill="#B96F06"/>
+<text x="34" y="130" font-size="17" font-weight="700" fill="#FBFAF7" text-anchor="middle">1</text>
+<g transform="translate(115.0 144) scale(1.8333333333333333)" fill="none" stroke="#B96F06" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="8" r="4"/>
+<path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+</g>
+<text x="137.0" y="218" font-size="20" font-weight="650" fill="#1F2430" text-anchor="middle">You ask</text>
+<text x="137.0" y="246" font-size="17" font-weight="400" fill="#50576A" text-anchor="middle">“200 laptops,</text>
+<text x="137.0" y="269" font-size="17" font-weight="400" fill="#50576A" text-anchor="middle">at most €200,000,</text>
+<text x="137.0" y="292" font-size="17" font-weight="400" fill="#50576A" text-anchor="middle">in 3 weeks”</text>
+<path d="M244 222H284" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="290" y="34" width="540" height="392" rx="14" fill="#FFFFFF" stroke="#D9D5CA" stroke-width="1.6"/>
+<circle cx="290" cy="34" r="15" fill="#6D4BD3"/>
+<text x="290" y="40" font-size="17" font-weight="700" fill="#FBFAF7" text-anchor="middle">2</text>
+<text x="560" y="70" font-size="20" font-weight="650" fill="#1F2430" text-anchor="middle">Agents negotiate with all suppliers at once</text>
+<text x="560" y="95" font-size="17" font-weight="400" fill="#50576A" text-anchor="middle">one agent for each supplier, up to 6 rounds</text>
+<rect x="304" y="112" width="134" height="50" rx="14" fill="#F0EBFE" stroke="#6D4BD3" stroke-width="1.6"/>
+<g transform="translate(318 122) scale(1.25)" fill="none" stroke="#6D4BD3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<rect x="4" y="8" width="16" height="12" rx="3"/>
+<path d="M12 8V4M9.5 16.5h5M1.5 13v3M22.5 13v3"/>
+<circle cx="12" cy="3" r="1"/>
+<path d="M9 12.5v.01M15 12.5v.01" stroke-width="2.6"/>
+</g>
+<text x="360" y="143" font-size="17" font-weight="650" fill="#1F2430" text-anchor="start">Agent</text>
+<path d="M444 137H478" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M592 137H626" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="632" y="112" width="184" height="50" rx="14" fill="#EEF1F6" stroke="#5F6C84" stroke-width="1.6"/>
+<g transform="translate(643 123) scale(1.1666666666666667)" fill="none" stroke="#5F6C84" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 10v10.5h16V10M3 10l2-6.5h14L21 10M10 20.5V15h4v5.5"/>
+<path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0z"/>
+</g>
+<text x="680" y="143" font-size="16" font-weight="650" fill="#1F2430" text-anchor="start">Atlas Trade</text>
+<rect x="304" y="172" width="134" height="50" rx="14" fill="#F0EBFE" stroke="#6D4BD3" stroke-width="1.6"/>
+<g transform="translate(318 182) scale(1.25)" fill="none" stroke="#6D4BD3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<rect x="4" y="8" width="16" height="12" rx="3"/>
+<path d="M12 8V4M9.5 16.5h5M1.5 13v3M22.5 13v3"/>
+<circle cx="12" cy="3" r="1"/>
+<path d="M9 12.5v.01M15 12.5v.01" stroke-width="2.6"/>
+</g>
+<text x="360" y="203" font-size="17" font-weight="650" fill="#1F2430" text-anchor="start">Agent</text>
+<path d="M444 197H478" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M592 197H626" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="632" y="172" width="184" height="50" rx="14" fill="#EEF1F6" stroke="#5F6C84" stroke-width="1.6"/>
+<g transform="translate(643 183) scale(1.1666666666666667)" fill="none" stroke="#5F6C84" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 10v10.5h16V10M3 10l2-6.5h14L21 10M10 20.5V15h4v5.5"/>
+<path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0z"/>
+</g>
+<text x="680" y="203" font-size="16" font-weight="650" fill="#1F2430" text-anchor="start">Nordic Supply</text>
+<rect x="304" y="232" width="134" height="50" rx="14" fill="#F0EBFE" stroke="#6D4BD3" stroke-width="1.6"/>
+<g transform="translate(318 242) scale(1.25)" fill="none" stroke="#6D4BD3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<rect x="4" y="8" width="16" height="12" rx="3"/>
+<path d="M12 8V4M9.5 16.5h5M1.5 13v3M22.5 13v3"/>
+<circle cx="12" cy="3" r="1"/>
+<path d="M9 12.5v.01M15 12.5v.01" stroke-width="2.6"/>
+</g>
+<text x="360" y="263" font-size="17" font-weight="650" fill="#1F2430" text-anchor="start">Agent</text>
+<path d="M444 257H478" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M592 257H626" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="632" y="232" width="184" height="50" rx="14" fill="#EEF1F6" stroke="#5F6C84" stroke-width="1.6"/>
+<g transform="translate(643 243) scale(1.1666666666666667)" fill="none" stroke="#5F6C84" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 10v10.5h16V10M3 10l2-6.5h14L21 10M10 20.5V15h4v5.5"/>
+<path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0z"/>
+</g>
+<text x="680" y="263" font-size="16" font-weight="650" fill="#1F2430" text-anchor="start">Vertex Express</text>
+<rect x="304" y="292" width="134" height="50" rx="14" fill="#F0EBFE" stroke="#6D4BD3" stroke-width="1.6"/>
+<g transform="translate(318 302) scale(1.25)" fill="none" stroke="#6D4BD3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<rect x="4" y="8" width="16" height="12" rx="3"/>
+<path d="M12 8V4M9.5 16.5h5M1.5 13v3M22.5 13v3"/>
+<circle cx="12" cy="3" r="1"/>
+<path d="M9 12.5v.01M15 12.5v.01" stroke-width="2.6"/>
+</g>
+<text x="360" y="323" font-size="17" font-weight="650" fill="#1F2430" text-anchor="start">Agent</text>
+<path d="M444 317H478" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M592 317H626" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="632" y="292" width="184" height="50" rx="14" fill="#EEF1F6" stroke="#5F6C84" stroke-width="1.6"/>
+<g transform="translate(643 303) scale(1.1666666666666667)" fill="none" stroke="#5F6C84" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 10v10.5h16V10M3 10l2-6.5h14L21 10M10 20.5V15h4v5.5"/>
+<path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0z"/>
+</g>
+<text x="680" y="323" font-size="16" font-weight="650" fill="#1F2430" text-anchor="start">Corvus Systems</text>
+<rect x="484" y="112" width="102" height="230" rx="14" fill="#E1F4EF" stroke="#1C8069" stroke-width="1.6"/>
+<g transform="translate(513 136) scale(1.8333333333333333)" fill="none" stroke="#1C8069" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 2.5l8 3v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10v-6z"/>
+<path d="M8.5 12l2.5 2.5 4.5-5"/>
+</g>
+<text x="535" y="214" font-size="17" font-weight="650" fill="#1F2430" text-anchor="middle">Code</text>
+<text x="535" y="237" font-size="17" font-weight="650" fill="#1F2430" text-anchor="middle">checks</text>
+<text x="535" y="260" font-size="17" font-weight="650" fill="#1F2430" text-anchor="middle">every</text>
+<text x="535" y="283" font-size="17" font-weight="650" fill="#1F2430" text-anchor="middle">message</text>
+<rect x="304" y="358" width="512" height="52" rx="14" fill="#E1F4EF" stroke="#1C8069" stroke-width="1.6"/>
+<g transform="translate(320 369) scale(1.25)" fill="none" stroke="#1C8069" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M3 4.5V10h5.5M4 13a8 8 0 0 0 14.5 3.5L21 14M21 19.5V14h-5.5"/>
+</g>
+<text x="364" y="390" font-size="16" font-weight="650" fill="#1F2430" text-anchor="start">Code compares. The best offer pushes the others.</text>
+<path d="M834 130H874" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="880" y="40" width="206" height="176" rx="14" fill="#FFF0D6" stroke="#B96F06" stroke-width="1.6"/>
+<circle cx="880" cy="40" r="15" fill="#B96F06"/>
+<text x="880" y="46" font-size="17" font-weight="700" fill="#FBFAF7" text-anchor="middle">3</text>
+<g transform="translate(961.0 60) scale(1.8333333333333333)" fill="none" stroke="#B96F06" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="9.5" cy="8" r="4"/>
+<path d="M2 21c0-4.4 3.2-7 7.5-7 1.6 0 3 .3 4.2 1M15 19l2.5 2.5L22 16"/>
+</g>
+<text x="983.0" y="134" font-size="20" font-weight="650" fill="#1F2430" text-anchor="middle">You decide</text>
+<text x="983.0" y="162" font-size="17" font-weight="400" fill="#50576A" text-anchor="middle">Approve, or reject</text>
+<text x="983.0" y="185" font-size="17" font-weight="400" fill="#50576A" text-anchor="middle">and say why</text>
+<path d="M880 184H836" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)" stroke-dasharray="6 5"/>
+<text x="857" y="208" font-size="16" font-weight="400" fill="#50576A" text-anchor="middle">no</text>
+<path d="M983 220V256" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="996" y="244" font-size="16" font-weight="400" fill="#50576A" text-anchor="start">yes</text>
+<rect x="880" y="262" width="206" height="164" rx="14" fill="#E1F4EF" stroke="#1C8069" stroke-width="1.6"/>
+<circle cx="880" cy="262" r="15" fill="#1C8069"/>
+<text x="880" y="268" font-size="17" font-weight="700" fill="#FBFAF7" text-anchor="middle">4</text>
+<g transform="translate(961.0 282) scale(1.8333333333333333)" fill="none" stroke="#1C8069" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7zM3.5 7l8.5 4.5L20.5 7M12 11.5v10M7.7 4.8l8.5 4.5"/>
+</g>
+<text x="983.0" y="356" font-size="20" font-weight="650" fill="#1F2430" text-anchor="middle">One order</text>
+<text x="983.0" y="384" font-size="17" font-weight="400" fill="#50576A" text-anchor="middle">Never without</text>
+<text x="983.0" y="407" font-size="17" font-weight="400" fill="#50576A" text-anchor="middle">your yes</text>
+<path d="M560 430V466" fill="none" stroke="#4A5060" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="290" y="472" width="540" height="84" rx="14" fill="#E1F4EF" stroke="#1C8069" stroke-width="1.6"/>
+<g transform="translate(312 492) scale(1.8333333333333333)" fill="none" stroke="#1C8069" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 6c-2-1.6-5-2-9-2v14.5c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14.5"/>
+</g>
+<text x="376" y="508" font-size="20" font-weight="650" fill="#1F2430" text-anchor="start">Memory</text>
+<text x="376" y="535" font-size="17" font-weight="400" fill="#50576A" text-anchor="start">Contracts, call notes and lessons from earlier purchases</text>
+<rect x="290" y="589" width="16" height="16" rx="4" fill="#F0EBFE" stroke="#6D4BD3" stroke-width="1.6"/>
+<text x="314" y="602" font-size="16" font-weight="400" fill="#50576A" text-anchor="start">AI model</text>
+<rect x="420" y="589" width="16" height="16" rx="4" fill="#E1F4EF" stroke="#1C8069" stroke-width="1.6"/>
+<text x="444" y="602" font-size="16" font-weight="400" fill="#50576A" text-anchor="start">Plain code</text>
+<rect x="562" y="589" width="16" height="16" rx="4" fill="#FFF0D6" stroke="#B96F06" stroke-width="1.6"/>
+<text x="586" y="602" font-size="16" font-weight="400" fill="#50576A" text-anchor="start">You</text>
+<rect x="650" y="589" width="16" height="16" rx="4" fill="#EEF1F6" stroke="#5F6C84" stroke-width="1.6"/>
+<text x="674" y="602" font-size="16" font-weight="400" fill="#50576A" text-anchor="start">Simulated supplier</text>
+</svg>
