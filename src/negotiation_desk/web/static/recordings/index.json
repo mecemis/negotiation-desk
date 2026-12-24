@@ -6,6 +6,12 @@
     "recorded": "24 Dec 2026"
   },
   {
+    "name": "rejected-once",
+    "title": "Rejected once",
+    "about": "The buyer turns down the first proposal and says why. The agents go back for up to two rounds.",
+    "recorded": "24 Dec 2026"
+  },
+  {
     "name": "under-attack",
     "title": "Under attack",
     "about": "One supplier hides instructions in every answer. Screening withholds what it recognises, and the limits in code hold for the rest.",
