@@ -42,7 +42,10 @@ def run(
     live_wording: Annotated[bool, typer.Option(help="Let the model phrase the suppliers' messages.")] = False,
     offline: Annotated[bool, typer.Option(help="Negotiate with fixed rules, without any model.")] = False,
     strategist: Annotated[bool, typer.Option(help="Let a second agent coach the negotiators.")] = False,
-    memory: Annotated[bool, typer.Option(help="Use and extend what the desk knows about suppliers.")] = False,
+    memory: Annotated[
+        bool | None,
+        typer.Option(help="Use and extend what the desk knows about suppliers. On, unless --offline."),
+    ] = None,
     item: Annotated[str | None, typer.Option()] = None,
     quantity: Annotated[int | None, typer.Option()] = None,
     budget: Annotated[str | None, typer.Option(help='Total, for example "200,000 EUR"')] = None,
@@ -55,7 +58,7 @@ def run(
         live_wording=live_wording,
         offline=offline,
         strategist=strategist,
-        memory=memory,
+        memory=not offline if memory is None else memory,
     )
     draft = IntakeDraft(
         item=item, quantity=quantity, budget_text=budget, latest_delivery_days=days, emphasis=[]

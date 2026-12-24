@@ -6,7 +6,7 @@ from typer.testing import CliRunner
 
 from negotiation_desk import runs
 from negotiation_desk.agents.intake import IntakeDraft
-from negotiation_desk.agents.llm_agent import AdviceList, NegotiatorDraft
+from negotiation_desk.agents.llm_agent import AdviceList, InformedDraft
 from negotiation_desk.checks.inbound import InjectionVerdict
 from negotiation_desk.cli import app
 from negotiation_desk.llm.errors import ModelSetupError, ModelUnavailable
@@ -106,7 +106,9 @@ def test_run_without_any_request_explains_itself():
 INTAKE = IntakeDraft(
     item="laptops", quantity=200, budget_text="240.000 €", latest_delivery_days=21, emphasis=[]
 )
-QUESTION = NegotiatorDraft(kind="ask", message="Is your payment time flexible?", terms=None, claims=[])
+QUESTION = InformedDraft(
+    kind="ask", message="Is your payment time flexible?", terms=None, claims=[], sources=[]
+)
 
 
 def use(monkeypatch, llm):
@@ -229,9 +231,19 @@ def test_memory_starts_with_the_archive_and_grows_with_every_run():
     assert after.count("corvus-0") == 4
 
 
-def test_memory_is_off_unless_asked_for(workdir):
-    desk(*OFFLINE)
-    assert not (workdir / ".desk" / "memory.sqlite").exists()
+@pytest.mark.parametrize(
+    ("command", "used"),
+    [
+        (["run", "200 laptops ..."], True),
+        (["run", "200 laptops ...", "--no-memory"], False),
+        (OFFLINE, False),  # fixed rules do not read notes
+        ([*OFFLINE, "--memory"], True),
+    ],
+)
+def test_memory_is_on_whenever_a_model_negotiates(workdir, monkeypatch, command, used):
+    monkeypatch.setattr(runs, "create_llm", lambda settings: answers())
+    desk(*command)
+    assert (workdir / ".desk" / "memory.sqlite").exists() == used
 
 
 def test_notes_can_be_searched():
