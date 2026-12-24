@@ -150,7 +150,7 @@ cite { display: block; font-style: normal; font-weight: 600; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .choice { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .choice legend { padding: 0; margin-bottom: 4px; }
-.start .check { display: flex; gap: 8px; }
+.start .check, .choice label { display: flex; align-items: center; gap: 8px; }
 .empty { padding: 24px; text-align: center; }
 
 @media (max-width: 640px) {

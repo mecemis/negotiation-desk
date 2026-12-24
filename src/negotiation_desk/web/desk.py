@@ -174,10 +174,8 @@ class WebDesk:
     async def _drive(self, run_id: str, open_: Open, start: Any) -> None:
         log_ = self.log(run_id)
         config: Any = runs.run_config(run_id)
-        spent = next(
-            (e for e in reversed(log_.events) if e["type"] == "usage"), {"calls": 0, "cost_usd": 0.0}
-        )
-        translator = Translator(spent["calls"], spent["cost_usd"])
+        spent: Json = next((e for e in reversed(log_.events) if e["type"] == "usage"), {})
+        translator = Translator(spent.get("calls", 0), spent.get("cost_usd", 0.0))
         opened = False
         try:
             async with open_() as graph:
