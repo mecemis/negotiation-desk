@@ -8,7 +8,6 @@ import asyncio
 import json
 from datetime import date
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from negotiation_desk import runs
 from negotiation_desk.domain.models import Frozen
@@ -17,6 +16,7 @@ from negotiation_desk.graph.state import Json
 from negotiation_desk.llm.factory import DEFAULT_MODEL, normalise
 from negotiation_desk.web.desk import NewRun, WebDesk
 
+WORK = Path("recordings")  # in the home of the desk. A run that was cut short goes on from here
 PUBLISHED = Path(__file__).parent / "static" / "recordings"
 MAX_CALLS = 50
 
@@ -72,30 +72,41 @@ async def record(plan: Plan, model: str, out: Path, max_calls: int = MAX_CALLS) 
     if target.exists():
         raise AlreadyRecorded(f"{target} exists")
     budget = Budget(max_calls=max_calls)
-    with TemporaryDirectory(prefix="desk-") as folder:
-        events = await _play(plan, normalise(model), budget, Path(folder))
+    events = await _play(plan, normalise(model), budget, runs.HOME / WORK / plan.name)
     if events[-1]["type"] != "finished":
-        raise Failed(f"{plan.name} ended with {events[-1]} after {budget.calls} calls")
+        raise Failed(
+            f"{plan.name} stopped after {budget.calls} calls: {events[-1]}. The same command goes on."
+        )
+    shown = [e for e in events if e["type"] not in ("stopped", "resumed")]
+    events = [e | {"seq": number} for number, e in enumerate(shown, start=1)]
     out.mkdir(parents=True, exist_ok=True)
+    print(f"{plan.name}: {budget.calls} model calls")
     target.write_text(json.dumps({"events": events}, ensure_ascii=False) + "\n", "utf-8")
     _list(plan, out / "index.json")
 
 
 async def _play(plan: Plan, model: str, budget: Budget, folder: Path) -> list[Json]:
     home, create = runs.HOME, runs.create_llm
+    folder.mkdir(parents=True, exist_ok=True)
     runs.HOME = folder  # a desk of its own, with nothing learned from earlier runs
     runs.create_llm = lambda settings: MeteredLlm(create(settings), budget)
     desk = WebDesk(model, folder / "events")
     try:
-        run_id = await desk.start(NewRun(text=plan.text, hostile=plan.hostile))
+        earlier = desk.history()
+        if earlier:
+            run_id = earlier[0]["run_id"]
+            await desk.refresh(run_id)
+            if desk.log(run_id).events[-1]["type"] == "stopped":
+                await desk.resume(run_id)
+        else:
+            run_id = await desk.start(NewRun(text=plan.text, hostile=plan.hostile))
         await desk.idle()
-        if plan.rejection and desk.log(run_id).events[-1]["type"] == "proposal":
-            await desk.decide(run_id, approved=False, reason=plan.rejection)
+        log = desk.log(run_id)
+        while log.events[-1]["type"] == "proposal":
+            rejects = plan.rejection and not any(e["type"] == "decision" for e in log.events)
+            await desk.decide(run_id, approved=not rejects, reason=plan.rejection or "")
             await desk.idle()
-        if desk.log(run_id).events[-1]["type"] == "proposal":
-            await desk.decide(run_id, approved=True)
-            await desk.idle()
-        return list(desk.log(run_id).events)
+        return list(log.events)
     finally:
         await desk.close()
         runs.HOME, runs.create_llm = home, create
@@ -118,10 +129,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Record a negotiation for the public page.")
     parser.add_argument("name", choices=[p.name for p in PLANS])
     parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--max-calls", type=int, default=MAX_CALLS)
     parser.add_argument("--out", type=Path, default=PUBLISHED)
     options = parser.parse_args()
     plan = next(p for p in PLANS if p.name == options.name)
-    asyncio.run(record(plan, options.model, options.out))
+    try:
+        asyncio.run(record(plan, options.model, options.out, options.max_calls))
+    except (AlreadyRecorded, Failed) as error:
+        raise SystemExit(str(error)) from error
 
 
 if __name__ == "__main__":

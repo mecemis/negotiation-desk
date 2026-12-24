@@ -49,6 +49,18 @@ async def test_the_call_limit_holds_and_nothing_is_published(tmp_path, use):
     assert not (tmp_path / "out" / "once.json").exists()
 
 
+async def test_a_recording_cut_short_goes_on_where_it_stopped(tmp_path, use):
+    model = use(llm())
+    with pytest.raises(Failed):
+        await record(PLAN, "ollama", tmp_path / "out", max_calls=9)
+    await record(PLAN, "ollama", tmp_path / "out", max_calls=200)
+    assert len(model.texts("intake")) == 1
+    events = json.loads((tmp_path / "out" / "once.json").read_text())["events"]
+    assert not {"stopped", "resumed"} & {e["type"] for e in events}
+    assert [e["seq"] for e in events] == list(range(1, len(events) + 1))
+    assert [e["approved"] for e in events if e["type"] == "decision"] == [False, True]
+
+
 async def test_every_recording_starts_with_a_fresh_memory(tmp_path, use):
     use(llm())
     for name in ("a", "b"):
@@ -62,7 +74,7 @@ async def test_every_recording_starts_with_a_fresh_memory(tmp_path, use):
         for n in ("a", "b")
     ]
     assert notes[0]["notes"] == notes[1]["notes"]
-    assert not runs.HOME.exists(), "it leaves the desk of the person who records alone"
+    assert not (runs.HOME / "events").exists(), "it leaves the desk of the person who records alone"
 
 
 def test_the_published_recordings_are_complete():
